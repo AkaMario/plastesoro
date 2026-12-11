@@ -73,6 +73,7 @@ Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (n
 5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. *Antes de unirlo, el bot lo **aprueba automáticamente**. *(Solo esperan tu `Merge` manual los PR marcados como **Alto riesgo** y los que cambian las reglas del robot: `.github/` o `scripts/`.)**
 6. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
 7. `.github/workflows/verificar-main.yml` espera el CI completo de `main` después de cada unión (por ejemplo, **develop → main**): si pasa, comenta ✅ en el PR; si falla, comenta ❌ y abre un issue **main roto** que se cierra solo cuando `main` vuelve a verde.
+8. `.github/workflows/limpiar-ramas.yml` borra la rama de cada PR unido (nunca `main` ni `develop`). Las ramas de PR cerrados sin unir se conservan.
 
 ### Cuando varios suben cambios al mismo tiempo
 
