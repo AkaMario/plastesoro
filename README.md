@@ -27,7 +27,7 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **18**
+Total de archivos rastreados en el repositorio: **26**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
@@ -35,14 +35,15 @@ Total de archivos rastreados en el repositorio: **18**
 | `apps/mobile-ops` | App Usuario, Driver y Operario Punto 2 (PWA / Expo) | 🟡 Planificado |
 | `services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟡 Planificado |
 | `simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟡 Planificado |
-| `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟡 Planificado |
-| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (6 archivos) |
+| `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
+| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (7 archivos) |
 | `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (6 archivos) |
 
 ### Historial automático de Pull Requests
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#2](https://github.com/AkaMario/plastesoro/pull/2) | ci: CI por módulo con PostgreSQL, contratos compartidos y README sin choques | @github-actions[bot] | Sin clasificar | 🟣 Unido | 2026-12-11 |
 | [#1](https://github.com/AkaMario/plastesoro/pull/1) | feat: configurar workflows de PR, auto-README y blueprint de Plastesoro | @DEUXMO | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
