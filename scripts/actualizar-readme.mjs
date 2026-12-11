@@ -164,6 +164,8 @@ function renderPullRequestsSection(currentBlock) {
 }
 
 function main() {
+  const isPreview = process.argv.includes('--preview');
+
   if (!fs.existsSync(README_PATH)) {
     throw new Error(`No se encontró README.md en ${README_PATH}`);
   }
@@ -181,6 +183,13 @@ function main() {
   const currentBlock = readme.slice(startIdx + START_MARKER.length, endIdx);
   const modulesSection = renderModulesSection();
   const prSection = renderPullRequestsSection(currentBlock);
+
+  if (isPreview) {
+    process.stdout.write(
+      `## Vista previa automática de README.md\n\n${modulesSection}\n\n${prSection}\n`
+    );
+    return;
+  }
 
   const generatedBlock = [
     START_MARKER,

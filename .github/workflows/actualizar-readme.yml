@@ -1,29 +1,51 @@
 name: Actualizar README en PR
 
-# Actualiza automáticamente la sección dinámica de README.md por cada Pull Request
-# (estado de módulos del monorepo e historial de PRs) haciendo commit en la rama del PR.
+# En PRs abiertos valida el script y publica una vista previa en el resumen del check.
+# Al unirse un PR a main (o en ejecución manual), actualiza README.md directamente en main.
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, edited, reopened, synchronize, closed]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: read
-
 concurrency:
-  group: actualizar-readme-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: actualizar-readme-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
-  actualizar-readme:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+  validar-en-pr:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Descargar rama del Pull Request
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || 'main' }}
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar y previsualizar actualización de README.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/actualizar-readme.mjs --preview >> "$GITHUB_STEP_SUMMARY"
+
+  actualizar-en-main:
+    if: (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Descargar rama main
+        uses: actions/checkout@v4
+        with:
+          ref: main
           fetch-depth: 0
 
       - name: Configurar Node.js
@@ -35,12 +57,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          CURRENT_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
         run: node scripts/actualizar-readme.mjs
 
-      - name: Guardar cambios en la rama del PR si hubo diferencias
+      - name: Guardar cambios en main si hubo diferencias
         env:
-          BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
           PR_NUM: ${{ github.event.pull_request.number || '' }}
         run: |
           if git diff --quiet README.md; then
@@ -51,8 +71,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
           if [ -n "$PR_NUM" ]; then
-            git commit -m "docs(readme): actualizar estado del proyecto por PR #$PR_NUM"
+            git commit -m "docs(readme): actualizar estado del proyecto tras PR #$PR_NUM"
           else
             git commit -m "docs(readme): actualizar estado del proyecto"
           fi
-          git push origin "HEAD:$BRANCH"
+          if ! git push origin HEAD:main; then
+            echo "::warning::No se pudo hacer push automático de README.md a main (revisa las reglas de protección de rama o permisos de Actions)."
+          fi

@@ -35,6 +35,12 @@ jobs:
           SOSPECHOSOS=""
           for SHA in $(git rev-list --first-parent "$BEFORE..$AFTER"); do
             MSG="$(git log -1 --format=%s "$SHA")"
+            AUTHOR_EMAIL="$(git log -1 --format=%ae "$SHA")"
+            CHANGED_FILES="$(git diff-tree --no-commit-id --name-only -r "$SHA")"
+            if [ "$AUTHOR_EMAIL" = "41898282+github-actions[bot]@users.noreply.github.com" ] && [ "$CHANGED_FILES" = "README.md" ]; then
+              echo "OK      $SHA (Auto-README) $MSG"
+              continue
+            fi
             PRS="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)] | length' 2>/dev/null || echo 0)"
             if [ "${PRS:-0}" -gt 0 ]; then
               echo "OK      $SHA (Pull Request) $MSG"

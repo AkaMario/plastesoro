@@ -63,5 +63,5 @@ Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (n
 1. Crea una rama desde `main` con prefijo (`feat/`, `fix/`, `docs/`, `ci/`, `fase*/`, `mejoras/`, `seguridad/`).
 2. Al subir la rama, `.github/workflows/auto-pr.yml` abre automáticamente el Pull Request usando [.github/pull_request_template.md](./.github/pull_request_template.md) *(si el repo tiene habilitado que GitHub Actions cree PRs en Settings → Actions → General)*.
 3. Marca **exactamente un tipo de cambio** en la descripción del PR; `.github/workflows/clasificacion.yml` lo valida automáticamente.
-4. En cada evento del Pull Request, `.github/workflows/actualizar-readme.yml` ejecuta `scripts/actualizar-readme.mjs` para actualizar la sección **Estado Vivo del Proyecto** directamente en la rama del PR.
+4. En cada evento del Pull Request, `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md` y, al unirse el PR, actualiza automáticamente la sección **Estado Vivo del Proyecto** en `main`.
 5. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
