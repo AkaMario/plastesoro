@@ -64,9 +64,9 @@ Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (n
 
 1. Crea una rama desde `main` con prefijo (`feat/`, `fix/`, `docs/`, `ci/`, `fase*/`, `mejoras/`, `seguridad/`).
 2. Al subir la rama, `.github/workflows/auto-pr.yml` abre automáticamente el Pull Request usando [.github/pull_request_template.md](./.github/pull_request_template.md) *(si el repo tiene habilitado que GitHub Actions cree PRs en Settings → Actions → General)*.
-3. Marca **exactamente un tipo de cambio** en la descripción del PR; `.github/workflows/clasificacion.yml` lo valida automáticamente.
+3. El PR llega con el **tipo de cambio ya marcado** según el prefijo de la rama (`fix/`, `docs/`, `ci/` → Mantenimiento; `seguridad/` → Alto riesgo; el resto → Cambio visible). Si no corresponde, cámbialo editando el PR: debe quedar **exactamente un tipo de cambio** en la descripción del PR; `.github/workflows/clasificacion.yml` lo valida automáticamente.
 4. `.github/workflows/ci.yml` valida scripts y artefactos y, **solo en los módulos que toca el PR**, corre `lint`, `typecheck`, `test` y `build` (si cambias `.github/`, `scripts/` o `packages/contracts/`, valida todos). `services/api` se prueba contra un PostgreSQL + PostGIS temporal. Mientras tanto, `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
-5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. *(Si el PR está marcado como **Alto riesgo** o toca zonas delicadas como `.github/`, migraciones o Escrow/Ledger, espera tu `Merge` manual.)*
+5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. *Antes de unirlo, el bot lo **aprueba automáticamente**. *(Solo esperan tu `Merge` manual los PR marcados como **Alto riesgo** y los que cambian las reglas del robot: `.github/` o `scripts/`.)**
 6. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
 
 ### Cuando varios suben cambios al mismo tiempo
