@@ -43,6 +43,7 @@ Total de archivos rastreados en el repositorio: **123**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#13](https://github.com/AkaMario/plastesoro/pull/13) | Merge main en develop: PR #6 a #12, docs y CI | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#12](https://github.com/AkaMario/plastesoro/pull/12) | docs: PAGOS.md, login con supabase-js en FRONTEND.md y variables de auth y retiros | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
 | [#11](https://github.com/AkaMario/plastesoro/pull/11) | docs(negocio): adoptar el Modelo C v2.2 como modelo financiero oficial | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#10](https://github.com/AkaMario/plastesoro/pull/10) | ci: unir solos también los cambios de automatización y corregir la falsa alarma de main | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
@@ -52,7 +53,6 @@ Total de archivos rastreados en el repositorio: **123**
 | [#7](https://github.com/AkaMario/plastesoro/pull/7) | ci: develop entra al flujo automático, CI sin Supabase y verificación de main tras unir | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#4](https://github.com/AkaMario/plastesoro/pull/4) | docs: registrar que AUTO_PR_TOKEN quedó configurado | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#2](https://github.com/AkaMario/plastesoro/pull/2) | ci: CI por módulo con PostgreSQL, contratos compartidos y README sin choques | @github-actions[bot] | Sin clasificar | 🟣 Unido | 2026-12-11 |
-| [#1](https://github.com/AkaMario/plastesoro/pull/1) | feat: configurar workflows de PR, auto-README y blueprint de Plastesoro | @DEUXMO | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
