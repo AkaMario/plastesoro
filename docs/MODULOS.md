@@ -2,11 +2,9 @@
 
 Cada módulo es una carpeta con su propio `package.json`. Apenas exista ese archivo, el CI lo detecta solo y corre en él `lint`, `typecheck`, `test` y `build` (solo los scripts que existan). En un Pull Request solo se valida el módulo que tocaste.
 
-Las carpetas `apps/web-b2b` y `apps/mobile-ops` **no existen todavía a propósito**: los generadores (`create-next-app`, `nest new`, `create-expo-app`) fallan si la carpeta ya tiene archivos.
+Las carpetas `apps/web-b2b`, `apps/mobile-ops` y `services/api` **no existen todavía a propósito**: los generadores (`create-next-app`, `nest new`, `create-expo-app`) fallan si la carpeta ya tiene archivos.
 
 ## Pasos para cada dev
-
-> **Mario / rama `develop`:** antes de subir, actualízala con `main`: `git checkout develop && git pull origin main && git push origin develop`. Cada push a `develop` abre o actualiza el PR **develop → main**, que se une solo si pasa las pruebas.
 
 ```bash
 git checkout main && git pull
@@ -22,7 +20,7 @@ git push -u origin feat/<tu-modulo>   # el PR se abre solo
 | :--- | :--- | :--- |
 | `apps/web-b2b` | Frontend Web B2B | `cd apps && npx create-next-app@latest web-b2b --ts --tailwind --eslint --app --use-npm` |
 | `apps/mobile-ops` | Móvil / PWA | `cd apps && npx create-expo-app@latest mobile-ops` *(o otro `create-next-app` si se decide PWA)* |
-| `services/api` | Backend y datos (Mario) | Se sube por la rama **`develop`** (ver abajo). |
+| `services/api` | Backend y datos | `cd services && npx @nestjs/cli new api --package-manager npm --skip-git` |
 | `simulator/edge-bin-sim` | IoT y Simulador | `mkdir -p simulator/edge-bin-sim && cd simulator/edge-bin-sim && npm init -y` |
 
 Si algún generador crea una carpeta `.git` dentro del módulo, bórrala: el repositorio es uno solo.
@@ -43,14 +41,15 @@ Antes de usarlo en local, compílalo una vez: `npm --prefix packages/contracts i
 
 Si cambias `packages/contracts`, el CI valida **todos** los módulos, porque todos dependen de él.
 
-## services/api y Supabase
+## services/api y la base de datos
 
-El backend (lo sube Mario por la rama `develop`) usa **Supabase** con `@supabase/supabase-js`.
+En CI, `services/api` corre con un PostgreSQL 16 + PostGIS de prueba y recibe la variable:
 
-- **El CI nunca se conecta a Supabase.** Le pasa valores falsos (`SUPABASE_URL=http://127.0.0.1:54321`, `SUPABASE_KEY`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` = `ci-sin-supabase`) para que `createClient()` no falle al iniciar. Cualquier llamada real falla enseguida.
-- Por eso las **pruebas no deben llamar a Supabase de verdad**: simula (mock) el cliente o prueba la lógica sin la base.
-- Las credenciales reales van solo en el `.env` local (nunca en el repo) y en el servidor donde se despliegue.
-- Si un cambio es delicado (pagos, esquema de datos), usa una rama `seguridad/...`: queda marcado como **Alto riesgo** y espera un «Merge» manual.
+```
+DATABASE_URL=postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
+```
+
+Si el módulo tiene un script `migrate` en su `package.json`, el CI lo corre antes de los tests. Un PR con migraciones se une solo si pasa el CI. Si el cambio es delicado (pagos, esquema de datos), usa una rama `seguridad/...`: queda marcado como **Alto riesgo** y espera un «Merge» manual.
 
 ## Configuración única del repo (la hace Mario, dueño del repo)
 

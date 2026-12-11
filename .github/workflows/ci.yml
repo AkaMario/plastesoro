@@ -1,7 +1,7 @@
 name: CI
 
 # Corre en cada Pull Request (solo valida los módulos que el PR toca) y en cada push a main
-# (valida todo). Nunca se conecta a Supabase: usa variables falsas. Si algo falla, el PR no se une.
+# (valida todo). Si algo falla, el PR no se une.
 # La revisión «Validación del proyecto (CI)» resume todo: es la que exige scripts/unir-solo.sh.
 on:
   pull_request:
@@ -47,6 +47,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       modulos: ${{ steps.detectar.outputs.modulos }}
+      api: ${{ steps.detectar.outputs.api }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,18 +89,45 @@ jobs:
       - name: Validar ${{ matrix.modulo }}
         env:
           MODULO: ${{ matrix.modulo }}
-          NODE_ENV: test
-          # Valores FALSOS a propósito: el CI nunca toca la base real de Supabase.
-          # Sirven para que createClient() no falle al iniciar; cualquier llamada real falla rápido.
-          SUPABASE_URL: http://127.0.0.1:54321
-          SUPABASE_KEY: ci-sin-supabase
-          SUPABASE_ANON_KEY: ci-sin-supabase
-          SUPABASE_SERVICE_ROLE_KEY: ci-sin-supabase
         run: bash scripts/ci-validar-modulo.sh "$MODULO"
+
+  api:
+    name: Módulo services/api (con PostgreSQL)
+    needs: detectar
+    if: needs.detectar.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: plastesoro
+          POSTGRES_PASSWORD: plastesoro
+          POSTGRES_DB: plastesoro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U plastesoro -d plastesoro_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar services/api contra PostgreSQL + PostGIS
+        run: bash scripts/ci-validar-modulo.sh services/api
 
   resumen:
     name: Validación del proyecto (CI)
-    needs: [base, detectar, modulos]
+    needs: [base, detectar, modulos, api]
     if: always()
     runs-on: ubuntu-24.04
     steps:

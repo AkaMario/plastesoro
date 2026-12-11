@@ -23,6 +23,7 @@ fi
 
 echo "=== Validando $dir ==="
 instalar "$dir"
+npm --prefix "$dir" run --if-present migrate
 npm --prefix "$dir" run --if-present lint
 npm --prefix "$dir" run --if-present typecheck
 npm --prefix "$dir" run --if-present test
