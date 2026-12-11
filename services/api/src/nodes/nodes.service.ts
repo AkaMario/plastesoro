@@ -1,7 +1,9 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { BLOCK_FILL_PICKUP_THRESHOLD } from '@plastesoro/contracts';
+import { BLOCK_FILL_PICKUP_THRESHOLD, LOW_BATTERY_PCT } from '@plastesoro/contracts';
+import { AuditService } from '../common/audit.service.js';
 import { AppConfig } from '../common/config.js';
-import { DbService } from '../common/db.service.js';
+import { DbService, type Queryable } from '../common/db.service.js';
+import { NotificationsService } from '../common/notifications.service.js';
 import { TokensService } from '../common/tokens.service.js';
 import { BillingService } from '../billing/billing.service.js';
 import { LotsService } from '../lots/lots.service.js';
@@ -28,7 +30,76 @@ export class NodesService {
     private readonly billing: BillingService,
     private readonly lots: LotsService,
     private readonly config: AppConfig,
+    private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
+
+  async event(c: Queryable | null, nodeId: string, type: string, payload: object = {}, blockId: string | null = null) {
+    await (c ?? this.db.pool).query(
+      `insert into node_events (node_id, block_id, type, payload) values ($1, $2, $3, $4)`,
+      [nodeId, blockId, type, JSON.stringify(payload)],
+    );
+  }
+
+  events(nodeId: string, f: { type?: string; limit?: number }) {
+    return this.db.query(
+      `select * from node_events where node_id = $1 and ($2::text is null or type = $2) order by id desc limit $3`,
+      [nodeId, f.type ?? null, f.limit ?? 100],
+    );
+  }
+
+  // ───────────── Mantenimiento ─────────────
+
+  async openMaintenance(nodeId: string, b: { kind: string; description: string; setMaintenanceStatus?: boolean; actorUserId: string | null }) {
+    const id = await this.db.tx(async (c) => {
+      const node = (await c.query(`select id, status, organization_id from nodes where id = $1 for update`, [nodeId])).rows[0];
+      if (!node) throw new NotFoundException('Nodo no encontrado');
+      const m = (await c.query(
+        `insert into node_maintenance (node_id, kind, description, opened_by) values ($1, $2, $3, $4) returning *`,
+        [nodeId, b.kind, b.description, b.actorUserId],
+      )).rows[0];
+      await this.event(c, nodeId, 'MAINTENANCE_OPENED', { maintenanceId: m.id, kind: b.kind });
+      if (b.setMaintenanceStatus && node.status === 'ACTIVE') {
+        await c.query(`update nodes set status = 'MAINTENANCE' where id = $1`, [nodeId]);
+        await this.event(c, nodeId, 'STATUS_CHANGED', { from: node.status, to: 'MAINTENANCE', maintenanceId: m.id });
+      }
+      await this.notifications.alert(c, {
+        kind: 'NODE_MAINTENANCE', severity: 'INFO', nodeId, organizationId: node.organization_id,
+        message: `Mantenimiento ${b.kind} abierto: ${b.description}`, dedupeKey: `NODE_MAINTENANCE:${m.id}`,
+      });
+      return m.id;
+    });
+    return this.db.one(`select * from node_maintenance where id = $1`, [id]);
+  }
+
+  async closeMaintenance(maintenanceId: string, b: { resolution: string; reactivate?: boolean; actorUserId: string | null }) {
+    return this.db.tx(async (c) => {
+      const m = (await c.query(`select * from node_maintenance where id = $1 for update`, [maintenanceId])).rows[0];
+      if (!m) throw new NotFoundException('Mantenimiento no encontrado');
+      if (m.status !== 'OPEN') throw new ConflictException('El mantenimiento ya está cerrado');
+      const done = (await c.query(
+        `update node_maintenance set status = 'DONE', resolution = $2, closed_by = $3, closed_at = now() where id = $1 returning *`,
+        [maintenanceId, b.resolution, b.actorUserId],
+      )).rows[0];
+      await this.event(c, m.node_id, 'MAINTENANCE_CLOSED', { maintenanceId });
+      await c.query(`update alerts set resolved_at = now(), resolved_by = $2 where dedupe_key = $1 and resolved_at is null`, [`NODE_MAINTENANCE:${maintenanceId}`, b.actorUserId]);
+      if (b.reactivate) {
+        const r = await c.query(`update nodes set status = 'ACTIVE' where id = $1 and status = 'MAINTENANCE' returning id`, [m.node_id]);
+        if (r.rowCount) await this.event(c, m.node_id, 'STATUS_CHANGED', { from: 'MAINTENANCE', to: 'ACTIVE', maintenanceId });
+      }
+      return done;
+    });
+  }
+
+  maintenance(nodeId: string) {
+    return this.db.query(`select * from node_maintenance where node_id = $1 order by opened_at desc limit 200`, [nodeId]);
+  }
+
+  async maintenanceNode(maintenanceId: string): Promise<string> {
+    const m = await this.db.one(`select node_id from node_maintenance where id = $1`, [maintenanceId]);
+    if (!m) throw new NotFoundException('Mantenimiento no encontrado');
+    return m.node_id;
+  }
 
   async create(b: {
     code: string; name: string; organizationId: string; lat: number; lng: number; zoneId?: string; firmware?: string;
@@ -47,6 +118,7 @@ export class NodesService {
         [b.code, b.name, b.organizationId, b.lat, b.lng, b.zoneId ?? null, b.firmware ?? null, b.setupFeeCop ?? null, b.monthlyFeeCop ?? null],
       );
       const nodeId = r.rows[0].id;
+      await this.audit.record(c, { action: 'node.create', table: 'nodes', id: nodeId, after: { ...b, blocks } });
       for (const bl of blocks) {
         await c.query(
           `insert into node_blocks (node_id, level, polymer, capacity_g) values ($1, $2, $3, coalesce($4, 20000))`,
@@ -58,7 +130,7 @@ export class NodesService {
     return this.get(id);
   }
 
-  list(f: { organizationId?: string; status?: string }) {
+  list(f: { organizationId?: string | null; status?: string }) {
     return this.db.query(
       `select ${NODE_COLS} from nodes n left join zones z on z.id = n.zone_id
         where ($1::uuid is null or n.organization_id = $1) and ($2::text is null or n.status = $2)
@@ -83,13 +155,20 @@ export class NodesService {
       );
       if (!r.rows[0]) throw new NotFoundException('Nodo no encontrado');
       await this.billing.setupCharge(c, id);
+      await this.event(c, id, 'STATUS_CHANGED', { to: 'ACTIVE', activation: true });
+      await this.audit.record(c, { action: 'node.activate', table: 'nodes', id });
     });
     return this.get(id);
   }
 
   async setStatus(id: string, status: string) {
-    const r = await this.db.one(`update nodes set status = $2 where id = $1 returning id`, [id, status]);
-    if (!r) throw new NotFoundException('Nodo no encontrado');
+    await this.db.tx(async (c) => {
+      const before = (await c.query(`select status from nodes where id = $1 for update`, [id])).rows[0];
+      if (!before) throw new NotFoundException('Nodo no encontrado');
+      await c.query(`update nodes set status = $2 where id = $1`, [id, status]);
+      if (before.status !== status) await this.event(c, id, 'STATUS_CHANGED', { from: before.status, to: status });
+      await this.audit.record(c, { action: 'node.status', table: 'nodes', id, before, after: { status } });
+    });
     return this.get(id);
   }
 
@@ -153,6 +232,21 @@ export class NodesService {
       }
       const nodeIds = [...new Set(records.map((r) => r.nodeId))];
       await c.query(`update nodes set last_seen_at = now() where id = any($1::uuid[])`, [nodeIds]);
+      // Batería baja: evento en la bitácora y una sola alerta abierta por nodo.
+      for (const nodeId of nodeIds) {
+        const pct = Math.min(...records.filter((r) => r.nodeId === nodeId && r.batteryPct !== undefined).map((r) => r.batteryPct as number));
+        if (Number.isFinite(pct) && pct < LOW_BATTERY_PCT) {
+          const open = await c.query(`select 1 from alerts where dedupe_key = $1 and resolved_at is null`, [`LOW_BATTERY:${nodeId}`]);
+          if (!open.rowCount) {
+            await this.event(c, nodeId, 'LOW_BATTERY', { batteryPct: pct });
+            const org = (await c.query(`select organization_id from nodes where id = $1`, [nodeId])).rows[0];
+            await this.notifications.alert(c, {
+              kind: 'LOW_BATTERY', severity: pct < 10 ? 'CRITICAL' : 'WARN', nodeId, organizationId: org?.organization_id,
+              message: `Batería de la garita al ${pct}%`, payload: { batteryPct: pct }, dedupeKey: `LOW_BATTERY:${nodeId}`,
+            });
+          }
+        }
+      }
     });
     for (const id of sealed) await this.lots.afterSeal(id);
     return { stored, sealedLots: sealed };
@@ -160,9 +254,17 @@ export class NodesService {
 
   /** La caneca valida el token de puerta trasera que le presenta el driver (un solo uso). */
   async verifyRearDoor(nodeId: string, token: string) {
-    const v = this.tokens.verify<{ nodeId: string; orderId: string; driverId: string }>('rear-door', token);
-    if (v.payload.nodeId !== nodeId) throw new ForbiddenException('El token es de otro nodo');
-    await this.tokens.consume(this.db.pool, 'rear-door', v.jti, v.exp);
-    return { open: true, nodeId, orderId: v.payload.orderId, driverId: v.payload.driverId };
+    try {
+      const v = this.tokens.verify<{ nodeId: string; orderId: string; driverId: string }>('rear-door', token);
+      if (v.payload.nodeId !== nodeId) throw new ForbiddenException('El token es de otro nodo');
+      await this.tokens.consume(this.db.pool, 'rear-door', v.jti, v.exp);
+      await this.event(null, nodeId, 'REAR_DOOR_OPENED', { orderId: v.payload.orderId, driverId: v.payload.driverId });
+      return { open: true, nodeId, orderId: v.payload.orderId, driverId: v.payload.driverId };
+    } catch (err: any) {
+      // Intento fallido de abrir la puerta trasera: queda en la bitácora (no guarda el token).
+      const exists = await this.db.one(`select 1 from nodes where id = $1`, [nodeId]);
+      if (exists) await this.event(null, nodeId, 'REAR_DOOR_DENIED', { reason: err?.message ?? 'error' });
+      throw err;
+    }
   }
 }

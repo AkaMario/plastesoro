@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Queue, Worker, type JobsOptions } from 'bullmq';
 import { AppConfig } from './config.js';
 
-export type JobName = 'dispatch' | 'settle' | 'billing-monthly';
+export type JobName = 'dispatch' | 'settle' | 'billing-monthly' | 'payout-submit';
 type Handler = (data: any) => Promise<unknown>;
 
 export const QUEUE_NAME = 'plastesoro';
