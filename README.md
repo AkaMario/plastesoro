@@ -27,22 +27,23 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **102**
+Total de archivos rastreados en el repositorio: **123**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
 | `apps/web-b2b` | Consola B2B, Mapa & Location Intelligence (Next.js) | 🟡 Planificado |
 | `apps/mobile-ops` | App Usuario, Driver y Operario Punto 2 (PWA / Expo) | 🟡 Planificado |
-| `services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (67 archivos) |
+| `services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (87 archivos) |
 | `simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
-| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (8 archivos) |
+| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (9 archivos) |
 | `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (8 archivos) |
 
 ### Historial automático de Pull Requests
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#12](https://github.com/AkaMario/plastesoro/pull/12) | docs: PAGOS.md, login con supabase-js en FRONTEND.md y variables de auth y retiros | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
 | [#11](https://github.com/AkaMario/plastesoro/pull/11) | docs(negocio): adoptar el Modelo C v2.2 como modelo financiero oficial | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#10](https://github.com/AkaMario/plastesoro/pull/10) | ci: unir solos también los cambios de automatización y corregir la falsa alarma de main | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#9](https://github.com/AkaMario/plastesoro/pull/9) | ci: borrar automáticamente la rama de cada PR unido (excepto main y develop) | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
