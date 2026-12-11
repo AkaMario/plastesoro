@@ -1,0 +1,58 @@
+name: Actualizar README en PR
+
+# Actualiza automáticamente la sección dinámica de README.md por cada Pull Request
+# (estado de módulos del monorepo e historial de PRs) haciendo commit en la rama del PR.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: actualizar-readme-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  actualizar-readme:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Descargar rama del Pull Request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || 'main' }}
+          fetch-depth: 0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Actualizar sección automática de README.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          CURRENT_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+        run: node scripts/actualizar-readme.mjs
+
+      - name: Guardar cambios en la rama del PR si hubo diferencias
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
+        run: |
+          if git diff --quiet README.md; then
+            echo "README.md ya está actualizado."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if [ -n "$PR_NUM" ]; then
+            git commit -m "docs(readme): actualizar estado del proyecto por PR #$PR_NUM"
+          else
+            git commit -m "docs(readme): actualizar estado del proyecto"
+          fi
+          git push origin "HEAD:$BRANCH"

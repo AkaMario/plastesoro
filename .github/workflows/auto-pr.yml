@@ -1,0 +1,59 @@
+name: Auto Pull Request
+
+# Al subir una rama de trabajo se abre automáticamente su Pull Request hacia main.
+on:
+  push:
+    branches:
+      - 'agente/**'
+      - 'fase*/**'
+      - 'fix/**'
+      - 'feat/**'
+      - 'docs/**'
+      - 'mejoras/**'
+      - 'seguridad/**'
+      - 'ci/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-pr-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  abrir-pr:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Abrir Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          TITLE: ${{ github.event.head_commit.message }}
+        run: |
+          PR="$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          if [ -n "$PR" ]; then
+            echo "Ya existe el Pull Request #$PR."
+            exit 0
+          fi
+          TITLE="$(printf '%s' "$TITLE" | head -n 1 | cut -c1-120)"
+          BODY="$(gh api "repos/$REPO/contents/.github/pull_request_template.md?ref=$BRANCH" --jq .content 2>/dev/null | base64 -d || true)"
+          [ -n "$BODY" ] || BODY="Rama \`$BRANCH\` lista para revisar. Completa la clasificación del cambio y revisa las validaciones antes de hacer Merge."
+          ERR_FILE="$(mktemp)"
+          if gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "$TITLE" --body "$BODY" --reviewer "$OWNER" 2>"$ERR_FILE"; then
+            exit 0
+          fi
+          if gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "$TITLE" --body "$BODY" 2>"$ERR_FILE"; then
+            exit 0
+          fi
+          ERR_MSG="$(cat "$ERR_FILE")"
+          if printf '%s' "$ERR_MSG" | grep -qi "not permitted to create or approve pull requests"; then
+            echo "::warning::Activa \"Allow GitHub Actions to create and approve pull requests\" en Settings > Actions > General para que Auto Pull Request abra PRs automáticamente."
+            exit 0
+          fi
+          printf '%s\n' "$ERR_MSG" >&2
+          exit 1

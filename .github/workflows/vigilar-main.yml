@@ -1,0 +1,66 @@
+name: Vigilar main
+
+# Detecta commits subidos directamente a main sin pasar por Pull Request
+# y abre un aviso para el equipo. Todo cambio debe entrar por PR.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Revisar el origen de cada commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "Push inicial de main: nada que revisar."
+            exit 0
+          fi
+          SOSPECHOSOS=""
+          for SHA in $(git rev-list --first-parent "$BEFORE..$AFTER"); do
+            MSG="$(git log -1 --format=%s "$SHA")"
+            PRS="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)] | length' 2>/dev/null || echo 0)"
+            if [ "${PRS:-0}" -gt 0 ]; then
+              echo "OK      $SHA (Pull Request) $MSG"
+              continue
+            fi
+            N="$(printf '%s' "$MSG" | sed -n 's/^Merge pull request #\([0-9][0-9]*\) .*/\1/p')"
+            if [ -n "$N" ] && [ "$(gh api "repos/$REPO/pulls/$N" --jq '.merged_at != null' 2>/dev/null)" = "true" ]; then
+              echo "OK      $SHA (Pull Request #$N) $MSG"
+              continue
+            fi
+            echo "ALERTA  $SHA $MSG"
+            SOSPECHOSOS="$SOSPECHOSOS $SHA"
+          done
+          if [ -z "$SOSPECHOSOS" ]; then
+            echo "Todo llegó por Pull Request."
+            exit 0
+          fi
+          LISTA=""
+          for SHA in $SOSPECHOSOS; do
+            LISTA="$LISTA"$'\n'"- \`$(git log -1 --format=%h "$SHA")\` $(git log -1 --format='%s (%an, %ad)' --date=format:'%Y-%m-%d %H:%M' "$SHA")"
+          done
+          BODY="Llegaron a \`main\` cambios que **no pasaron por un Pull Request**:
+          $LISTA
+
+          Revisa si eran esperados. Si no, deshazlos con un Pull Request de reversión."
+          gh label create vigilancia --repo "$REPO" --color D93F0B --description "Cambios directos en main sin PR" --force >/dev/null 2>&1 || true
+          gh api "repos/$REPO/issues" -f title="Cambio directo en main sin Pull Request" -f body="$BODY" -f "labels[]=vigilancia" >/dev/null
+          echo "::error::Cambio directo en main sin Pull Request. Se abrió un aviso."
+          exit 1

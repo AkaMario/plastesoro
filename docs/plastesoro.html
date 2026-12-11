@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plastesoro · Reto 2 Reciclo y Gano · Cartagena</title>
+  <style>
+    :root {
+      --bg: #08131a;
+      --surface: #0f202a;
+      --surface-2: #142b38;
+      --border: #204154;
+      --text: #eef6f9;
+      --muted: #9eb7c4;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 19, 26, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    nav a:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header.hero {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      background: linear-gradient(135deg, #0d2633 0%, #091820 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 2.5rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.9rem;
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      max-width: 780px;
+      margin: 0 auto 1rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    section {
+      margin-top: 3rem;
+      scroll-margin-top: 4.5rem;
+    }
+    h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.75rem;
+    }
+    h3 {
+      margin-top: 0;
+      color: var(--accent-2);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+    }
+    .step-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .visual {
+      margin-top: 1.25rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .visual img {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+    .visual figcaption {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pill-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .pill-mid { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .pill-move { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .track {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .track span.arrow { color: var(--accent); }
+    .quote {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(56, 189, 248, 0.12));
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+    }
+    footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="#ciclo">El ciclo</a>
+    <a href="#caneca">La caneca</a>
+    <a href="#deposito">El depósito</a>
+    <a href="#empresas">Empresas</a>
+    <a href="#drivers">Drivers</a>
+    <a href="#usuario">Usuario</a>
+    <a href="#plastico">¿Por qué plástico?</a>
+    <a href="#dinero">Dinero</a>
+    <a href="#ganancia">Rentabilidad del reciclador</a>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div class="badge">Reto 2 · Reciclo y gano · Cartagena</div>
+      <h1>Plastesoro</h1>
+      <p class="lead">
+        Una caneca inteligente y una app que cierran el ciclo del plástico: el usuario deposita, la caneca valida y guarda,
+        un driver independiente recoge y la empresa recibe material trazable en la zona que eligió.
+      </p>
+      <p class="lead">
+        Las empresas pagan una suscripción para desplegar canecas donde quieran. La analítica de cada caneca les dice si esa zona rinde, y si no, la mueven.
+      </p>
+      <figure class="visual">
+        <img src="./assets/garita-circular-nodo.jpg" alt="Prototipo de la caneca inteligente Garita Circular" />
+        <figcaption>Prototipo de la caneca: exterior, corte interior y acceso trasero para drivers.</figcaption>
+      </figure>
+    </header>
+
+    <section id="ciclo">
+      <h2>El ciclo completo</h2>
+      <p class="lead">La app es el ecosistema que hace que cada kilo siga su ciclo, desde la mano del usuario hasta la planta de la empresa.</p>
+      <div class="grid">
+        <div class="card"><div class="step-num">1 · Empresa</div><h3>Despliega</h3><p>Elige en el mapa dónde poner sus canecas y paga la suscripción.</p></div>
+        <div class="card"><div class="step-num">2 · Usuario</div><h3>Deposita</h3><p>Escanea la caneca con la app, deposita, y la visión artificial valida el producto.</p></div>
+        <div class="card"><div class="step-num">3 · Caneca</div><h3>Guarda y avisa</h3><p>El producto cae a su bloque; cuando un bloque se llena, se cierra y avisa.</p></div>
+        <div class="card"><div class="step-num">4 · Driver</div><h3>Recoge</h3><p>La app le asigna la ruta; abre el locker con verificación y se lleva el material sellado.</p></div>
+        <div class="card"><div class="step-num">5 · Planta</div><h3>Valida</h3><p>Se pesa y se audita el lote; se libera el pago al usuario y al driver.</p></div>
+        <div class="card"><div class="step-num">6 · Empresa</div><h3>Mide y ajusta</h3><p>Recibe kilos, certificado y reportes de zona; si la zona no rinde, mueve la caneca.</p></div>
+      </div>
+      <figure class="visual">
+        <img src="./assets/garita-circular-ecosistema.jpg" alt="Infraestructura digital y logística de economía circular" />
+        <figcaption>Ecosistema completo: Captura Edge IoT, logística bajo demanda, auditoría Punto 2 y consola B2B.</figcaption>
+      </figure>
+    </section>
+
+    <section id="caneca">
+      <h2>La caneca</h2>
+      <p>Ancha por dentro, de unos 1,60 m de alto, fabricada en plástico reciclado. Por dentro tiene de 3 a 4 bloques verticales: los productos caen hacia abajo y, a medida que un bloque se llena, ese bloque se cierra como un locker.</p>
+      <div class="grid">
+        <div class="card"><h3>1,60 m</h3><p>Altura, carcasa ancha y estable.</p></div>
+        <div class="card"><h3>3 a 4 bloques</h3><p>Lockers verticales en cascada (PET, HDPE, PP).</p></div>
+        <div class="card"><h3>Visión artificial</h3><p>Cámara que reconoce el producto en la boca.</p></div>
+        <div class="card"><h3>Compuerta motorizada</h3><p>Se cierra y pita si el producto no es apto.</p></div>
+        <div class="card"><h3>Sensores y solar</h3><p>Llenado por bloque, pureza y panel solar con batería.</p></div>
+        <div class="card"><h3>Acceso trasero</h3><p>Solo para drivers, con cerradura electrónica y anclaje antivandalismo al piso.</p></div>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Frente</h3><p>Pantalla con "Alojar producto" y QR dinámico. Boca de depósito con compuerta, cámara y sensores.</p></div>
+        <div class="card"><h3>Interior</h3><p>Los productos caen en cascada a su bloque. Cada bloque tiene sensor de llenado; bloque lleno se cierra y deja de recibir.</p></div>
+        <div class="card"><h3>Atrás</h3><p>Puerta de servicio para drivers. Cada locker abre solo con verificación rigurosa desde la app. El saco sale sellado con su QR.</p></div>
+      </div>
+    </section>
+
+    <section id="deposito">
+      <h2>Cómo se deposita</h2>
+      <div class="grid">
+        <div class="card"><h3>1. Escaneo</h3><p>La caneca muestra "Alojar producto" con su QR en pantalla. El usuario lo escanea con su app para vincular el depósito a su cuenta.</p></div>
+        <div class="card"><h3>2. Validación Edge AI</h3><p>Acerca el producto a la boca. La visión artificial decide si es apto y de qué tipo es. Si no es apto (metal, vidrio, líquido, arena), cierra unos segundos y pita.</p></div>
+        <div class="card"><h3>3. Custodia y aviso</h3><p>Si es apto, la compuerta se abre, cae al bloque y la app suma el depósito. Al llenarse un bloque, se cierra y avisa que hay un locker listo.</p></div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>Por qué escanear con la app</h3>
+        <p>Escanear relaciona cada depósito con una persona. Eso permite pagarle a quien depositó, seguir su lote y, si un saco llega contaminado, saber de quién fue sin castigar a todos.</p>
+      </div>
+      <div class="track">
+        <span>Depositado</span><span class="arrow">→</span>
+        <span>En camino con el driver</span><span class="arrow">→</span>
+        <span>Aprobado en planta</span><span class="arrow">→</span>
+        <span>Saldo disponible</span>
+      </div>
+    </section>
+
+    <section id="empresas">
+      <h2>Empresas: suscripción, despliegue y analítica</h2>
+      <div class="grid">
+        <div class="card"><h3>Suscripción y Mapa</h3><p>Elige zonas (playas, caños, zonas turísticas, hoteles) y ve el estado de cada caneca en vivo.</p></div>
+        <div class="card"><h3>Analítica y Reubicación</h3><p>Kilos/mes, velocidad de llenado y pureza por nodo. Si una zona no rinde, solicita moverla.</p></div>
+        <div class="card"><h3>Metas y Ley REP</h3><p>Define metas de kilos al mes y recibe certificados verificables de cumplimiento Ley REP.</p></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Zona ejemplo</th><th>Volumen</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Bocagrande · playa</td><td>380 kg/mes</td><td><span class="pill pill-ok">Óptima</span></td></tr>
+          <tr><td>La Boquilla · playa</td><td>260 kg/mes</td><td><span class="pill pill-ok">Buena</span></td></tr>
+          <tr><td>Getsemaní · zona turística</td><td>190 kg/mes</td><td><span class="pill pill-mid">Media</span></td></tr>
+          <tr><td>Manga · calle residencial</td><td>40 kg/mes</td><td><span class="pill pill-move">Mover</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Datos de ejemplo. La recomendación sale del histórico real de cada caneca.</p>
+    </section>
+
+    <section id="drivers">
+      <h2>Drivers independientes</h2>
+      <div class="grid">
+        <div class="card"><h3>Rutas agrupadas</h3><p>No pertenecen a ninguna empresa: la app agrupa canecas llenas cercanas, incluso de distintas marcas, e indica la planta destino.</p></div>
+        <div class="card"><h3>Verificación rigurosa</h3><p>Abren el locker trasero con identidad, ubicación junto a la caneca y código temporal. Escanean el QR del saco sellado y cobran al aprobarse la entrega.</p></div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>Ejemplo de ruta en la app del driver</h3>
+        <p>• Caneca Bocagrande 04 · locker PET lleno<br>• Caneca Bocagrande 07 · locker HDPE lleno<br>• Caneca Castillogrande 02 · locker PET lleno<br><strong>Entregar en:</strong> planta de la empresa A · meta PET 62 % del mes</p>
+      </div>
+    </section>
+
+    <section id="usuario">
+      <h2>Usuario, turista y reciclador</h2>
+      <div class="grid">
+        <div class="card"><h3>Ciudadano y turista</h3><p>Encuentra en el mapa la caneca más cercana, deposita con la app y recibe dinero o cupones de comercios aliados.</p></div>
+        <div class="card"><h3>Reciclador de oficio</h3><p>Usa la misma caneca y app con mayor volumen. Retira por Nequi, Daviplata o en un corresponsal si no tiene billetera digital.</p></div>
+        <div class="card"><h3>Pago seguro</h3><p>El saldo queda "en validación" hasta que la planta aprueba el lote. Usuarios con buen Trust Score reciben adelantos.</p></div>
+      </div>
+    </section>
+
+    <section id="plastico">
+      <h2>¿Por qué una caneca de plástico?</h2>
+      <div class="grid">
+        <div class="card"><h3>Resistente</h3><p>Aguanta salitre, sol y lluvia de la costa sin oxidarse.</p></div>
+        <div class="card"><h3>Sin atractivo de robo</h3><p>El aluminio y metales tienen valor de reventa; el plástico reciclado no.</p></div>
+        <div class="card"><h3>Barata y circular</h3><p>Rotomoldeo estimado en COP 450.000 – 600.000 por estructura, hecha del mismo plástico que recoge el sistema.</p></div>
+      </div>
+    </section>
+
+    <section id="dinero">
+      <h2>De dónde sale el dinero</h2>
+      <div class="grid">
+        <div class="card"><h3>COP 1.500.000</h3><p>Activación por caneca (cubre hardware e instalación).</p></div>
+        <div class="card"><h3>COP 2.400 / kg</h3><p>Pago por kilo validado todo incluido.</p></div>
+        <div class="card"><h3>COP 100.000 / mes</h3><p>Suscripción a analítica de zonas por caneca (+ cupones aliados).</p></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Reparto de cada kilo validado</th><th>COP</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Usuario o reciclador</td><td>900</td></tr>
+          <tr><td>Flete del driver</td><td>350</td></tr>
+          <tr><td>Planta que valida (lavado, pesaje)</td><td>250</td></tr>
+          <tr><td>Comisiones de pago y registro</td><td>100</td></tr>
+          <tr><td>Reserva de calidad y fraude</td><td>200</td></tr>
+          <tr><td>Margen de Plastesoro</td><td>600</td></tr>
+          <tr><td><strong>Total que paga la empresa</strong></td><td><strong>2.400</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Supuestos de trabajo del blueprint del equipo; deben validarse con empresas y pilotos reales.</p>
+    </section>
+
+    <section id="ganancia">
+      <h2>Rentabilidad real para el reciclador</h2>
+      <p>Con solo pagar por kilo no alcanza: un buen día en la playa deja menos de COP 20.000. Plastesoro combina <strong>6 ingresos</strong> dentro del mismo sistema:</p>
+      <div class="grid">
+        <div class="card"><h3>1 · Kilo depositado</h3><p>COP 900/kg directo sin intermediario.</p></div>
+        <div class="card"><h3>2 · Bono plástico del mar</h3><p>Sobreprecio por material certificado de playas y caños.</p></div>
+        <div class="card"><h3>3 · Guardián de canecas</h3><p>Ingreso fijo mensual por cuidar nodos de su zona.</p></div>
+        <div class="card"><h3>4 · Recogida en hoteles</h3><p>Cobra el servicio al hotel más el kilo limpio.</p></div>
+        <div class="card"><h3>5 · Driver</h3><p>Con motocarro, triciclo o lancha toma rutas y cobra flete.</p></div>
+        <div class="card"><h3>6 · Tarifa de aprovechamiento</h3><p>Decreto 596 de 2016 con registro formal de toneladas en asociación.</p></div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Ejemplo mensual · Reciclador con motocarro en La Boquilla</th><th>COP / mes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>600 kg propios × 900</td><td>540.000</td></tr>
+          <tr><td>Bono plástico del mar: 600 kg × 300</td><td>180.000</td></tr>
+          <tr><td>Guardián de 5 canecas × 50.000</td><td>250.000</td></tr>
+          <tr><td>Recogida en 3 hoteles × 150.000</td><td>450.000</td></tr>
+          <tr><td>Flete: 1.500 kg × 350</td><td>525.000</td></tr>
+          <tr><td>Tarifa de aprovechamiento</td><td>Variable</td></tr>
+          <tr><td><strong>Total aproximado</strong></td><td><strong>≈ 1.945.000</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="quote">
+        "Plastesoro no le paga al reciclador por botella: le da un trabajo con varios ingresos."<br />
+        Lo que el mar trae, Cartagena lo convierte en tesoro.
+      </div>
+    </section>
+
+    <footer>
+      Plastesoro · Hackathon Startup Week · Cámara de Comercio de Cartagena
+    </footer>
+  </main>
+</body>
+</html>
