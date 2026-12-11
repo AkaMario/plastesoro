@@ -4,6 +4,9 @@ name: Verificar main
 # de main y avisa:
 #   ✅ en verde  → comenta en el PR «Verificado en main» y cierra el aviso «main roto» si estaba abierto.
 #   ❌ en rojo   → comenta en el PR y abre (o actualiza) un issue «main roto» con el enlace al error.
+#   🔁 si el fallo fue de INFRAESTRUCTURA de GitHub (no arrancó el contenedor de PostgreSQL, no se
+#      preparó la máquina o se cayó el runner), primero reintenta UNA vez los jobs fallidos y solo
+#      avisa si el reintento también falla. Si falla una prueba de verdad, avisa de inmediato.
 on:
   workflow_run:
     workflows: [CI]
@@ -14,6 +17,7 @@ permissions:
   contents: read
   issues: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: verificar-main
@@ -24,7 +28,39 @@ jobs:
     if: github.event.workflow_run.event == 'push'
     runs-on: ubuntu-24.04
     steps:
+      - name: ¿Fue un fallo de infraestructura? Reintentar una vez
+        id: reintento
+        env:
+          # El reintento se pide con el token personal para que, al terminar, vuelva a disparar
+          # este workflow (lo que hace el GITHUB_TOKEN no dispara otros workflows).
+          GH_TOKEN: ${{ secrets.AUTO_PR_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          INTENTO: ${{ github.event.workflow_run.run_attempt }}
+          RESULTADO: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          if [ "$RESULTADO" != "failure" ] || [ "$INTENTO" != "1" ]; then
+            echo "reintentado=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Jobs fallidos (sin contar el resumen) y el paso en que fallaron.
+          FALLOS="$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --jq '
+            [.jobs[] | select(.conclusion == "failure" and .name != "Validación del proyecto (CI)")
+             | {job: .name, paso: ([.steps[]? | select(.conclusion == "failure") | .name][0] // "")}]')"
+          echo "Jobs fallidos: $FALLOS"
+          # Infraestructura = falló al preparar la máquina o el contenedor, o el job no llegó a fallar un paso.
+          REALES="$(jq '[.[] | select(.paso != "" and .paso != "Set up job" and .paso != "Initialize containers")] | length' <<<"$FALLOS")"
+          TOTAL="$(jq 'length' <<<"$FALLOS")"
+          if [ "$TOTAL" -gt 0 ] && [ "$REALES" = "0" ]; then
+            echo "🔁 Fallo de infraestructura de GitHub: se reintentan los jobs fallidos (una vez)."
+            gh run rerun "$RUN_ID" --repo "$REPO" --failed
+            echo "reintentado=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Fallo real en el código o las pruebas: se avisa sin reintentar."
+            echo "reintentado=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Comprobar resultado y avisar
+        if: steps.reintento.outputs.reintentado != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
