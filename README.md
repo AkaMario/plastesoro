@@ -43,6 +43,7 @@ Total de archivos rastreados en el repositorio: **26**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#3](https://github.com/AkaMario/plastesoro/pull/3) | fix(ci): flujo autónomo: aprobación y unión automática, clasificación por rama y tests en Node 22 | @github-actions[bot] | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#2](https://github.com/AkaMario/plastesoro/pull/2) | ci: CI por módulo con PostgreSQL, contratos compartidos y README sin choques | @github-actions[bot] | Sin clasificar | 🟣 Unido | 2026-12-11 |
 | [#1](https://github.com/AkaMario/plastesoro/pull/1) | feat: configurar workflows de PR, auto-README y blueprint de Plastesoro | @DEUXMO | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
