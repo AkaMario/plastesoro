@@ -44,9 +44,31 @@ Partida doble en `ledger_transactions` + `ledger_postings` (montos firmados en C
 | `ADVANCE` | usuario verificado con trust ≥ 70 | EN_VALIDACION −0.6v · ADELANTO +0.6v |
 | `RELEASE` | auditoría aprobada en Punto 2 (split payment) | por usuario EN_VALIDACION −(h−a), ADELANTO −a, DISPONIBLE +h·min(1, auditado/estimado); ESCROW_FONDEO +Σh; driver DISPONIBLE +kg×300 (solo red abierta); org POR_COBRAR −kg×precio; INGRESOS = resto |
 | `REVERSAL` | auditoría rechazada | EN_VALIDACION −(h−a), ADELANTO −a, ESCROW_FONDEO +h (el adelanto ya retirado queda como deuda) |
-| `PAYOUT` | retiro | ADELANTO positivo primero, luego DISPONIBLE · PAGOS_SALIENTES +monto |
+| `PAYOUT` | solicitud de retiro (KYC aprobado) | ADELANTO positivo primero, luego DISPONIBLE · PAGOS_EN_TRANSITO +monto |
+| `PAYOUT_SETTLED` | la pasarela confirma el pago | PAGOS_EN_TRANSITO −monto · PAGOS_SALIENTES +monto |
+| `PAYOUT_REVERSAL` | el pago falla o se cancela | PAGOS_EN_TRANSITO −monto · las mismas cuentas del usuario |
 
-Saldo retirable = DISPONIBLE + ADELANTO. Trust score: +1 por lote aprobado; −10 a los infractores señalados o −5 a todos si no se señalan.
+Saldo retirable = DISPONIBLE + ADELANTO. Trust score: +1 por lote aprobado; −10 a los infractores señalados o −5 a todos si no se señalan. Cada cambio queda en `trust_events` (append-only), con motivo, lote y actor; `POST /users/:id/trust/recompute` reconstruye el score desde ese historial. Retiros y pasarelas: `docs/PAGOS.md`.
+
+## Autenticación y RBAC
+
+`AUTH_ENABLED=false` (hoy): todo abierto. Con `true`:
+
+- **Personas:** `Authorization: Bearer <access_token de Supabase Auth>`, verificado con `jose`
+  contra el JWKS público (`${SUPABASE_URL}/auth/v1/.well-known/jwks.json`, en caché) con issuer
+  `${SUPABASE_URL}/auth/v1` y audiencia `authenticated`. Opcionalmente acepta el secreto HS256
+  heredado (`SUPABASE_JWT_SECRET`).
+- El perfil se busca por `users.auth_user_id = sub`, y **el rol sale de la base**.
+  `POST /auth/link` crea el perfil `CITIZEN`.
+- **Canecas:** sin JWT. Firman cada petición con `x-node-id`, `x-node-timestamp` (ms) y
+  `x-node-signature = hex(HMAC(llaveCaneca, nodeRequestSigningPayload(...)))`. Cada firma sirve
+  una sola vez y el reloj se acepta con ±5 min. Solo valen en rutas con `@Roles('SYSTEM_NODE')`
+  o `@NodeAccess()`.
+- `@Roles(...)` limita por rol; `PLATFORM_ADMIN` pasa siempre. El dueño del recurso (propio
+  usuario, organización, orden del driver) lo valida `AccessService`.
+- El actor queda en `admin_actions`, `trust_events` y `lot_events`.
+- En producción con auth activa, la API no arranca si `TOKEN_SECRET`, `NODE_HMAC_MASTER_KEY`,
+  `KYC_HASH_SALT` o `PAYOUT_DATA_KEY` tienen el valor de desarrollo.
 
 ## Rachas
 
@@ -54,7 +76,7 @@ Un día cuenta si el usuario tuvo al menos un depósito **aceptado** ese día en
 
 ## FSM del lote
 
-`CAPTURED_PENDING_AUDIT → BLOCK_LOCKED_AWAITING_PICKUP → IN_TRANSIT → AUDITED_APPROVED → SETTLED`, con salida a `REJECTED` o `DISPUTED`. Toda transición pasa por `transitionLot()` de `@plastesoro/contracts` y queda en `lot_events` (append-only).
+`CAPTURED_PENDING_AUDIT → BLOCK_LOCKED_AWAITING_PICKUP → IN_TRANSIT → AUDITED_APPROVED → SETTLED`, con salida a `REJECTED` o `DISPUTED`. Una disputa se resuelve con una reinspección (`DISPUTED → AUDITED_APPROVED | REJECTED`). Cada auditoría queda en `inspections` con sus fotos. Toda transición pasa por `transitionLot()` de `@plastesoro/contracts` y queda en `lot_events` (append-only).
 
 ## Endpoints
 
@@ -62,12 +84,16 @@ Los `POST` aceptan el encabezado `Idempotency-Key`: los reintentos con la misma 
 
 | Módulo | Endpoints |
 | :--- | :--- |
-| Identity | `POST/GET /organizations`, `GET/PATCH /organizations/:id`, `POST/GET /users`, `GET/PATCH /users/:id`, `PATCH /users/:id/location`, `PATCH /users/:id/availability` |
-| Nodes | `POST/GET /nodes`, `GET /nodes/:id`, `POST /nodes/:id/activate` (cargo SETUP), `POST /nodes/:id/status`, `GET /nodes/:id/qr` (token 30 s), `POST /nodes/qr/claim` (sesión 120 s), `POST /nodes/:id/telemetry`, `POST /nodes/:id/rear-door/verify` (un solo uso) |
+| Auth | `GET /auth/me`, `POST /auth/link` |
+| Identity | `GET /users/:id/trust-events`, `POST /users/:id/trust/recompute`, `POST/GET /organizations`, `GET/PATCH /organizations/:id`, `POST/GET /users`, `GET/PATCH /users/:id`, `PATCH /users/:id/location`, `PATCH /users/:id/availability` |
+| Nodes | `POST/GET /nodes`, `GET /nodes/:id`, `POST /nodes/:id/activate` (cargo SETUP), `POST /nodes/:id/status`, `GET /nodes/:id/qr` (token 30 s), `POST /nodes/qr/claim` (sesión 120 s), `POST /nodes/:id/telemetry`, `POST /nodes/:id/rear-door/verify` (un solo uso), `GET /nodes/:id/events`, `GET/POST /nodes/:id/maintenance`, `POST /nodes/maintenance/:id/close` |
 | Deposits | `POST /deposits` (idempotente por `idempotencyKey`, HMAC opcional u obligatorio con `REQUIRE_SIGNED_DEPOSITS`), `GET /deposits`, `GET /deposits/:id` |
-| Lotes | `GET /lots`, `GET /lots/:id`, `GET /lots/:id/history`, `POST /lots/:id/lock`, `/collect` (precinto + geocerca 100 m), `/audit`, `/settle`, `/dispute` |
+| Lotes | `GET /lots`, `GET /lots/:id`, `GET /lots/:id/history`, `GET /lots/:id/inspections`, `POST /lots/:id/lock`, `/collect` (precinto + geocerca 100 m), `/audit`, `/settle`, `/dispute` |
 | Logística | `POST /logistics/dispatch`, `GET /pickup-orders`, `GET /pickup-orders/:id`, `POST /pickup-orders/:id/accept`, `/rear-door-token` (120 s, orden + geocerca), `/deliver`, `/cancel`, `POST/GET /fleet-vehicles`, `PATCH /fleet-vehicles/:id` |
-| Wallet | `GET /users/:id/wallet`, `GET /users/:id/ledger`, `POST /users/:id/payouts`, `GET /ledger/verify` |
+| Wallet | `GET /users/:id/wallet`, `GET /users/:id/ledger`, `GET /ledger/verify` |
+| KYC | `POST/GET /users/:id/verifications`, `GET /verifications`, `POST /verifications/:id/review`, `GET /verifications/:id/document-url` |
+| Retiros | `POST/GET /users/:id/payout-methods`, `DELETE /payout-methods/:id`, `POST/GET /users/:id/payouts`, `GET /payouts`, `GET /payouts/:id`, `POST /payouts/:id/cancel`, `/retry`, `/sandbox/complete`, `POST /payouts/webhook/:provider` |
+| Avisos | `GET /users/:id/notifications`, `POST /notifications/:id/read`, `GET /alerts`, `POST /alerts/:id/resolve`, `GET /admin/actions` |
 | Billing | `POST /billing/run-monthly` (idempotente), `GET /billing/organizations/:id/summary?period=YYYY-MM` |
 | Compliance | `POST /compliance/certificates`, `GET /compliance/certificates`, `GET /compliance/certificates/verify/:code` (público) |
 | Geo | `POST/GET /geo/zones`, `GET /geo/nodes/nearby`, `GET /geo/heatmap`, `GET /geo/zones/performance`, `GET /geo/nodes/low-activity` |
@@ -84,7 +110,36 @@ Los `POST` aceptan el encabezado `Idempotency-Key`: los reintentos con la misma 
 
 ## Base de datos
 
+`0002_rachas.sql` agrega las rachas. `0003_auditoria_auth_pagos.sql` agrega:
+
+- `trust_events`, `inspections`, `admin_actions`, `node_events` y `payout_webhook_events` (append-only);
+- `node_maintenance`, `route_stops`, `alerts`, `notifications`, `verifications` (KYC), `payout_methods` y `payout_requests`;
+- `users.auth_user_id`, el rol `PLATFORM_ADMIN`, la cuenta `PAGOS_EN_TRANSITO` y la organización «Plastesoro» (`is_platform`: sus nodos no se facturan);
+- un CHECK de depósito aceptado completo y un trigger que valida el titular de cada cuenta del ledger.
+
 `migrations/0001_esquema_inicial.sql` crea todo en `public` con RLS activado y sin políticas (solo el backend, dueño de las tablas, accede), revoca permisos a `anon`/`authenticated` si existen (Supabase) e instala PostGIS en `extensions` si ese schema existe. La cola de BullMQ necesita Redis con `maxmemory-policy noeviction`.
+
+## Configuración en el panel de Supabase
+
+1. **Authentication → Providers:** habilitar el login que se vaya a usar (correo con
+   confirmación, enlace mágico o Google). **Authentication → URL Configuration:** dominios del
+   front en Vercel.
+2. **JWT Signing Keys:** con llaves asimétricas (ES256, por defecto en proyectos nuevos) la API solo
+   necesita `SUPABASE_URL`. Si el proyecto sigue con el secreto HS256 heredado, poner
+   `SUPABASE_JWT_SECRET` o migrar a llaves asimétricas.
+3. **Storage:** bucket privado `kyc`. Cada persona sube solo a su carpeta y nadie lee desde el
+   front; la revisión usa URLs firmadas del backend con `SUPABASE_SERVICE_ROLE_KEY`:
+
+   ```sql
+   insert into storage.buckets (id, name, public) values ('kyc', 'kyc', false) on conflict (id) do nothing;
+   create policy "kyc: subir a su propia carpeta" on storage.objects for insert to authenticated
+     with check (bucket_id = 'kyc' and (storage.foldername(name))[1] = (select auth.uid()::text));
+   ```
+
+4. Vincular al personal: crear la cuenta en Supabase y luego
+   `PATCH /users/:id { authUserId, role, organizationId }` como `PLATFORM_ADMIN`. El primer
+   `PLATFORM_ADMIN` se vincula por SQL:
+   `update users set auth_user_id = '<uid>' where id = '0a000000-0000-4000-8000-000000000006'`.
 
 ## Despliegue
 
