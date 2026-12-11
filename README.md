@@ -43,7 +43,7 @@ Total de archivos rastreados en el repositorio: **18**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [#1](https://github.com/AkaMario/plastesoro/pull/1) | feat: configurar workflows de PR, auto-README y blueprint de Plastesoro | @DEUXMO | Mantenimiento verificable | 🟢 Abierto | 2026-12-11 |
+| [#1](https://github.com/AkaMario/plastesoro/pull/1) | feat: configurar workflows de PR, auto-README y blueprint de Plastesoro | @DEUXMO | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
