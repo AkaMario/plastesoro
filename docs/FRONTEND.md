@@ -8,11 +8,11 @@ Esta guía explica qué llama cada pantalla del frontend a la API (`services/api
 | `/app` | Ciudadano / reciclador (CITIZEN) | Escanear QR, billetera, racha, nodos cercanos |
 | `/driver` | Driver y flota (DRIVER, FLEET_OPERATOR) | Órdenes, puerta trasera, recolección y entrega. La pantalla del Punto 2 (VALIDATOR_P2) también puede ir aquí o en `/b2b` |
 
-> **Hoy no hay autenticación.** Todos los endpoints están abiertos y el usuario se pasa por id en la URL o en el cuerpo. Cuando llegue la autenticación (Supabase Auth + RBAC), el id vendrá del token; diseña las pantallas pensando en eso y guarda el id del usuario en un solo lugar del estado.
+> **Hoy la autenticación está apagada** (`AUTH_ENABLED=false`): el backend ya valida JWT de Supabase y roles (sección 2.1), pero mientras siga apagada todos los endpoints están abiertos y el usuario se pasa por id en la URL o en el cuerpo. Diseña las pantallas pensando en el login (el id saldrá de `GET /auth/me`) y guarda el id del usuario en un solo lugar del estado. Contexto general: [CONTEXTO.md](./CONTEXTO.md).
 
 ## 1. Levantar la API en local (3 comandos)
 
-Necesitas Node 22 y un PostgreSQL 16 con PostGIS en `DATABASE_URL` (en `services/api/.env`, a partir de `.env.example`).
+Necesitas Node 22 y un PostgreSQL 16+ con PostGIS **local** en `DATABASE_URL` (en `services/api/.env`, a partir de `.env.example`). Si tu `.env` apunta a Supabase, no corras `migrate`/`seed`: Supabase ya tiene las migraciones 0001–0003 y el seed.
 
 ```bash
 npm --prefix packages/contracts ci && npm --prefix packages/contracts run build

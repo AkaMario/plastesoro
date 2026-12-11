@@ -59,10 +59,14 @@ Total de archivos rastreados en el repositorio: **123**
 
 ## Documentación y Artefactos
 
+- **[Contexto del proyecto para seguir el desarrollo (empieza aquí)](./docs/CONTEXTO.md)** · [Registro de decisiones](./docs/DECISIONES.md) · [Instrucciones para agentes de código](./AGENTS.md)
 - [Arquitectura técnica, FSM, Ledger Escrow, BD y plan 48 h](./docs/ARQUITECTURA.md)
 - [Propuesta de negocio, unit economics y rentabilidad del reciclador](./docs/PROPUESTA-NEGOCIO.md)
 - [Artefacto web interactivo de Plastesoro (HTML)](./docs/plastesoro.html)
 - [Cómo crear cada módulo del monorepo (guía para los 5 devs)](./docs/MODULOS.md)
+- [Guía del frontend: pantallas, endpoints y login](./docs/FRONTEND.md)
+- [Pagos a usuarios (retiros simulados y Wompi sandbox)](./docs/PAGOS.md)
+- [Backend `services/api`](./services/api/README.md)
 
 ---
 

@@ -7,12 +7,12 @@ NestJS 12 (ESM) + PostgreSQL/PostGIS con SQL directo (`pg`), validación con `zo
 | API HTTP | `npm start` (`dist/main.js`) | Web Service `plastesoro-api` |
 | Worker (cola + MQTT) | `npm run start:worker` (`dist/worker.js`) | Background Worker `plastesoro-worker` |
 
-Los endpoints están **abiertos** por ahora: `@Roles()` documenta quién debería usar cada uno y `RolesGuard` no bloquea nada con `AUTH_ENABLED=false`. Con `AUTH_ENABLED=true` falla cerrado hasta conectar la autenticación real.
+Los endpoints están **abiertos** por ahora (`AUTH_ENABLED=false`): `@Roles()` documenta quién debe usar cada uno y `RolesGuard` no bloquea nada. Con `AUTH_ENABLED=true` exige JWT de Supabase o firma HMAC de caneca (ver [Autenticación y RBAC](#autenticación-y-rbac)). Contexto general del proyecto: [docs/CONTEXTO.md](../../docs/CONTEXTO.md).
 
 ## Correr en local
 
 ```bash
-# 1) PostGIS 16 (o usa el de CI)
+# 1) PostGIS 16+ local (Supabase usa Postgres 17; el CI usa uno temporal)
 podman run -d --name plastesoro-pg -e POSTGRES_USER=plastesoro -e POSTGRES_PASSWORD=plastesoro \
   -e POSTGRES_DB=plastesoro_test -p 5432:5432 docker.io/postgis/postgis:16-3.4
 
@@ -23,6 +23,7 @@ npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
 cd services/api
 cp .env.example .env
 npm ci
+# ¡Ojo! migrate y seed leen .env: si DATABASE_URL apunta a Supabase, exporta antes una base local
 npm run db:check     # valida la conexión (solo lectura)
 npm run migrate      # aplica migrations/*.sql (tabla schema_migrations)
 npm run seed         # zonas, nodos y usuarios demo de Cartagena (idempotente)
@@ -110,7 +111,7 @@ Los `POST` aceptan el encabezado `Idempotency-Key`: los reintentos con la misma 
 
 ## Base de datos
 
-`0002_rachas.sql` agrega las rachas. `0003_auditoria_auth_pagos.sql` agrega:
+Migraciones aditivas y numeradas: nunca se edita una ya aplicada; se crea `000N_*.sql` nueva. En Supabase están aplicadas 0001–0003. `0002_rachas.sql` agrega las rachas. `0003_auditoria_auth_pagos.sql` agrega:
 
 - `trust_events`, `inspections`, `admin_actions`, `node_events` y `payout_webhook_events` (append-only);
 - `node_maintenance`, `route_stops`, `alerts`, `notifications`, `verifications` (KYC), `payout_methods` y `payout_requests`;
