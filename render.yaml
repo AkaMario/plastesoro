@@ -1,0 +1,82 @@
+# Blueprint de Render para Plastesoro: API (Web Service) + Worker (Background Worker),
+# una sola build de services/api con runtime Node nativo. Docker queda como opción futura.
+# Postgres + PostGIS vive en Supabase (DATABASE_URL); la cola usa Render Key Value (Redis).
+envVarGroups:
+  - name: plastesoro-backend
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL # Supabase: usar la conexión directa o el session pooler (puerto 5432)
+        sync: false
+      - key: TOKEN_SECRET # firma de QR dinámico y tokens de puerta trasera
+        generateValue: true
+      - key: NODE_HMAC_MASTER_KEY # deriva la llave HMAC de cada caneca; la misma en API y Worker
+        generateValue: true
+      - key: REQUIRE_SIGNED_DEPOSITS
+        value: "true"
+      - key: AUTH_ENABLED
+        value: "false"
+      - key: MQTT_URL # mqtts://<broker EMQX/HiveMQ>:8883
+        sync: false
+      - key: MQTT_USERNAME
+        sync: false
+      - key: MQTT_PASSWORD
+        sync: false
+
+services:
+  - type: web
+    name: plastesoro-api
+    runtime: node
+    region: virginia
+    plan: starter
+    buildCommand: >-
+      npm --prefix packages/contracts ci && npm --prefix packages/contracts run build &&
+      npm --prefix services/api ci && npm --prefix services/api run build
+    preDeployCommand: npm --prefix services/api run migrate
+    startCommand: npm --prefix services/api start
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - services/api/**
+        - packages/contracts/**
+        - render.yaml
+    envVars:
+      - fromGroup: plastesoro-backend
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: plastesoro-redis
+          property: connectionString
+      - key: CORS_ORIGINS # dominios del front en Vercel, separados por coma
+        sync: false
+
+  - type: worker
+    name: plastesoro-worker
+    runtime: node
+    region: virginia
+    plan: starter
+    buildCommand: >-
+      npm --prefix packages/contracts ci && npm --prefix packages/contracts run build &&
+      npm --prefix services/api ci && npm --prefix services/api run build
+    startCommand: npm --prefix services/api run start:worker
+    buildFilter:
+      paths:
+        - services/api/**
+        - packages/contracts/**
+        - render.yaml
+    envVars:
+      - fromGroup: plastesoro-backend
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: plastesoro-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: plastesoro-redis
+    region: virginia
+    plan: starter
+    maxmemoryPolicy: noeviction # BullMQ no debe perder trabajos
+    ipAllowList: [] # solo red privada de Render

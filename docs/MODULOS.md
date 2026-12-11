@@ -2,7 +2,9 @@
 
 Cada módulo es una carpeta con su propio `package.json`. Apenas exista ese archivo, el CI lo detecta solo y corre en él `lint`, `typecheck`, `test` y `build` (solo los scripts que existan). En un Pull Request solo se valida el módulo que tocaste.
 
-Las carpetas `apps/web-b2b`, `apps/mobile-ops` y `services/api` **no existen todavía a propósito**: los generadores (`create-next-app`, `nest new`, `create-expo-app`) fallan si la carpeta ya tiene archivos.
+Las carpetas `apps/web-b2b` y `apps/mobile-ops` **no existen todavía a propósito**: los generadores (`create-next-app`, `create-expo-app`) fallan si la carpeta ya tiene archivos. `services/api` y `simulator/edge-bin-sim` **ya existen** (ver más abajo cómo correrlos).
+
+**Frontend:** la arquitectura acordada es una sola app Next.js en Vercel con rutas por rol (`/b2b`, `/app`, `/driver`). Créala en `apps/web-b2b` (nombre que ya reconoce el README automático); `apps/mobile-ops` queda opcional para una app nativa futura. Qué endpoint llama cada pantalla, IDs demo y cómo generar datos: [docs/FRONTEND.md](./FRONTEND.md). Swagger de la API local: http://localhost:3000/docs.
 
 ## Pasos para cada dev
 
@@ -18,10 +20,10 @@ git push -u origin feat/<tu-modulo>   # el PR se abre solo
 
 | Módulo | Responsable | Comando (desde la raíz del repo) |
 | :--- | :--- | :--- |
-| `apps/web-b2b` | Frontend Web B2B | `cd apps && npx create-next-app@latest web-b2b --ts --tailwind --eslint --app --use-npm` |
-| `apps/mobile-ops` | Móvil / PWA | `cd apps && npx create-expo-app@latest mobile-ops` *(o otro `create-next-app` si se decide PWA)* |
-| `services/api` | Backend y datos | `cd services && npx @nestjs/cli new api --package-manager npm --skip-git` |
-| `simulator/edge-bin-sim` | IoT y Simulador | `mkdir -p simulator/edge-bin-sim && cd simulator/edge-bin-sim && npm init -y` |
+| `apps/web-b2b` | Frontend (Next.js con `/b2b`, `/app`, `/driver`) | `cd apps && npx create-next-app@latest web-b2b --ts --tailwind --eslint --app --use-npm` |
+| `apps/mobile-ops` | Móvil / PWA | `cd apps && npx create-expo-app@latest mobile-ops` *(opcional, futuro)* |
+| `services/api` | Backend y datos | **Ya existe** (NestJS 12 + PostgreSQL/PostGIS). Ver [services/api/README.md](../services/api/README.md) |
+| `simulator/edge-bin-sim` | IoT y Simulador | **Ya existe**. `node src/cli.mjs --node <id> [--user <id>] [--mode http\|mqtt]` |
 
 Si algún generador crea una carpeta `.git` dentro del módulo, bórrala: el repositorio es uno solo.
 
@@ -40,6 +42,25 @@ import { transitionLot, shouldDispatchPickup, type DepositEvent } from '@plastes
 Antes de usarlo en local, compílalo una vez: `npm --prefix packages/contracts install && npm --prefix packages/contracts run build`. El CI lo compila solo.
 
 Si cambias `packages/contracts`, el CI valida **todos** los módulos, porque todos dependen de él.
+
+## Correr services/api y el simulador en local
+
+```bash
+npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
+cd services/api
+cp .env.example .env          # ajusta DATABASE_URL (PostgreSQL 16 + PostGIS)
+npm ci
+npm run migrate               # aplica migrations/*.sql
+npm run seed                  # zonas, nodos y usuarios demo de Cartagena
+npm run build && npm start    # API HTTP (dist/main.js)
+npm run start:worker          # Worker: cola BullMQ (REDIS_URL) e ingesta MQTT (MQTT_URL)
+npm test                      # pruebas de integración contra DATABASE_URL
+
+cd ../../simulator/edge-bin-sim && npm ci
+node src/cli.mjs --node <id-del-nodo> --user <id-del-usuario> --api http://localhost:3000
+```
+
+Sin `REDIS_URL` la cola corre en línea dentro de la API. El simulador firma los depósitos con `NODE_HMAC_MASTER_KEY` (la misma de la API).
 
 ## services/api y la base de datos
 
