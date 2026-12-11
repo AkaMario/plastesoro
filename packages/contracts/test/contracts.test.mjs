@@ -43,7 +43,8 @@ test('la recolección se despacha al 80 % de llenado', () => {
 
 test('el ledger incluye ADVANCE y los tipos de cuenta', async () => {
   const { LEDGER_ENTRY_TYPES, LEDGER_ACCOUNT_KINDS, ZONE_MULTIPLIERS, ADVANCE_RATIO } = await import('../dist/index.js');
-  assert.deepEqual([...LEDGER_ENTRY_TYPES], ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT']);
+  assert.deepEqual([...LEDGER_ENTRY_TYPES], ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT', 'PAYOUT_SETTLED', 'PAYOUT_REVERSAL']);
+  assert.ok(LEDGER_ACCOUNT_KINDS.includes('PAGOS_EN_TRANSITO'));
   assert.ok(LEDGER_ACCOUNT_KINDS.includes('EN_VALIDACION'));
   assert.equal(ZONE_MULTIPLIERS.CANO, 1.55);
   assert.equal(ADVANCE_RATIO, 0.6);
@@ -85,4 +86,14 @@ test('rachas: el día se cuenta en hora de Colombia (medianoche)', async () => {
   const { streakDay } = await import('../dist/index.js');
   assert.equal(streakDay('2026-01-02T04:30:00Z'), '2026-01-01'); // 23:30 del 1 en Bogotá
   assert.equal(streakDay('2026-01-02T05:30:00Z'), '2026-01-02'); // 00:30 del 2 en Bogotá
+});
+
+test('la disputa se resuelve con reinspección y los retiros tienen ciclo cerrado', async () => {
+  const { canTransition, PAYOUT_TRANSITIONS, ROLES } = await import('../dist/index.js');
+  assert.ok(canTransition('DISPUTED', 'AUDITED_APPROVED'));
+  assert.ok(canTransition('DISPUTED', 'REJECTED'));
+  assert.ok(!canTransition('DISPUTED', 'SETTLED'));
+  assert.deepEqual([...PAYOUT_TRANSITIONS.PAID], []);
+  assert.ok(PAYOUT_TRANSITIONS.PROCESSING.includes('FAILED'));
+  assert.ok(ROLES.includes('PLATFORM_ADMIN'));
 });
