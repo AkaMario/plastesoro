@@ -6,14 +6,13 @@
 //   (.github/, scripts/ o packages/contracts/), se validan todos.
 //
 // Uso: node scripts/ci-modulos.mjs [--base <ref>] [--todos]
-// Escribe en $GITHUB_OUTPUT: modulos (JSON, sin services/api) y api (true/false).
+// Escribe en $GITHUB_OUTPUT: modulos (JSON).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const GRUPOS = ['apps', 'services', 'simulator', 'packages'];
 const COMPARTIDO = /^(\.github\/|scripts\/|packages\/contracts\/)/;
-const API = 'services/api';
 
 const args = process.argv.slice(2);
 const todos = args.includes('--todos');
@@ -53,13 +52,12 @@ if (todos || !base) {
   }
 }
 
-const api = elegidos.includes(API);
-const modulos = elegidos.filter((m) => m !== API);
+const modulos = elegidos;
 console.log(`Módulos existentes: ${existentes.join(', ') || '(ninguno)'}`);
 console.log(`A validar: ${elegidos.join(', ') || '(ninguno)'}`);
 
 if (process.env.GITHUB_OUTPUT) {
-  fs.appendFileSync(process.env.GITHUB_OUTPUT, `modulos=${JSON.stringify(modulos)}\napi=${api}\n`);
+  fs.appendFileSync(process.env.GITHUB_OUTPUT, `modulos=${JSON.stringify(modulos)}\n`);
 } else {
-  console.log(JSON.stringify({ modulos, api }));
+  console.log(JSON.stringify({ modulos }));
 }

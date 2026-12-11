@@ -41,9 +41,9 @@ $marca" >/dev/null
 }
 
 case "$BRANCH" in
-  agente/*|fase*/*|feat/*|fix/*|docs/*|mejoras/*|ci/*) ;;
+  develop|agente/*|fase*/*|feat/*|fix/*|docs/*|mejoras/*|ci/*) ;;
   *)
-    decir "La rama $BRANCH no se une sola (solo agente/, fase*/, feat/, fix/, docs/, mejoras/ y ci/)."
+    decir "La rama $BRANCH no se une sola (solo develop, agente/, fase*/, feat/, fix/, docs/, mejoras/ y ci/)."
     exit 0
     ;;
 esac

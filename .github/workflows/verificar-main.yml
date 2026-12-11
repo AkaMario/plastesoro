@@ -1,0 +1,72 @@
+name: Verificar main
+
+# Después de que algo entra a main (desde develop o desde cualquier PR), espera el CI completo
+# de main y avisa:
+#   ✅ en verde  → comenta en el PR «Verificado en main» y cierra el aviso «main roto» si estaba abierto.
+#   ❌ en rojo   → comenta en el PR y abre (o actualiza) un issue «main roto» con el enlace al error.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: verificar-main
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    if: github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Comprobar resultado y avisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RESULTADO: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          CORTO="${SHA:0:7}"
+          PRS="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null) | .number] | join(" ")' 2>/dev/null || true)"
+          ORIGEN="commit \`$CORTO\`"
+          for N in $PRS; do
+            RAMA="$(gh api "repos/$REPO/pulls/$N" --jq '.head.ref')"
+            ORIGEN="PR #$N (\`$RAMA\` → \`main\`), commit \`$CORTO\`"
+          done
+          echo "Origen: $ORIGEN · Resultado del CI en main: $RESULTADO"
+
+          gh label create main-roto --repo "$REPO" --color B60205 --description "El CI de main falló tras unir cambios" --force >/dev/null 2>&1 || true
+          ABIERTO="$(gh issue list --repo "$REPO" --label main-roto --state open --json number --jq '.[0].number // empty')"
+
+          if [ "$RESULTADO" = "success" ]; then
+            for N in $PRS; do
+              gh pr comment "$N" --repo "$REPO" --body "✅ **Verificado en \`main\`:** el CI completo pasó en verde después de unir este PR ($CORTO). [Ver ejecución]($RUN_URL)" >/dev/null
+            done
+            if [ -n "$ABIERTO" ]; then
+              gh issue close "$ABIERTO" --repo "$REPO" --comment "✅ Resuelto: el CI de \`main\` volvió a verde con $ORIGEN. [Ver ejecución]($RUN_URL)" >/dev/null
+            fi
+            echo "main verificado: todo en verde."
+            exit 0
+          fi
+
+          for N in $PRS; do
+            gh pr comment "$N" --repo "$REPO" --body "❌ **Atención:** después de unir este PR, el CI de \`main\` falló ($CORTO). Se abrió un aviso «main roto». [Ver error]($RUN_URL)" >/dev/null
+          done
+          CUERPO="El CI de \`main\` terminó en **$RESULTADO** después de $ORIGEN.
+
+          - Error: $RUN_URL
+          - Qué hacer: quien subió el cambio lo corrige con un PR nuevo, o se revierte el PR (botón *Revert* en GitHub).
+          - Este aviso se cierra solo cuando el CI de \`main\` vuelva a verde."
+          if [ -n "$ABIERTO" ]; then
+            gh issue comment "$ABIERTO" --repo "$REPO" --body "$CUERPO" >/dev/null
+          else
+            gh issue create --repo "$REPO" --label main-roto --title "main roto: falló el CI tras $ORIGEN" --body "$CUERPO" >/dev/null
+          fi
+          echo "::error::El CI de main falló tras $ORIGEN. Se avisó en el PR y en el issue «main roto»."
+          exit 1
