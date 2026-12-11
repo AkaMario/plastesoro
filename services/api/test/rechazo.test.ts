@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { deposit, expectStatus, lotPostingSum, north, scenario, startApi, type Api } from './helpers.js';
+import { deposit, expectStatus, lotPostingSum, north, payoutReady, scenario, startApi, type Api } from './helpers.js';
 
 let api: Api;
 before(async () => {
@@ -13,7 +13,9 @@ test('rechazo en Punto 2: reversa, deuda del adelanto retirado y penalización s
   const { node, ana, luis, driver, validator } = s;
   const d1 = expectStatus(await api.call('POST', '/deposits', deposit(node.id, { userId: ana.id, weightGrams: 5000 })), 201, 'd1');
   // Ana retira 5.000 de su adelanto (5.580) antes de la auditoría.
-  expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 5000 }), 201, 'retiro');
+  const { methodId } = await payoutReady(api, ana.id);
+  const retiro = expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 5000, methodId }), 201, 'retiro');
+  expectStatus(await api.call('POST', `/payouts/${retiro.payout.id}/sandbox/complete`, { outcome: 'PAID' }), 201, 'pagado');
   const d2 = expectStatus(await api.call('POST', '/deposits', deposit(node.id, { userId: luis.id, weightGrams: 3500 })), 201, 'd2');
   assert.equal(d2.lotSealed, true);
 
@@ -46,7 +48,7 @@ test('rechazo en Punto 2: reversa, deuda del adelanto retirado y penalización s
   expectStatus(await api.call('POST', `/lots/${lotId}/audit`, { validatorId: validator.id, approved: true, netWeightG: 1 }), 409, 'reauditar');
 
   // Con deuda, el siguiente pago primero la cubre: no puede retirar hasta saldarla.
-  expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 1 }), 422, 'retiro con deuda');
+  expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 1000, methodId }), 422, 'retiro con deuda');
 
   const v = expectStatus(await api.call('GET', '/ledger/verify'), 200, 'verify');
   assert.equal(v.ok, true);
