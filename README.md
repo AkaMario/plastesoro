@@ -53,6 +53,7 @@ Total de archivos rastreados en el repositorio: **18**
 - [Arquitectura técnica, FSM, Ledger Escrow, BD y plan 48 h](./docs/ARQUITECTURA.md)
 - [Propuesta de negocio, unit economics y rentabilidad del reciclador](./docs/PROPUESTA-NEGOCIO.md)
 - [Artefacto web interactivo de Plastesoro (HTML)](./docs/plastesoro.html)
+- [Cómo crear cada módulo del monorepo (guía para los 5 devs)](./docs/MODULOS.md)
 
 ---
 
@@ -63,6 +64,15 @@ Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (n
 1. Crea una rama desde `main` con prefijo (`feat/`, `fix/`, `docs/`, `ci/`, `fase*/`, `mejoras/`, `seguridad/`).
 2. Al subir la rama, `.github/workflows/auto-pr.yml` abre automáticamente el Pull Request usando [.github/pull_request_template.md](./.github/pull_request_template.md) *(si el repo tiene habilitado que GitHub Actions cree PRs en Settings → Actions → General)*.
 3. Marca **exactamente un tipo de cambio** en la descripción del PR; `.github/workflows/clasificacion.yml` lo valida automáticamente.
-4. `.github/workflows/ci.yml` valida scripts, artefactos y paquetes Node/TypeScript (`lint`, `typecheck`, `test`, `build`), mientras `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
+4. `.github/workflows/ci.yml` valida scripts y artefactos y, **solo en los módulos que toca el PR**, corre `lint`, `typecheck`, `test` y `build` (si cambias `.github/`, `scripts/` o `packages/contracts/`, valida todos). `services/api` se prueba contra un PostgreSQL + PostGIS temporal. Mientras tanto, `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
 5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. *(Si el PR está marcado como **Alto riesgo** o toca zonas delicadas como `.github/`, migraciones o Escrow/Ledger, espera tu `Merge` manual.)*
 6. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
+
+### Cuando varios suben cambios al mismo tiempo
+
+- **Cada quien en su rama y su PR** (`feat/<modulo>`): los PR corren su CI en paralelo sin estorbarse, y cada uno valida solo su módulo.
+- **Varios push seguidos a la misma rama:** se cancela el CI viejo y solo cuenta el del último commit.
+- **Varios PR unidos casi a la vez:** la actualización del README en `main` corre de a una (grupo `readme-main`) y reintenta sobre el `main` más nuevo si alguien se adelantó.
+- **Choque de archivos entre PR:** GitHub no une un PR con conflictos; `unir-solo` deja un comentario y el dueño de la rama hace `git pull origin main`, resuelve y vuelve a subir.
+- **Dos PR que por separado pasan pero juntos rompen algo:** cada push a `main` vuelve a correr el CI completo, así que el error se ve enseguida en la pestaña *Actions*.
+

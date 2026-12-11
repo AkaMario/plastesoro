@@ -1,21 +1,24 @@
 name: CI
 
-# Corre en cada rama y en cada Pull Request. Si algo falla, el PR no se une.
+# Corre en cada Pull Request (solo valida los módulos que el PR toca) y en cada push a main
+# (valida todo). Si algo falla, el PR no se une.
+# La revisión «Validación del proyecto (CI)» resume todo: es la que exige scripts/unir-solo.sh.
 on:
-  push:
-    branches: ['**']
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  validar:
-    name: Validación del proyecto (CI)
+  base:
+    name: Validaciones base
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +29,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validar scripts, automatización y artefactos base
+      - name: Validar scripts, automatización y artefactos
         run: |
           node --check scripts/actualizar-readme.mjs
+          node --check scripts/ci-modulos.mjs
           node scripts/actualizar-readme.mjs --preview >/dev/null
           bash -n scripts/unir-solo.sh
           if grep -q $'\r' scripts/unir-solo.sh; then
@@ -38,35 +42,103 @@ jobs:
           test -s docs/plastesoro.html
           test -s docs/caneca.jpg
 
-      - name: Validar módulos Node/TypeScript si existen
+  detectar:
+    name: Detectar módulos cambiados
+    runs-on: ubuntu-24.04
+    outputs:
+      modulos: ${{ steps.detectar.outputs.modulos }}
+      api: ${{ steps.detectar.outputs.api }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - id: detectar
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          run_node_pkg() {
-            dir="$1"
-            echo "=== Validando paquete en $dir ==="
-            if [ -f "$dir/package-lock.json" ]; then
-              npm --prefix "$dir" ci
-            else
-              npm --prefix "$dir" install --no-audit --no-fund
-            fi
-            npm --prefix "$dir" run --if-present lint
-            npm --prefix "$dir" run --if-present typecheck
-            npm --prefix "$dir" run --if-present test
-            npm --prefix "$dir" run --if-present build
-          }
-
-          encontrado=0
-          if [ -f "package.json" ]; then
-            encontrado=1
-            run_node_pkg "."
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/ci-modulos.mjs --base "origin/$BASE_REF"
           else
-            for dir in apps/* services/* simulator/* packages/*; do
-              if [ -f "$dir/package.json" ]; then
-                encontrado=1
-                run_node_pkg "$dir"
-              fi
-            done
+            node scripts/ci-modulos.mjs --todos
           fi
 
-          if [ "$encontrado" = "0" ]; then
-            echo "Sin paquetes Node/TypeScript aún; validación documental y de automatización en verde."
+  modulos:
+    name: Módulo ${{ matrix.modulo }}
+    needs: detectar
+    if: needs.detectar.outputs.modulos != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        modulo: ${{ fromJSON(needs.detectar.outputs.modulos) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar ${{ matrix.modulo }}
+        env:
+          MODULO: ${{ matrix.modulo }}
+        run: bash scripts/ci-validar-modulo.sh "$MODULO"
+
+  api:
+    name: Módulo services/api (con PostgreSQL)
+    needs: detectar
+    if: needs.detectar.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: plastesoro
+          POSTGRES_PASSWORD: plastesoro
+          POSTGRES_DB: plastesoro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U plastesoro -d plastesoro_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar services/api contra PostgreSQL + PostGIS
+        run: bash scripts/ci-validar-modulo.sh services/api
+
+  resumen:
+    name: Validación del proyecto (CI)
+    needs: [base, detectar, modulos, api]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resumen
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTADOS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          MALOS="$(echo "$RESULTADOS" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')"
+          if [ -n "$MALOS" ]; then
+            echo "::error::Fallaron: $MALOS"
+            exit 1
           fi
+          echo "Todo en verde."
