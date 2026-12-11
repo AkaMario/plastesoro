@@ -27,7 +27,7 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **100**
+Total de archivos rastreados en el repositorio: **101**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
@@ -37,14 +37,14 @@ Total de archivos rastreados en el repositorio: **100**
 | `simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
 | `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (8 archivos) |
-| `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (6 archivos) |
+| `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (7 archivos) |
 
 ### Historial automático de Pull Requests
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#7](https://github.com/AkaMario/plastesoro/pull/7) | ci: develop entra al flujo automático, CI sin Supabase y verificación de main tras unir | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#6](https://github.com/AkaMario/plastesoro/pull/6) | feat(api): backend NestJS con FSM, ledger escrow, logística y simulador de caneca | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
-| [#7](https://github.com/AkaMario/plastesoro/pull/7) | ci: develop entra al flujo automático, CI sin Supabase y verificación de main tras unir | @AkaMario | Mantenimiento verificable | 🟢 Abierto | 2026-12-11 |
 | [#4](https://github.com/AkaMario/plastesoro/pull/4) | docs: registrar que AUTO_PR_TOKEN quedó configurado | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#3](https://github.com/AkaMario/plastesoro/pull/3) | fix(ci): flujo autónomo: aprobación y unión automática, clasificación por rama y tests en Node 22 | @github-actions[bot] | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#2](https://github.com/AkaMario/plastesoro/pull/2) | ci: CI por módulo con PostgreSQL, contratos compartidos y README sin choques | @github-actions[bot] | Sin clasificar | 🟣 Unido | 2026-12-11 |
