@@ -31,11 +31,10 @@ Total de archivos rastreados en el repositorio: **126**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
-| `apps/web-b2b` | Consola B2B, Mapa & Location Intelligence (Next.js) | 🟡 Planificado |
-| `apps/mobile-ops` | App Usuario, Driver y Operario Punto 2 (PWA / Expo) | 🟡 Planificado |
-| `services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (87 archivos) |
-| `simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
-| `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
+| `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (33 archivos) |
+| `backend/services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (87 archivos) |
+| `backend/simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
+| `backend/packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
 | `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (11 archivos) |
 | `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (8 archivos) |
 
@@ -66,7 +65,7 @@ Total de archivos rastreados en el repositorio: **126**
 - [Cómo crear cada módulo del monorepo (guía para los 5 devs)](./docs/MODULOS.md)
 - [Guía del frontend: pantallas, endpoints y login](./docs/FRONTEND.md)
 - [Pagos a usuarios (retiros simulados y Wompi sandbox)](./docs/PAGOS.md)
-- [Backend `services/api`](./services/api/README.md)
+- [Backend `backend/services/api`](./backend/services/api/README.md)
 
 ---
 
@@ -77,7 +76,7 @@ Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (n
 1. Crea una rama desde `main` con prefijo (`feat/`, `fix/`, `docs/`, `ci/`, `fase*/`, `mejoras/`, `seguridad/`) o sube a **`develop`** (backend). Cada push abre o actualiza su PR hacia `main`.
 2. Al subir la rama, `.github/workflows/auto-pr.yml` abre automáticamente el Pull Request usando [.github/pull_request_template.md](./.github/pull_request_template.md) *(si el repo tiene habilitado que GitHub Actions cree PRs en Settings → Actions → General)*.
 3. El PR llega con el **tipo de cambio ya marcado** según el prefijo de la rama (`fix/`, `docs/`, `ci/` → Mantenimiento; `seguridad/` → Alto riesgo; el resto → Cambio visible). Si no corresponde, cámbialo editando el PR: debe quedar **exactamente un tipo de cambio** en la descripción del PR; `.github/workflows/clasificacion.yml` lo valida automáticamente.
-4. `.github/workflows/ci.yml` valida scripts y artefactos y, **solo en los módulos que toca el PR**, corre `lint`, `typecheck`, `test` y `build` (si cambias `.github/`, `scripts/` o `packages/contracts/`, valida todos). `services/api` se prueba contra un PostgreSQL + PostGIS temporal (nunca contra la base real de Supabase). Mientras tanto, `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
+4. `.github/workflows/ci.yml` valida scripts y artefactos y, **solo en los módulos que toca el PR**, corre `lint`, `typecheck`, `test` y `build` (si cambias `.github/`, `scripts/` o `backend/packages/contracts/`, valida todos). `backend/services/api` se prueba contra un PostgreSQL + PostGIS temporal (nunca contra la base real de Supabase). Mientras tanto, `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
 5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. Antes de unirlo, el bot lo **aprueba automáticamente**. Los cambios a workflows (`.github/`) y scripts (`scripts/`) también se unen solos si pasan **Validar automatización** (`actionlint` + `shellcheck`). Solo espera tu `Merge` manual un PR marcado como **Alto riesgo** (ramas `seguridad/...`).
 6. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
 7. `.github/workflows/verificar-main.yml` espera el CI completo de `main` después de cada unión (por ejemplo, **develop → main**): si pasa, comenta ✅ en el PR; si falla, comenta ❌ y abre un issue **main roto** que se cierra solo cuando `main` vuelve a verde. Si el fallo fue de infraestructura de GitHub (por ejemplo, no arrancó el contenedor de PostgreSQL), primero reintenta una vez y solo avisa si vuelve a fallar.

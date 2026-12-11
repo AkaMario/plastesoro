@@ -1,4 +1,4 @@
-# services/api — Backend de Plastesoro
+# backend/services/api — Backend de Plastesoro
 
 NestJS 12 (ESM) + PostgreSQL/PostGIS con SQL directo (`pg`), validación con `zod`, cola con BullMQ (Redis) e ingesta MQTT. Una sola build y dos procesos:
 
@@ -17,10 +17,10 @@ podman run -d --name plastesoro-pg -e POSTGRES_USER=plastesoro -e POSTGRES_PASSW
   -e POSTGRES_DB=plastesoro_test -p 5432:5432 docker.io/postgis/postgis:16-3.4
 
 # 2) Contratos compartidos
-npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
+npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build
 
 # 3) API
-cd services/api
+cd backend/services/api
 cp .env.example .env
 npm ci
 # ¡Ojo! migrate y seed leen .env: si DATABASE_URL apunta a Supabase, exporta antes una base local
@@ -33,7 +33,7 @@ npm test             # pruebas: NO leen .env; usan DATABASE_URL del entorno o la
 
 Sin `REDIS_URL` la cola corre en línea dentro de la API (despacho y liquidación inmediatos), así las pruebas no necesitan Redis. Con `REDIS_URL` la API solo encola y el Worker procesa.
 
-Simulador de caneca: `simulator/edge-bin-sim` (`node src/cli.mjs --node <id> --user <id> [--mode mqtt]`).
+Simulador de caneca: `backend/simulator/edge-bin-sim` (`node src/cli.mjs --node <id> --user <id> [--mode mqtt]`).
 
 ## Reglas de dinero (ledger escrow)
 

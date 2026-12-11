@@ -1,6 +1,6 @@
 # Guía para el frontend de Plastesoro
 
-Esta guía explica qué llama cada pantalla del frontend a la API (`services/api`). La arquitectura acordada es **una sola app Next.js en Vercel** con tres zonas por rol:
+Esta guía explica qué llama cada pantalla del frontend a la API (`backend/services/api`). La arquitectura acordada es **una sola app Next.js en Vercel** con tres zonas por rol:
 
 | Ruta | Para quién | Qué hace |
 | :--- | :--- | :--- |
@@ -12,17 +12,17 @@ Esta guía explica qué llama cada pantalla del frontend a la API (`services/api
 
 ## 1. Levantar la API en local (3 comandos)
 
-Necesitas Node 22 y un PostgreSQL 16+ con PostGIS **local** en `DATABASE_URL` (en `services/api/.env`, a partir de `.env.example`). Si tu `.env` apunta a Supabase, no corras `migrate`/`seed`: Supabase ya tiene las migraciones 0001–0003 y el seed.
+Necesitas Node 22 y un PostgreSQL 16+ con PostGIS **local** en `DATABASE_URL` (en `backend/services/api/.env`, a partir de `.env.example`). Si tu `.env` apunta a Supabase, no corras `migrate`/`seed`: Supabase ya tiene las migraciones 0001–0003 y el seed.
 
 ```bash
-npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
-cd services/api && npm ci && npm run migrate && npm run seed
+npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build
+cd backend/services/api && npm ci && npm run migrate && npm run seed
 npm run dev            # API en http://localhost:3000
 ```
 
 - Documentación interactiva (Swagger): **http://localhost:3000/docs**
 - Especificación: `http://localhost:3000/docs/openapi.json` (o `.yaml`). Sirve para generar un cliente tipado, por ejemplo con `npx openapi-typescript http://localhost:3000/docs/openapi.json -o src/api/schema.ts`.
-- Los tipos compartidos (estados del lote, polímeros, rachas, etc.) están en `packages/contracts` y se pueden importar desde el front: `npm install ../../packages/contracts`.
+- Los tipos compartidos (estados del lote, polímeros, rachas, etc.) están en `backend/packages/contracts` y se pueden importar desde el front: `npm install ../backend/packages/contracts`.
 - CORS: abierto en desarrollo (`CORS_ORIGINS=*`). En producción pon los dominios de Vercel separados por coma.
 
 ## 2. Convenciones
@@ -103,7 +103,7 @@ Si la base ya tenía datos de antes, los IDs pueden ser otros: búscalos con `GE
 ### Generar datos con el simulador de caneca
 
 ```bash
-cd simulator/edge-bin-sim && npm ci
+cd backend/simulator/edge-bin-sim && npm ci
 # Ana escanea el QR del nodo del caño y deposita 30 envases (llena bloques y dispara despachos)
 node src/cli.mjs --node 0b000000-0000-4000-8000-000000000003 --user 0a000000-0000-4000-8000-000000000001 --count 30 --interval 200
 ```

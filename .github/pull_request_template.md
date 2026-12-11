@@ -5,12 +5,12 @@
 ## Tipo de cambio (marca uno con [x])
 
 - [ ] **Mantenimiento verificable**: documentación, CI/workflows, pruebas, refactor sin cambio funcional visible o configuración base.
-- [ ] **Cambio visible en producto**: Consola B2B (`apps/web-b2b`), App Usuario/Driver/Punto 2 (`apps/mobile-ops`), Simulador de Caneca (`simulator/edge-bin-sim`) o artefactos visuales.
+- [ ] **Cambio visible en producto**: Frontend (`frontend`: intro, Consola B2B, App Usuario, Driver y Punto 2), Simulador de Caneca (`backend/simulator/edge-bin-sim`) o artefactos visuales.
 - [ ] **Alto riesgo**: FSM del lote, Ledger Escrow / Split Payment, esquema PostgreSQL/PostGIS, autenticación/RBAC o despliegue. Necesita plan de vuelta atrás.
 
 ## Módulo afectado
 
-<!-- Ej.: apps/web-b2b, apps/mobile-ops, services/api, simulator/edge-bin-sim, packages/contracts, docs, .github -->
+<!-- Ej.: frontend, backend/services/api, backend/simulator/edge-bin-sim, backend/packages/contracts, docs, .github -->
 
 ## Interruptor y vuelta atrás
 

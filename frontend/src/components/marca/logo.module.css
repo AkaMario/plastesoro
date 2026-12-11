@@ -1,0 +1,57 @@
+.logo {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.02em;
+  line-height: 1;
+  color: var(--crema);
+}
+
+.simbolo {
+  flex: none;
+  overflow: visible;
+}
+
+.trazo {
+  fill: none;
+  stroke: var(--verde-hoja);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.punta {
+  fill: var(--verde-hoja);
+}
+
+.palabra {
+  font-family: var(--f-marca), system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 1em;
+  letter-spacing: -0.035em;
+  transform: translateY(0.04em);
+}
+
+/* precarga: la P se dibuja y luego aparece la punta */
+.dibujar .trazo {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: trazar 1.3s var(--curva) 0.15s forwards;
+}
+.dibujar .punta {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-origin: 30px 43px;
+  animation: punta 0.5s var(--curva) 1.2s forwards;
+}
+
+@keyframes trazar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes punta {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

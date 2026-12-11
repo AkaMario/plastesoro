@@ -11,11 +11,10 @@ El proyecto adopta un **Monolito Modular en TypeScript end-to-end** con límites
 
 | Ruta | Responsabilidad | Stack principal |
 | :--- | :--- | :--- |
-| `apps/web-b2b` | Consola B2B, mapa de despliegue, Location Intelligence y bóveda de certificados Ley REP | Next.js, Tailwind CSS, Leaflet / MapLibre |
-| `apps/mobile-ops` | PWA / app móvil por rol: Ciudadano/Reciclador, Driver y Operario Punto 2 (escáner QR, billetera y tracking) | React / Next.js PWA o Expo |
-| `services/api` | Backend API: FSM del lote, Ledger Escrow de doble entrada, Batching geoespacial, RBAC y telemetría | Node.js, NestJS / FastAPI, PostgreSQL + PostGIS, SSE / WebSockets |
-| `simulator/edge-bin-sim` | Simulador web o maqueta ESP32-S3 de la Garita Circular (QR dinámico, Edge AI, compuerta y lockers) | TypeScript / ESP32-S3 + TinyML |
-| `packages/contracts` | Tipos TypeScript compartidos, eventos de dominio y contratos de API | TypeScript |
+| `frontend` | Una app Next.js: intro 3D, Consola B2B (`/b2b`, mapa, Location Intelligence y certificados Ley REP) y zonas móviles por rol (`/app` reciclador, `/driver`, Punto 2) | Next.js 16, React 19, three.js, MapLibre |
+| `backend/services/api` | Backend API: FSM del lote, Ledger Escrow de doble entrada, Batching geoespacial, RBAC y telemetría | Node.js, NestJS / FastAPI, PostgreSQL + PostGIS, SSE / WebSockets |
+| `backend/simulator/edge-bin-sim` | Simulador web o maqueta ESP32-S3 de la Garita Circular (QR dinámico, Edge AI, compuerta y lockers) | TypeScript / ESP32-S3 + TinyML |
+| `backend/packages/contracts` | Tipos TypeScript compartidos, eventos de dominio y contratos de API | TypeScript |
 
 ---
 
@@ -24,7 +23,7 @@ El proyecto adopta un **Monolito Modular en TypeScript end-to-end** con límites
 ```text
 +-----------------------------------+       +----------------------------------------+
 |  NODO DE CAPTACIÓN (GARITA 1.60m) |       |        APPS Y CONSOLAS (CLIENTES)      |
-|  Smart Lid ESP32-S3 / Simulador   |       |  Consola B2B (apps/web-b2b)            |
+|  Smart Lid ESP32-S3 / Simulador   |       |  Consola B2B (frontend /b2b)           |
 |  - Pantalla QR dinámico           |       |  PWA Usuario / Reciclador              |
 |  - Cámara TinyML + sensores       |       |  App Driver (Flota + Red abierta)      |
 |  - Compuerta motorizada (3-5 s)   |       |  Portal Operario Punto 2               |
@@ -119,10 +118,10 @@ Tablas núcleo del sistema:
 
 | Rol | Módulo / Entregables |
 | :--- | :--- |
-| **Backend y datos** | `services/api`: FSM del lote, Ledger Escrow, PostGIS, batching y datos semilla de Cartagena (Bocagrande, Castillogrande, Centro, Getsemaní, La Boquilla) |
-| **Frontend Web B2B** | `apps/web-b2b`: consola B2B, mapa interactivo, tarjeta de Location Intelligence y descarga de certificado Ley REP |
-| **Móvil / PWA** | `apps/mobile-ops`: vista Usuario (escáner QR, billetera, tracking), vista Driver (rutas agrupadas y precinto) y Portal Punto 2 |
-| **IoT y Simulador** | `simulator/edge-bin-sim`: maqueta ESP32 o simulador web con QR dinámico, aceptación/rechazo de compuerta y llenado al 80 % |
+| **Backend y datos** | `backend/services/api`: FSM del lote, Ledger Escrow, PostGIS, batching y datos semilla de Cartagena (Bocagrande, Castillogrande, Centro, Getsemaní, La Boquilla) |
+| **Frontend Web B2B** | `frontend` (`/b2b`): consola B2B, mapa interactivo, tarjeta de Location Intelligence y descarga de certificado Ley REP |
+| **Móvil / PWA** | `frontend` (`/app`, `/driver`): vista Usuario (escáner QR, billetera, tracking), vista Driver (rutas agrupadas y precinto) y Portal Punto 2 |
+| **IoT y Simulador** | `backend/simulator/edge-bin-sim`: maqueta ESP32 o simulador web con QR dinámico, aceptación/rechazo de compuerta y llenado al 80 % |
 | **Negocio y Pitch** | Unit economics, validación con ECA/bodegas, narrativa y guion cronometrado de 3 minutos |
 
 ### 7.2 Guion de demo (3 minutos)

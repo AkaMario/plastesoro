@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Instala y valida un módulo del monorepo: lint, typecheck, test y build (solo los scripts que existan).
-# Si el módulo usa @plastesoro/contracts, primero compila packages/contracts.
+# Si el módulo usa @plastesoro/contracts, primero compila backend/packages/contracts.
 # Uso: bash scripts/ci-validar-modulo.sh <ruta-del-modulo>
 set -euo pipefail
 
 dir="$1"
-CONTRACTS="packages/contracts"
+CONTRACTS="backend/packages/contracts"
 
 instalar() {
   if [ -f "$1/package-lock.json" ]; then

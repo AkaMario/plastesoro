@@ -116,7 +116,7 @@ jobs:
         run: bash scripts/ci-validar-modulo.sh "$MODULO"
 
   api:
-    name: Módulo services/api (con PostgreSQL)
+    name: Módulo backend/services/api (con PostgreSQL)
     needs: detectar
     if: needs.detectar.outputs.api == 'true'
     runs-on: ubuntu-24.04
@@ -146,8 +146,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validar services/api contra PostgreSQL + PostGIS
-        run: bash scripts/ci-validar-modulo.sh services/api
+      - name: Validar backend/services/api contra PostgreSQL + PostGIS
+        run: bash scripts/ci-validar-modulo.sh backend/services/api
 
   resumen:
     name: Validación del proyecto (CI)

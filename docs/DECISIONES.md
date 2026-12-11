@@ -7,7 +7,7 @@ una entrada nueva que la reemplace (no borres la anterior). Contexto general: [C
 
 ### D-01 · npm por módulo, sin pnpm ni workspaces
 - **Fecha:** 2026-12-11
-- **Decisión:** cada módulo (`packages/contracts`, `services/api`, `simulator/edge-bin-sim`, futuro `apps/web-b2b`) tiene su propio `package.json` y `package-lock.json` con npm. Los contratos se instalan por ruta relativa.
+- **Decisión:** cada módulo (`backend/packages/contracts`, `backend/services/api`, `backend/simulator/edge-bin-sim`, `frontend`) tiene su propio `package.json` y `package-lock.json` con npm. Los contratos se instalan por ruta relativa.
 - **Motivo:** el CI valida solo el módulo tocado (`scripts/ci-modulos.mjs`, `ci-validar-modulo.sh`); Render y Vercel construyen un módulo con `npm --prefix` sin herramientas extra; 5 devs con niveles distintos.
 - **Descartado:** pnpm workspaces / Turborepo (un lockfile común acopla los módulos y agrega una herramienta más al CI y a Render).
 
@@ -73,6 +73,6 @@ una entrada nueva que la reemplace (no borres la anterior). Contexto general: [C
 
 ### D-12 · Migraciones SQL propias, aditivas y numeradas
 - **Fecha:** 2026-12-11
-- **Decisión:** `services/api/migrations/000N_*.sql` aplicadas por `scripts/migrate.mjs` y registradas en `public.schema_migrations`. Nunca se edita una migración aplicada.
+- **Decisión:** `backend/services/api/migrations/000N_*.sql` aplicadas por `scripts/migrate.mjs` y registradas en `public.schema_migrations`. Nunca se edita una migración aplicada.
 - **Motivo:** control total del SQL (PostGIS, triggers append-only, RLS) y el mismo proceso en CI, local, Render (`preDeployCommand`) y Supabase.
 - **Descartado:** ORM con migraciones generadas; Supabase CLI como fuente de migraciones.
