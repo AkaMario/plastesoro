@@ -1,0 +1,19 @@
+{
+  "name": "@plastesoro/edge-bin-sim",
+  "version": "0.1.0",
+  "description": "Simulador de la Garita Circular: QR dinámico, depósitos firmados con HMAC y telemetría por HTTP o MQTT.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "edge-bin-sim": "./src/cli.mjs"
+  },
+  "scripts": {
+    "typecheck": "node --check src/lib.mjs && node --check src/cli.mjs",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "start": "node src/cli.mjs"
+  },
+  "dependencies": {
+    "@plastesoro/contracts": "file:../../packages/contracts",
+    "mqtt": "^5.17.0"
+  }
+}

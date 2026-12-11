@@ -40,3 +40,20 @@ test('la recolección se despacha al 80 % de llenado', () => {
   assert.equal(shouldDispatchPickup({ fillRatio: 0.79 }), false);
   assert.equal(shouldDispatchPickup({ fillRatio: 0.8 }), true);
 });
+
+test('el ledger incluye ADVANCE y los tipos de cuenta', async () => {
+  const { LEDGER_ENTRY_TYPES, LEDGER_ACCOUNT_KINDS, ZONE_MULTIPLIERS, ADVANCE_RATIO } = await import('../dist/index.js');
+  assert.deepEqual([...LEDGER_ENTRY_TYPES], ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT']);
+  assert.ok(LEDGER_ACCOUNT_KINDS.includes('EN_VALIDACION'));
+  assert.equal(ZONE_MULTIPLIERS.CANO, 1.55);
+  assert.equal(ADVANCE_RATIO, 0.6);
+});
+
+test('depositSigningPayload es canónico y estable', async () => {
+  const { depositSigningPayload, MQTT_TOPICS } = await import('../dist/index.js');
+  const p = depositSigningPayload({
+    idempotencyKey: 'k1', nodeId: 'n1', accepted: true, polymer: 'PET', weightGrams: 0, capturedAt: '2026-01-01T00:00:00Z',
+  });
+  assert.equal(p, 'k1|n1|||1|PET|0|2026-01-01T00:00:00Z');
+  assert.equal(MQTT_TOPICS.deposits('n1'), 'plastesoro/nodes/n1/deposits');
+});

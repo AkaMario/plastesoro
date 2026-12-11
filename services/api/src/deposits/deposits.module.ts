@@ -1,0 +1,8 @@
+import { Module } from '@nestjs/common';
+import { LedgerModule } from '../ledger/ledger.module.js';
+import { LotsModule } from '../lots/lots.module.js';
+import { DepositsController } from './deposits.controller.js';
+import { DepositsService } from './deposits.service.js';
+
+@Module({ imports: [LedgerModule, LotsModule], controllers: [DepositsController], providers: [DepositsService], exports: [DepositsService] })
+export class DepositsModule {}

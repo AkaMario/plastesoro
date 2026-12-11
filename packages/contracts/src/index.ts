@@ -63,8 +63,49 @@ export const WALLET_STATUS: Readonly<Record<LotState, 'EN VALIDACIÓN' | 'EN TR�
 };
 
 /** Movimientos del ledger inmutable de doble entrada (append-only). */
-export const LEDGER_ENTRY_TYPES = ['HOLD', 'RELEASE', 'REVERSAL', 'PAYOUT'] as const;
+export const LEDGER_ENTRY_TYPES = ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT'] as const;
 export type LedgerEntryType = (typeof LEDGER_ENTRY_TYPES)[number];
+
+/**
+ * Tipos de cuenta del ledger. Cada titular (usuario, organización o plataforma) tiene
+ * una cuenta por tipo. Saldo retirable del usuario = DISPONIBLE + ADELANTO.
+ */
+export const LEDGER_ACCOUNT_KINDS = [
+  'EN_VALIDACION',
+  'ADELANTO',
+  'DISPONIBLE',
+  'POR_COBRAR',
+  'ESCROW_FONDEO',
+  'INGRESOS',
+  'PAGOS_SALIENTES',
+] as const;
+export type LedgerAccountKind = (typeof LEDGER_ACCOUNT_KINDS)[number];
+
+/** Polímeros que clasifica la garita. */
+export const POLYMERS = ['PET', 'HDPE', 'PP', 'LDPE', 'OTRO'] as const;
+export type Polymer = (typeof POLYMERS)[number];
+
+/** Multiplicador de valor por tipo de zona (incentiva recoger donde más contamina). */
+export const ZONE_MULTIPLIERS = {
+  ESTABLECIMIENTO: 1.0,
+  PLAYA: 1.25,
+  CANO: 1.55,
+} as const;
+export type ZoneKind = keyof typeof ZONE_MULTIPLIERS;
+
+/** Fracción del valor retenido que se adelanta a usuarios verificados de confianza. */
+export const ADVANCE_RATIO = 0.6;
+/** Trust score mínimo (0..100) para recibir adelanto. */
+export const ADVANCE_MIN_TRUST_SCORE = 70;
+
+/** Tópicos MQTT entre la garita y la nube. */
+export const MQTT_TOPICS = {
+  telemetry: (nodeId: string) => `plastesoro/nodes/${nodeId}/telemetry`,
+  deposits: (nodeId: string) => `plastesoro/nodes/${nodeId}/deposits`,
+  commands: (nodeId: string) => `plastesoro/nodes/${nodeId}/commands`,
+  allTelemetry: 'plastesoro/nodes/+/telemetry',
+  allDeposits: 'plastesoro/nodes/+/deposits',
+} as const;
 
 /** Roles RBAC. */
 export const ROLES = [
@@ -84,13 +125,35 @@ export const BLOCK_FILL_PICKUP_THRESHOLD = 0.8;
 export interface DepositEvent {
   idempotencyKey: string;
   nodeId: string;
-  blockId: string;
-  userId: string;
+  /** Si falta, la nube elige el primer bloque abierto en cascada. */
+  blockId?: string;
+  /** Si falta, se usa la sesión QR abierta en el nodo. */
+  userId?: string;
   accepted: boolean;
-  polymer?: 'PET' | 'HDPE' | 'PP' | 'LDPE' | 'OTRO';
+  polymer?: Polymer;
   weightGrams?: number;
   photoUrl?: string;
+  /** Motivo del rechazo de la compuerta (metal, líquido, no apto...). */
+  rejectionReason?: string;
   capturedAt: string; // ISO 8601
+  /** HMAC-SHA256 en hex de depositSigningPayload(evento) con la llave de la caneca. */
+  signature?: string;
+}
+
+/** Texto canónico que firma la caneca con HMAC-SHA256. */
+export function depositSigningPayload(
+  e: Pick<DepositEvent, 'idempotencyKey' | 'nodeId' | 'blockId' | 'userId' | 'accepted' | 'polymer' | 'weightGrams' | 'capturedAt'>,
+): string {
+  return [
+    e.idempotencyKey,
+    e.nodeId,
+    e.blockId ?? '',
+    e.userId ?? '',
+    e.accepted ? '1' : '0',
+    e.polymer ?? '',
+    e.weightGrams ?? '',
+    e.capturedAt,
+  ].join('|');
 }
 
 /** Telemetría periódica de un bloque/locker de la garita. */
