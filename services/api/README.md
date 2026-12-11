@@ -23,6 +23,7 @@ npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
 cd services/api
 cp .env.example .env
 npm ci
+npm run db:check     # valida la conexión (solo lectura)
 npm run migrate      # aplica migrations/*.sql (tabla schema_migrations)
 npm run seed         # zonas, nodos y usuarios demo de Cartagena (idempotente)
 npm run dev          # build + API en :3000

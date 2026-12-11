@@ -15,7 +15,8 @@
     "test": "tsc -p tsconfig.test.json && node --test --test-concurrency=1 \"dist-test/test/**/*.test.js\"",
     "start": "node dist/main.js",
     "start:worker": "node dist/worker.js",
-    "dev": "npm run build && node --env-file-if-exists=.env dist/main.js"
+    "dev": "npm run build && node --env-file-if-exists=.env dist/main.js",
+    "db:check": "node --env-file-if-exists=.env scripts/db-check.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

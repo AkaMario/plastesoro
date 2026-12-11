@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "node --check src/lib.mjs && node --check src/cli.mjs",
     "test": "node --test \"test/**/*.test.mjs\"",
-    "start": "node src/cli.mjs"
+    "start": "node --env-file-if-exists=.env src/cli.mjs"
   },
   "dependencies": {
     "@plastesoro/contracts": "file:../../packages/contracts",
