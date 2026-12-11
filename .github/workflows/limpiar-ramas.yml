@@ -1,0 +1,33 @@
+name: Limpiar ramas
+
+# Cuando un Pull Request se UNE, borra su rama para que el repo no se llene de ramas viejas.
+# Nunca borra main ni develop. Las ramas de PR cerrados SIN unir se conservan
+# (alguien podría querer reabrirlos).
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  borrar-rama:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != 'main' &&
+      github.event.pull_request.head.ref != 'develop'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Borrar la rama del PR unido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RAMA: ${{ github.event.pull_request.head.ref }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if gh api -X DELETE "repos/$REPO/git/refs/heads/$RAMA" >/dev/null 2>&1; then
+            echo "Rama «$RAMA» borrada tras unir el PR #$PR."
+          else
+            echo "La rama «$RAMA» ya no existe o no se pudo borrar; nada que hacer."
+          fi
