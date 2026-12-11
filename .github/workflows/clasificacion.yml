@@ -1,0 +1,31 @@
+name: Clasificación del PR
+
+# Al abrir o editar un Pull Request comprueba que indique exactamente un tipo de cambio.
+# Si se edita la descripción del PR, se vuelve a validar automáticamente.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  clasificacion:
+    name: Clasificación del PR
+    runs-on: ubuntu-24.04
+    steps:
+      - name: El PR indica su tipo de cambio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          BODY="$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')"
+          N="$(printf '%s' "$BODY" | grep -cE '^- \[[xX]\] \*\*(Mantenimiento verificable|Cambio visible en producto|Alto riesgo)\*\*' || true)"
+          if [ "$N" = "1" ]; then
+            echo "Clasificación correcta."
+            exit 0
+          fi
+          echo "::error::Marca exactamente un tipo de cambio en la descripción del PR (hay $N). Al guardar la descripción se comprueba otra vez."
+          exit 1

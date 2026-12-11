@@ -1,0 +1,144 @@
+name: CI
+
+# Corre en cada Pull Request (solo valida los módulos que el PR toca) y en cada push a main
+# (valida todo). Si algo falla, el PR no se une.
+# La revisión «Validación del proyecto (CI)» resume todo: es la que exige scripts/unir-solo.sh.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  base:
+    name: Validaciones base
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar scripts, automatización y artefactos
+        run: |
+          node --check scripts/actualizar-readme.mjs
+          node --check scripts/ci-modulos.mjs
+          node scripts/actualizar-readme.mjs --preview >/dev/null
+          bash -n scripts/unir-solo.sh
+          if grep -q $'\r' scripts/unir-solo.sh; then
+            echo "::error::scripts/unir-solo.sh contiene saltos de línea CRLF."
+            exit 1
+          fi
+          test -s docs/plastesoro.html
+          test -s docs/caneca.jpg
+
+  detectar:
+    name: Detectar módulos cambiados
+    runs-on: ubuntu-24.04
+    outputs:
+      modulos: ${{ steps.detectar.outputs.modulos }}
+      api: ${{ steps.detectar.outputs.api }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - id: detectar
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/ci-modulos.mjs --base "origin/$BASE_REF"
+          else
+            node scripts/ci-modulos.mjs --todos
+          fi
+
+  modulos:
+    name: Módulo ${{ matrix.modulo }}
+    needs: detectar
+    if: needs.detectar.outputs.modulos != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        modulo: ${{ fromJSON(needs.detectar.outputs.modulos) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar ${{ matrix.modulo }}
+        env:
+          MODULO: ${{ matrix.modulo }}
+        run: bash scripts/ci-validar-modulo.sh "$MODULO"
+
+  api:
+    name: Módulo services/api (con PostgreSQL)
+    needs: detectar
+    if: needs.detectar.outputs.api == 'true'
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: plastesoro
+          POSTGRES_PASSWORD: plastesoro
+          POSTGRES_DB: plastesoro_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U plastesoro -d plastesoro_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar services/api contra PostgreSQL + PostGIS
+        run: bash scripts/ci-validar-modulo.sh services/api
+
+  resumen:
+    name: Validación del proyecto (CI)
+    needs: [base, detectar, modulos, api]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resumen
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTADOS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          MALOS="$(echo "$RESULTADOS" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')"
+          if [ -n "$MALOS" ]; then
+            echo "::error::Fallaron: $MALOS"
+            exit 1
+          fi
+          echo "Todo en verde."

@@ -1,0 +1,91 @@
+name: Actualizar README en PR
+
+# En PRs abiertos valida el script y publica una vista previa en el resumen del check.
+# Al unirse un PR a main (o en ejecución manual), actualiza README.md directamente en main.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, closed]
+  workflow_dispatch:
+
+jobs:
+  validar-en-pr:
+    name: Validar README en PR
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-24.04
+    # Una vista previa por PR: si llega un commit nuevo, se cancela la anterior.
+    concurrency:
+      group: readme-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Descargar rama del Pull Request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar y previsualizar actualización de README.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/actualizar-readme.mjs --preview >> "$GITHUB_STEP_SUMMARY"
+
+  actualizar-en-main:
+    if: (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true) || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    # Una sola actualización de main a la vez, aunque se unan varios PR seguidos.
+    # No se cancela la que está corriendo; si se acumulan varias, GitHub deja solo la última
+    # pendiente, y como el README se regenera completo desde la API, no se pierde nada.
+    concurrency:
+      group: readme-main
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Descargar rama main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Actualizar README.md y guardarlo en main (con reintentos)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUM: ${{ github.event.pull_request.number || '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          MSG="docs(readme): actualizar estado del proyecto"
+          [ -n "$PR_NUM" ] && MSG="$MSG tras PR #$PR_NUM"
+          # Si otro cambio llegó a main mientras tanto, se parte del main más nuevo y se reintenta.
+          for intento in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/actualizar-readme.mjs
+            if git diff --quiet README.md; then
+              echo "README.md ya está actualizado."
+              exit 0
+            fi
+            git add README.md
+            git commit -m "$MSG"
+            if git push origin HEAD:main; then
+              echo "README.md actualizado en main (intento $intento)."
+              exit 0
+            fi
+            echo "main cambió mientras tanto; reintentando ($intento/5)..."
+            sleep $((intento * 3))
+          done
+          echo "::warning::No se pudo guardar README.md en main tras 5 intentos (revisa protección de rama o permisos de Actions)."
