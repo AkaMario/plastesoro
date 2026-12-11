@@ -27,7 +27,7 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **13**
+Total de archivos rastreados en el repositorio: **18**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
@@ -36,8 +36,8 @@ Total de archivos rastreados en el repositorio: **13**
 | `services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟡 Planificado |
 | `simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟡 Planificado |
 | `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟡 Planificado |
-| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (5 archivos) |
-| `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (4 archivos) |
+| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (6 archivos) |
+| `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (6 archivos) |
 
 ### Historial automático de Pull Requests
 
@@ -63,5 +63,6 @@ Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (n
 1. Crea una rama desde `main` con prefijo (`feat/`, `fix/`, `docs/`, `ci/`, `fase*/`, `mejoras/`, `seguridad/`).
 2. Al subir la rama, `.github/workflows/auto-pr.yml` abre automáticamente el Pull Request usando [.github/pull_request_template.md](./.github/pull_request_template.md) *(si el repo tiene habilitado que GitHub Actions cree PRs en Settings → Actions → General)*.
 3. Marca **exactamente un tipo de cambio** en la descripción del PR; `.github/workflows/clasificacion.yml` lo valida automáticamente.
-4. En cada evento del Pull Request, `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md` y, al unirse el PR, actualiza automáticamente la sección **Estado Vivo del Proyecto** en `main`.
-5. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
+4. `.github/workflows/ci.yml` valida scripts, artefactos y paquetes Node/TypeScript (`lint`, `typecheck`, `test`, `build`), mientras `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
+5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. *(Si el PR está marcado como **Alto riesgo** o toca zonas delicadas como `.github/`, migraciones o Escrow/Ledger, espera tu `Merge` manual.)*
+6. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
