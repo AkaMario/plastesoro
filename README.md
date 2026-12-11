@@ -1,1 +1,68 @@
-# plastesoro
+# Plastesoro — Garita Circular
+
+> **Reto 2 · Reciclo y Gano · Startup Week Cámara de Comercio de Cartagena**  
+> *"Lo que el mar trae, Cartagena lo convierte en tesoro."*
+
+**Plastesoro** es una infraestructura física y digital de economía circular (**"AWS + Rappi" del reciclaje costero**) que convierte el plástico recuperado de playas, caños y zonas turísticas de Cartagena en materia prima trazable para la industria transformadora de Mamonal y cumplimiento verificable de la **Ley REP (Resolución 1407 de 2018 y Ley 2232 de 2022)**.
+
+---
+
+## Ecosistema y Hardware (*Garita Circular*)
+
+| Garita Circular (1.60 m) | Flujo Digital y Logístico |
+| :---: | :---: |
+| ![Garita Circular - Nodo de Captación](./docs/assets/garita-circular-nodo.jpg) | ![Garita Circular - Ecosistema](./docs/assets/garita-circular-ecosistema.jpg) |
+
+- **Nodo inteligente anti-hurto y anti-salitre:** carcasa de ~1.60 m en plástico reciclado rotomoldeado, autonomía solar IP65, pantalla frontal con QR dinámico, cámara **Edge AI (TinyML)** + sensores de pureza, compuerta motorizada de rechazo (3–5 s), **3–4 lockers verticales en cascada** y puerta trasera con cerradura electrónica por token temporal y geocerca.
+- **Consola B2B ("AWS"):** las empresas suscriben puntos de captación en el mapa, monitorean telemetría en vivo, optimizan ubicaciones con *Location Intelligence* (reubicación en 1 clic) y descargan certificados **Ley REP**.
+- **Logística Híbrida Elástica ("Rappi"):** combina flota propia de la empresa (Nivel 1) con una red abierta de drivers independientes (Nivel 2) activada automáticamente mediante *batching* geoespacial al 80 % de llenado.
+- **Escrow y Rentabilidad del Reciclador:** el pago queda en custodia (`EN VALIDACIÓN`) hasta la auditoría en **Punto 2**, donde un *Split Payment* atómico libera ingresos al usuario/reciclador, al driver y a la plataforma. Además, el reciclador accede a **6 fuentes de ingreso combinadas** (kilo directo, bono plástico del mar, guardián de canecas, recogida en hoteles, flete driver y tarifa de aprovechamiento del Decreto 596 de 2016).
+
+---
+
+## Estado Vivo del Proyecto
+
+<!-- AUTO-README:START -->
+> *Sección actualizada automáticamente por `.github/workflows/actualizar-readme.yml` en cada Pull Request.*
+
+### Estado de módulos del monorepo
+
+Total de archivos rastreados en el repositorio: **18**
+
+| Módulo | Rol | Estado |
+| :--- | :--- | :--- |
+| `apps/web-b2b` | Consola B2B, Mapa & Location Intelligence (Next.js) | 🟡 Planificado |
+| `apps/mobile-ops` | App Usuario, Driver y Operario Punto 2 (PWA / Expo) | 🟡 Planificado |
+| `services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟡 Planificado |
+| `simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟡 Planificado |
+| `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟡 Planificado |
+| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (6 archivos) |
+| `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (6 archivos) |
+
+### Historial automático de Pull Requests
+
+| PR | Título | Autor | Tipo de cambio | Estado | Fecha |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| [#1](https://github.com/AkaMario/plastesoro/pull/1) | feat: configurar workflows de PR, auto-README y blueprint de Plastesoro | @DEUXMO | Mantenimiento verificable | 🟢 Abierto | 2026-12-11 |
+<!-- AUTO-README:END -->
+
+---
+
+## Documentación y Artefactos
+
+- [Arquitectura técnica, FSM, Ledger Escrow, BD y plan 48 h](./docs/ARQUITECTURA.md)
+- [Propuesta de negocio, unit economics y rentabilidad del reciclador](./docs/PROPUESTA-NEGOCIO.md)
+- [Artefacto web interactivo de Plastesoro (HTML)](./docs/plastesoro.html)
+
+---
+
+## Flujo de Trabajo con Pull Requests
+
+Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (nunca con `push` directo a `main`):
+
+1. Crea una rama desde `main` con prefijo (`feat/`, `fix/`, `docs/`, `ci/`, `fase*/`, `mejoras/`, `seguridad/`).
+2. Al subir la rama, `.github/workflows/auto-pr.yml` abre automáticamente el Pull Request usando [.github/pull_request_template.md](./.github/pull_request_template.md) *(si el repo tiene habilitado que GitHub Actions cree PRs en Settings → Actions → General)*.
+3. Marca **exactamente un tipo de cambio** en la descripción del PR; `.github/workflows/clasificacion.yml` lo valida automáticamente.
+4. `.github/workflows/ci.yml` valida scripts, artefactos y paquetes Node/TypeScript (`lint`, `typecheck`, `test`, `build`), mientras `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
+5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. *(Si el PR está marcado como **Alto riesgo** o toca zonas delicadas como `.github/`, migraciones o Escrow/Ledger, espera tu `Merge` manual.)*
+6. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.

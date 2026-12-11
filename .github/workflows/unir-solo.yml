@@ -1,0 +1,41 @@
+name: Unir solo
+
+# Cuando todas las revisiones de un PR están en verde, une el PR automáticamente a main
+# y dispara la actualización de README.md.
+# Los PR de «Alto riesgo» o que tocan zonas delicadas siguen esperando «Merge» manual.
+on:
+  workflow_run:
+    workflows: [CI, "Clasificación del PR", "Actualizar README en PR", "Auto Pull Request"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unir-solo-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  unir:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch != 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Unir si todo está en verde
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: bash scripts/unir-solo.sh

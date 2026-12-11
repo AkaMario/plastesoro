@@ -1,0 +1,72 @@
+name: CI
+
+# Corre en cada rama y en cada Pull Request. Si algo falla, el PR no se une.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Validación del proyecto (CI)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar scripts, automatización y artefactos base
+        run: |
+          node --check scripts/actualizar-readme.mjs
+          node scripts/actualizar-readme.mjs --preview >/dev/null
+          bash -n scripts/unir-solo.sh
+          if grep -q $'\r' scripts/unir-solo.sh; then
+            echo "::error::scripts/unir-solo.sh contiene saltos de línea CRLF."
+            exit 1
+          fi
+          test -s docs/plastesoro.html
+          test -s docs/caneca.jpg
+
+      - name: Validar módulos Node/TypeScript si existen
+        run: |
+          run_node_pkg() {
+            dir="$1"
+            echo "=== Validando paquete en $dir ==="
+            if [ -f "$dir/package-lock.json" ]; then
+              npm --prefix "$dir" ci
+            else
+              npm --prefix "$dir" install --no-audit --no-fund
+            fi
+            npm --prefix "$dir" run --if-present lint
+            npm --prefix "$dir" run --if-present typecheck
+            npm --prefix "$dir" run --if-present test
+            npm --prefix "$dir" run --if-present build
+          }
+
+          encontrado=0
+          if [ -f "package.json" ]; then
+            encontrado=1
+            run_node_pkg "."
+          else
+            for dir in apps/* services/* simulator/* packages/*; do
+              if [ -f "$dir/package.json" ]; then
+                encontrado=1
+                run_node_pkg "$dir"
+              fi
+            done
+          fi
+
+          if [ "$encontrado" = "0" ]; then
+            echo "Sin paquetes Node/TypeScript aún; validación documental y de automatización en verde."
+          fi
