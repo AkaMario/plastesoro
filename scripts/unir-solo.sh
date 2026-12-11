@@ -4,9 +4,11 @@
 #
 # Antes de unir, el bot deja una aprobación («Approve») en el PR.
 #
-# No se une solo (espera el «Merge» manual con un aviso en el PR):
-#   - un PR marcado como «Alto riesgo»;
-#   - un PR que cambia las reglas del propio robot (.github/ o scripts/).
+# Solo NO se une solo (espera el «Merge» manual con un aviso en el PR) un PR marcado como
+# «Alto riesgo» (ramas seguridad/...). Los cambios a .github/ y scripts/ se unen solos porque además
+# deben pasar «Validar automatización» (actionlint + shellcheck), que forma parte del CI.
+# Un PR no puede cambiar las reglas que lo juzgan: este script y su workflow siempre corren
+# en la versión que ya está en main.
 #
 # Variables: GH_TOKEN (une), APROBAR_TOKEN (aprueba; por defecto GH_TOKEN), REPO (dueño/repo),
 # BRANCH (rama del PR), SHA (commit revisado).
@@ -18,11 +20,11 @@ SOLO_REVISAR="${SOLO_REVISAR:-}"
 
 OBLIGATORIAS=(
   "Validación del proyecto (CI)"
+  "Validar automatización (workflows y scripts)"
   "Clasificación del PR"
   "Validar README en PR"
 )
 
-DELICADAS='^(\.github/|scripts/)'
 
 decir() { echo "$*"; }
 
@@ -41,9 +43,9 @@ $marca" >/dev/null
 }
 
 case "$BRANCH" in
-  agente/*|fase*/*|feat/*|fix/*|docs/*|mejoras/*|ci/*) ;;
+  develop|agente/*|fase*/*|feat/*|fix/*|docs/*|mejoras/*|ci/*) ;;
   *)
-    decir "La rama $BRANCH no se une sola (solo agente/, fase*/, feat/, fix/, docs/, mejoras/ y ci/)."
+    decir "La rama $BRANCH no se une sola (solo develop, agente/, fase*/, feat/, fix/, docs/, mejoras/ y ci/)."
     exit 0
     ;;
 esac
@@ -76,17 +78,6 @@ decir "PR #$N: todas las revisiones en verde."
 CUERPO="$(jq -r '.body // ""' <<<"$PR")"
 if printf '%s' "$CUERPO" | grep -qE '^- \[[xX]\] \*\*Alto riesgo\*\*'; then
   avisar_una_vez "alto-riesgo" "Todas las revisiones están en verde. Este PR está marcado como **Alto riesgo**, así que **no se une solo**: revísalo y pulsa «Merge» para integrarlo."
-  exit 0
-fi
-
-ARCHIVOS="$(gh api "repos/$REPO/pulls/$N/files?per_page=100" --jq '.[].filename')"
-# shellcheck disable=SC2016
-TOCA="$(printf '%s\n' "$ARCHIVOS" | grep -E "$DELICADAS" | head -5 | sed 's/^/- `/; s/$/`/' || true)"
-if [ -n "$TOCA" ]; then
-  avisar_una_vez "zona-delicada" "Todas las revisiones están en verde, pero este PR cambia las reglas de la automatización (\`.github/\` o \`scripts/\`), así que **no se une solo**:
-$TOCA
-
-Revísalo y pulsa «Merge» para integrarlo."
   exit 0
 fi
 
