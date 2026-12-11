@@ -1,0 +1,191 @@
+/* ---------------------------------------------------------------- saldo */
+.saldo {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 26px;
+  color: var(--crema);
+  background:
+    radial-gradient(80% 90% at 100% 0%, color-mix(in srgb, var(--acento) 34%, transparent), transparent 60%),
+    radial-gradient(70% 80% at 0% 110%, color-mix(in srgb, var(--mar) 70%, transparent), transparent 60%),
+    var(--marca);
+  box-shadow: 0 22px 44px -22px rgba(3, 48, 31, 0.75);
+  overflow: hidden;
+  isolation: isolate;
+}
+.saldo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -40px;
+  bottom: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 30px solid color-mix(in srgb, var(--crema) 5%, transparent);
+}
+.saldoCabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.saldoCabeza span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--crema) 75%, transparent);
+}
+.saldoCabeza a {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--crema) 10%, transparent);
+}
+.saldoCifra {
+  font-size: clamp(38px, 11vw, 48px);
+  line-height: 1;
+  color: #fff;
+}
+.saldoPartes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--crema) 8%, transparent);
+}
+.saldoPartes div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.saldoPartes span {
+  font-size: 11px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--crema) 60%, transparent);
+}
+.saldoPartes strong {
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saldoAcciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.saldoSecundario {
+  --b-texto: var(--crema) !important;
+  background: color-mix(in srgb, var(--crema) 10%, transparent) !important;
+}
+.deuda {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #ff9b8f 18%, transparent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.deuda svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* ---------------------------------------------------------------- polímero */
+.polimero {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* ---------------------------------------------------------------- línea de tiempo */
+.linea {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.linea li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 20px;
+}
+.linea li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--superficie-3);
+}
+.linea li[data-hecho]:not([data-actual])::before {
+  background: var(--acento);
+}
+.lineaPunto {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--superficie-2);
+  color: var(--texto-3);
+}
+.linea li[data-hecho] .lineaPunto {
+  background: var(--acento);
+  color: var(--marca);
+}
+.linea li[data-actual] .lineaPunto {
+  background: var(--marca);
+  color: var(--acento);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--acento) 25%, transparent);
+  animation: pulso 1.8s ease-in-out infinite;
+}
+.linea li[data-fallo] .lineaPunto {
+  background: var(--peligro-suave);
+  color: var(--peligro);
+}
+@keyframes pulso {
+  50% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--acento) 8%, transparent);
+  }
+}
+.linea li div {
+  display: grid;
+  gap: 2px;
+  padding-top: 5px;
+}
+.linea li strong {
+  font-size: 14.5px;
+}
+.linea li:not([data-hecho]):not([data-fallo]) strong {
+  color: var(--texto-3);
+}
+.linea li span:not(.lineaPunto) {
+  font-size: 12.5px;
+  color: var(--texto-3);
+}
+.lineaNota {
+  padding: 0 0 0 46px !important;
+  font-size: 12.5px;
+  color: var(--texto-3);
+}

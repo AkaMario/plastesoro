@@ -1,0 +1,333 @@
+.pantalla {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  background: var(--fondo);
+}
+
+.marca {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 5vw, 56px);
+  color: var(--crema);
+  background:
+    radial-gradient(70% 55% at 85% 15%, color-mix(in srgb, var(--acento) 30%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--mar) 55%, transparent), transparent 70%),
+    var(--marca);
+  overflow: hidden;
+}
+.marca h1 {
+  margin: 0 0 18px;
+  max-width: 13ch;
+  font-family: var(--f-titular);
+  font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.marca h1 em {
+  color: var(--acento);
+}
+.marca p {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--crema) 72%, transparent);
+}
+.pasos {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.pasos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--crema) 82%, transparent);
+  counter-increment: paso;
+}
+.pasos li::before {
+  content: counter(paso, decimal-leading-zero);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--crema) 10%, transparent);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--acento);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 48px);
+}
+.panelCabeza h2 {
+  margin: 14px 0 8px;
+  font-family: var(--f-titular);
+  font-weight: 500;
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.panelCabeza p {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.continuar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--marca);
+  color: var(--crema);
+  text-align: left;
+  box-shadow: var(--sombra-2);
+}
+.continuar span {
+  flex: 1;
+  display: grid;
+}
+.continuar small {
+  color: var(--acento);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--info-suave);
+  color: var(--info);
+  font-size: 14px;
+}
+.aviso code {
+  font-family: var(--f-mono);
+  font-size: 13px;
+}
+
+.puertas {
+  display: grid;
+  gap: 10px;
+}
+.puerta {
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--superficie);
+  box-shadow: var(--sombra-1);
+  overflow: hidden;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.puerta:hover,
+.puerta[data-abierta] {
+  border-color: color-mix(in srgb, var(--acento-osc) 40%, transparent);
+  box-shadow: var(--sombra-2);
+}
+.puerta[data-garita] {
+  border-style: dashed;
+  box-shadow: none;
+  background: transparent;
+}
+.puertaCabeza {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+}
+.puertaIcono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--acento) 20%, transparent);
+  color: var(--marca);
+}
+.puerta[data-abierta] .puertaIcono {
+  background: var(--marca);
+  color: var(--acento);
+}
+.puertaTexto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.puertaTexto strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.puertaTexto em {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--superficie-2);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--texto-3);
+}
+.puertaTexto small {
+  color: var(--texto-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ruta {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--superficie-2);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--texto-2);
+}
+.flecha {
+  flex: none;
+  color: var(--texto-3);
+  transition: transform 0.25s var(--curva);
+}
+.puerta[data-abierta] .flecha {
+  transform: rotate(180deg);
+}
+.puertaCuerpo {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 14px;
+  animation: abrir 0.3s var(--curva);
+}
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.puertaMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 2px 4px;
+}
+.puertaMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--superficie-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-2);
+}
+.puertaMeta span:first-child {
+  background: var(--exito-suave);
+  color: var(--exito);
+}
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--fondo);
+  text-align: left;
+  transition:
+    transform 0.2s var(--curva),
+    border-color 0.2s;
+}
+.usuario:hover {
+  transform: translateX(2px);
+  border-color: var(--acento-osc);
+}
+.usuario:disabled {
+  cursor: progress;
+}
+.usuario[data-cargando] {
+  border-color: var(--acento-osc);
+}
+.usuario[data-cargando] .usuarioDestino {
+  animation: latir 0.8s ease-in-out infinite alternate;
+}
+@keyframes latir {
+  to {
+    transform: translateX(5px);
+  }
+}
+.usuarioTexto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.usuarioTexto strong {
+  font-size: 15px;
+}
+.usuarioTexto small {
+  color: var(--texto-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.usuarioDestino {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--acento-osc);
+}
+
+@media (max-width: 860px) {
+  .pantalla {
+    grid-template-columns: 1fr;
+  }
+  .marca {
+    position: relative;
+    height: auto;
+    gap: 28px;
+    padding-bottom: 36px;
+  }
+  .pasos {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .ruta {
+    display: none;
+  }
+}

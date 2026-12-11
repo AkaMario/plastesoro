@@ -332,6 +332,7 @@ Resumen; detalle con motivos y alternativas en [DECISIONES.md](./DECISIONES.md).
 
 ## 14. Otros documentos
 
+- [HOJA-DE-RUTA.md](./HOJA-DE-RUTA.md) — todo lo que falta (front, back, tareas manuales y demo), con su estado.
 - [ARQUITECTURA.md](./ARQUITECTURA.md) — visión técnica, hardware, logística, plan MVP.
 - [MODULOS.md](./MODULOS.md) — cómo crear un módulo del monorepo.
 - [FRONTEND.md](./FRONTEND.md) — qué endpoint usa cada pantalla, login, datos demo.

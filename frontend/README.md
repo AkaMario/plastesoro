@@ -17,9 +17,11 @@ Otros comandos: `npm run build`, `npm run lint`, `npm run typecheck`.
 | Ruta | Qué es |
 | :--- | :--- |
 | `/` | Intro: 00 Inicio · 01 El problema · 02 La caneca · 03 El recorrido · 04 Quién gana · 05 Entra |
-| `/app` | Zona del reciclador (provisional, la construye el equipo) |
-| `/b2b` | Consola para empresas (provisional) |
-| `/driver` | App del driver (provisional) |
+| `/app` | Zona del reciclador |
+| `/b2b` | Consola de empresa |
+| `/driver` | App del driver |
+| `/p2` | Consola del Punto 2 |
+| `/verificar/[código]` | Verificación pública de un certificado Ley REP |
 
 La guía de qué llama cada pantalla a la API está en [`docs/FRONTEND.md`](../docs/FRONTEND.md).
 
@@ -58,3 +60,44 @@ El GLB sale de `blender/plastesoro_caneca.blend` con el script de horneado (AO d
 ```bash
 blender -b blender/plastesoro_caneca.blend -P blender/bake_web.py -- frontend/public/modelos/caneca.glb
 ```
+
+## Zonas por rol
+
+Una sola app de Next.js con una zona por rol. Todas hablan con la misma API (`NEXT_PUBLIC_API_URL`,
+por defecto `http://localhost:3000`); el lote es el hilo que conecta lo que hace cada rol.
+
+| Ruta | Rol | Estado |
+| :--- | :--- | :--- |
+| `/entrar` | Todos | Una puerta por rol con usuarios del seed (modo demo, `AUTH_ENABLED=false`). `?siguiente=` vuelve a la ruta pedida; `?rol=` abre la puerta de ese rol |
+| `/app` | CITIZEN | Hecho: inicio, escanear + sesión en vivo, billetera, retiros, medios, depósitos, seguimiento del lote, racha, mapa, KYC, notificaciones, perfil |
+| `/garita`, `/garita/[nodo]` | SYSTEM_NODE (kiosco) | Hecho: QR que rota cada 30 s, bloques, bitácora y simulador de hardware (depósito aceptado/rechazado, llenar bloque, batería, puerta trasera) |
+| `/driver` | DRIVER, FLEET_OPERATOR | Hecho: turno (disponibilidad), órdenes disponibles/mías/historial, ruta con mapa, llave de la puerta trasera, recolección por precinto, entrega en el Punto 2, ganancias, retiros, KYC y perfil. Reporta el GPS cada 30 s |
+| `/p2` | VALIDATOR_P2 | Hecho: bandeja con indicadores, lotes por estado, auditoría (aprobar con peso y pureza o rechazar marcando infractores), liquidar, alertas e integridad del ledger |
+| `/b2b` | B2B_ADMIN, FLEET_OPERATOR | Hecho: resumen, canecas en mapa y detalle (bloques, bitácora, mantenimiento, activar), nueva caneca, inteligencia de ubicación, lotes con despacho, recolecciones, flota, equipo, facturación, certificados Ley REP, alertas y ajustes. El operador de flota ve un menú reducido |
+| `/verificar/[código]` | Público | Hecho: sello válido/alterado, kg por material y zona, hash y cabeza del ledger; imprimible |
+| `/admin` | PLATFORM_ADMIN | Pendiente (ver `docs/HOJA-DE-RUTA.md`) |
+
+```text
+src/lib/api.ts            cliente HTTP: Idempotency-Key en todo POST y errores en español
+src/lib/consulta.ts       useConsulta(): caché + refresco periódico (la API no tiene tiempo real)
+src/lib/sesion.tsx        sesión demo (id en localStorage); con login, aquí entra Supabase
+src/lib/demo.ts           usuarios del seed y zona de cada rol
+src/components/ui         kit compartido: botones, tarjetas, insignias, listas, hojas, avisos
+src/components/shell      Guardia por rol, ShellMovil (reciclador/driver), ShellConsola (P2/empresa/admin)
+src/components/billetera  billetera, retirar y medios: los reutiliza el driver con otra `base`
+src/components/cuenta     verificación (KYC), notificaciones y perfil
+src/components/mapa       MapLibre + OpenStreetMap
+```
+
+- **Guardia.** Sin sesión manda a `/entrar?siguiente=<ruta>`; con un rol que no es de la zona muestra «Esta zona es para…» con «Ir a mi zona» y «Entrar con otro usuario». PLATFORM_ADMIN entra a todas. El botón **Demo** de las barras cambia de rol sin salir.
+- **Navegación instantánea.** Las zonas no pintan nada hasta saber quién entra, por eso `next.config.ts` usa
+  `instantInsights.validationLevel: "manual-warning"`.
+- **Garita y simulador.** El QR lleva un enlace a `/app/escanear?t=<token>`: con la cámara del celular abre la app y
+  reclama la sesión solo. Los depósitos del simulador van sin `userId`, y la API los asigna a la sesión abierta.
+  Funciona porque hoy `AUTH_ENABLED=false` y `REQUIRE_SIGNED_DEPOSITS=false`; con el login encendido esas llamadas
+  deben firmarse con HMAC desde el servidor de Next, nunca desde el navegador.
+- **Driver en la demo.** La API exige estar a menos de 100 m de la garita para pedir la llave y recoger. El interruptor
+  «Demo: estoy en la parada» manda la posición de la garita en vez del GPS real; «Demo: la garita lee la llave» llama a
+  `POST /nodes/:id/rear-door/verify` como lo haría la cerradura.
+- **Huecos del backend que afectan al front:** con el login encendido, CITIZEN no puede leer `GET /lots/:id`
+  (el seguimiento del lote funciona hoy porque todo está abierto); la foto del KYC espera el bucket `kyc` y el login.

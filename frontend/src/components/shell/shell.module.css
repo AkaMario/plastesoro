@@ -1,0 +1,483 @@
+/* Armazones de las zonas: móvil (reciclador, driver) y consola (Punto 2, empresa, admin). */
+
+.cargandoZona {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--fondo);
+  color: var(--marca);
+}
+
+/* Zona de otro rol */
+.ajena {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--acento) 16%, transparent), transparent 70%),
+    var(--fondo);
+}
+.ajenaCaja {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(440px, 100%);
+  padding: 32px 26px;
+  border: 1px solid var(--borde);
+  border-radius: 26px;
+  background: var(--superficie);
+  box-shadow: var(--sombra-2);
+  text-align: center;
+}
+.ajenaIcono {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: var(--aviso-suave);
+  color: var(--aviso);
+}
+.ajenaCaja h1 {
+  margin: 6px 0 0;
+  font-family: var(--f-titular);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.ajenaCaja p {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--texto-2);
+}
+.ajenaCaja code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--superficie-2);
+  font-family: var(--f-mono);
+  font-size: 13px;
+  color: var(--texto);
+}
+.ajenaPrincipal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--marca);
+  color: var(--crema);
+  font-weight: 700;
+}
+.ajenaSecundario {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 14px;
+  background: none;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+/* Cambio rápido de usuario (modo demo) */
+.demoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px dashed color-mix(in srgb, var(--aviso) 55%, transparent);
+  border-radius: 99px;
+  background: var(--aviso-suave);
+  color: var(--aviso);
+  font-size: 12px;
+  font-weight: 800;
+}
+.cambio {
+  display: grid;
+  gap: 8px;
+}
+.cambio p {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  color: var(--texto-2);
+}
+.cambioFila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--superficie);
+  text-align: left;
+}
+.cambioFila[aria-current="true"] {
+  border-color: var(--acento-osc);
+  background: var(--exito-suave);
+}
+.cambioFila span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.cambioFila strong {
+  font-size: 14.5px;
+}
+.cambioFila small {
+  font-size: 12px;
+  color: var(--texto-3);
+}
+.cambioFila code {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--acento-osc);
+}
+.cambioPie {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cambioPie a {
+  color: var(--info);
+}
+
+/* ================================================================ móvil */
+.movil {
+  --ancho-movil: 520px;
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 50% at 50% -10%, color-mix(in srgb, var(--acento) 14%, transparent), transparent 60%),
+    var(--fondo);
+}
+@media (min-width: 640px) {
+  .movil {
+    background:
+      radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, var(--acento) 16%, transparent), transparent 70%),
+      var(--superficie-3);
+  }
+  .movil > * {
+    max-width: var(--ancho-movil);
+    margin-inline: auto;
+  }
+  .movilContenido {
+    min-height: 100dvh;
+    background: var(--fondo);
+    box-shadow: 0 0 0 1px var(--borde);
+  }
+}
+
+.movilBarra {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 62px;
+  padding: max(env(safe-area-inset-top), 0px) 18px 0;
+  background: color-mix(in srgb, var(--fondo) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent;
+  color: var(--marca);
+}
+.movilBarra .logoClaro,
+.consolaBarra .logoBarra {
+  color: var(--marca);
+}
+.movilAcciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.campana {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--texto);
+  transition: background 0.2s;
+}
+.campana:hover {
+  background: var(--superficie-2);
+}
+.campana span {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  border: 2px solid var(--fondo);
+  background: #e0533f;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+}
+
+.movilContenido {
+  padding: 8px 18px calc(110px + env(safe-area-inset-bottom));
+}
+
+.movilNav {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--superficie) 90%, transparent);
+  backdrop-filter: saturate(1.5) blur(16px);
+  border-top: 1px solid var(--borde);
+}
+@media (min-width: 640px) {
+  .movilNav {
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--ancho-movil);
+  }
+}
+.navItem,
+.navCentral {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: var(--texto-3);
+  transition: color 0.2s;
+}
+.navItem[aria-current="page"] {
+  color: var(--marca);
+}
+.navItem[aria-current="page"] .navIcono {
+  background: color-mix(in srgb, var(--acento) 26%, transparent);
+}
+.navIcono {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 30px;
+  border-radius: 99px;
+  transition: background 0.25s;
+}
+.navTexto {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.navCentral {
+  color: var(--texto-2);
+}
+.navCentral .navIcono {
+  width: 60px;
+  height: 60px;
+  margin-top: -30px;
+  border-radius: 22px;
+  background: var(--marca);
+  color: var(--acento);
+  box-shadow:
+    0 0 0 5px var(--superficie),
+    0 12px 26px -8px rgba(3, 48, 31, 0.6);
+  transition: transform 0.2s var(--curva);
+}
+.navCentral:active .navIcono {
+  transform: scale(0.94);
+}
+.navCentral[aria-current="page"] {
+  color: var(--marca);
+}
+
+/* ================================================================ consola */
+.consola {
+  --ancho-lateral: 256px;
+  min-height: 100dvh;
+  background: var(--fondo);
+}
+.lateral {
+  position: fixed;
+  z-index: 50;
+  inset: 0 auto 0 0;
+  width: var(--ancho-lateral);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 14px;
+  background: var(--marca);
+  color: var(--crema);
+  transition: transform 0.3s var(--curva);
+}
+.lateralMarca {
+  display: grid;
+  gap: 6px;
+  padding: 4px 10px 18px;
+  color: var(--crema);
+}
+.lateralZona {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.lateralNav {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.seccion {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 16px;
+}
+.seccionTitulo {
+  padding: 0 10px 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--crema) 42%, transparent);
+}
+.lateralItem {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--crema) 74%, transparent);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.lateralItem:hover {
+  background: color-mix(in srgb, var(--crema) 7%, transparent);
+  color: var(--crema);
+}
+.lateralItem[aria-current="page"] {
+  background: color-mix(in srgb, var(--acento) 16%, transparent);
+  color: var(--acento-claro);
+}
+.lateralUsuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 8px 4px;
+  border-top: 1px solid color-mix(in srgb, var(--crema) 10%, transparent);
+}
+.lateralUsuario > div {
+  flex: 1;
+  min-width: 0;
+}
+.lateralUsuario strong {
+  display: block;
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lateralUsuario span {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--crema) 55%, transparent);
+}
+.lateralUsuario button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: color-mix(in srgb, var(--crema) 70%, transparent);
+}
+.lateralUsuario button:hover {
+  background: color-mix(in srgb, var(--crema) 8%, transparent);
+  color: var(--crema);
+}
+.consolaCuerpo {
+  margin-left: var(--ancho-lateral);
+}
+.consolaBarra {
+  display: none;
+}
+.consolaContenido {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px clamp(18px, 3vw, 40px) 64px;
+}
+.velo {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .lateral {
+    transform: translateX(-100%);
+  }
+  .consola[data-abierto] .lateral {
+    transform: none;
+  }
+  .consola[data-abierto] .velo {
+    display: block;
+    position: fixed;
+    z-index: 45;
+    inset: 0;
+    background: rgba(2, 31, 20, 0.4);
+  }
+  .consolaCuerpo {
+    margin-left: 0;
+  }
+  .consolaBarra {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 58px;
+    padding: 0 14px;
+    background: color-mix(in srgb, var(--fondo) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borde);
+    color: var(--marca);
+  }
+  .hamburguesa {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--superficie-2);
+  }
+  .consolaContenido {
+    padding-top: 22px;
+  }
+}
+.barraEspacio {
+  flex: 1;
+}
+.lateralDemo {
+  justify-self: start;
+  margin-top: 4px;
+}
+@media (max-width: 960px) {
+  .lateralDemo {
+    display: none;
+  }
+}

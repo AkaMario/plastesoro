@@ -1,0 +1,575 @@
+/* Kit de interfaz de Plastesoro. Tokens en globals.css (bloque "Interfaz de las zonas"). */
+
+/* ---------------------------------------------------------------- botón */
+.boton {
+  --b-fondo: var(--marca);
+  --b-texto: var(--crema);
+  --b-borde: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--b-borde);
+  border-radius: 12px;
+  background: var(--b-fondo);
+  color: var(--b-texto);
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    transform 0.15s var(--curva),
+    background 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s;
+  user-select: none;
+}
+.boton:hover {
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--b-fondo) 70%, transparent);
+}
+.boton:active {
+  transform: scale(0.97);
+}
+.boton:disabled,
+.boton[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.boton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--acento) 60%, transparent);
+  outline-offset: 2px;
+}
+.acento {
+  --b-fondo: var(--acento);
+  --b-texto: var(--marca);
+}
+.secundario {
+  --b-fondo: var(--superficie);
+  --b-texto: var(--texto);
+  --b-borde: var(--borde-fuerte);
+}
+.secundario:hover {
+  --b-fondo: var(--superficie-2);
+  box-shadow: none;
+}
+.fantasma {
+  --b-fondo: transparent;
+  --b-texto: var(--texto);
+}
+.fantasma:hover {
+  --b-fondo: var(--superficie-2);
+  box-shadow: none;
+}
+.peligro {
+  --b-fondo: var(--peligro);
+  --b-texto: #fff;
+}
+.chico {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  border-radius: 10px;
+}
+.grande {
+  height: 54px;
+  padding: 0 24px;
+  font-size: 16px;
+  border-radius: 16px;
+}
+.ancho {
+  width: 100%;
+}
+.giro {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: girar 0.7s linear infinite;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------- tarjeta */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-1);
+}
+.relleno {
+  padding: 18px;
+}
+.tarjetaTitulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.tarjetaTitulo h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.tarjetaTitulo a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acento-osc);
+}
+
+/* ---------------------------------------------------------------- insignia */
+.insignia {
+  --i-fondo: var(--superficie-2);
+  --i-texto: var(--texto-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--i-fondo);
+  color: var(--i-texto);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.insignia .punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.t-info {
+  --i-fondo: var(--info-suave);
+  --i-texto: var(--info);
+}
+.t-exito {
+  --i-fondo: var(--exito-suave);
+  --i-texto: var(--exito);
+}
+.t-aviso {
+  --i-fondo: var(--aviso-suave);
+  --i-texto: var(--aviso);
+}
+.t-peligro {
+  --i-fondo: var(--peligro-suave);
+  --i-texto: var(--peligro);
+}
+.t-marca {
+  --i-fondo: var(--marca);
+  --i-texto: var(--acento-claro);
+}
+
+/* ---------------------------------------------------------------- esqueleto */
+.esqueleto {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--superficie-2) 0%, color-mix(in srgb, var(--superficie-2) 40%, white) 50%, var(--superficie-2) 100%);
+  background-size: 200% 100%;
+  animation: brillo 1.3s ease-in-out infinite;
+}
+@keyframes brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------------------------------------------------------------- vacío / error */
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 20px;
+  text-align: center;
+}
+.vacioIcono {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--superficie-2);
+  color: var(--texto-2);
+  margin-bottom: 4px;
+}
+.vacio h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.vacio p {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--texto-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.vacio > :last-child:not(p):not(h3) {
+  margin-top: 8px;
+}
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--peligro-suave);
+  color: var(--peligro);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.error strong {
+  display: block;
+  font-weight: 700;
+}
+.error button {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------- campos */
+.campo {
+  display: grid;
+  gap: 7px;
+}
+.campo > span:first-child {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--texto);
+}
+.ayuda {
+  font-size: 12.5px;
+  color: var(--texto-3);
+}
+.ayudaError {
+  font-size: 12.5px;
+  color: var(--peligro);
+  font-weight: 600;
+}
+.entrada {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 15px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.entrada:focus {
+  outline: none;
+  border-color: var(--acento-osc);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 22%, transparent);
+}
+.entrada[aria-invalid="true"] {
+  border-color: var(--peligro);
+}
+select.entrada {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%2310231a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+/* ---------------------------------------------------------------- segmentos */
+.segmentos {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--superficie-2);
+}
+.segmentos button {
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  font-weight: 650;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.segmentos button[aria-pressed="true"] {
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra-1);
+}
+
+/* ---------------------------------------------------------------- filas de lista */
+.lista {
+  display: grid;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--borde);
+  min-width: 0;
+}
+.lista > .fila:last-child {
+  border-bottom: 0;
+}
+a.fila {
+  margin: 0 -8px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  transition: background 0.15s;
+}
+a.fila:hover {
+  background: var(--superficie-2);
+}
+.filaIcono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+.filaCuerpo {
+  flex: 1;
+  min-width: 0;
+}
+.filaCuerpo strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filaCuerpo span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--texto-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filaDerecha {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- avatar */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--marca);
+  color: var(--acento-claro);
+  font-family: var(--f-marca);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+/* ---------------------------------------------------------------- progreso */
+.progreso {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--superficie-2);
+  overflow: hidden;
+}
+.progreso > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--acento);
+  transition: width 0.6s var(--curva);
+}
+
+/* ---------------------------------------------------------------- hoja (modal) */
+.velo {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  background: color-mix(in srgb, var(--verde-noche) 48%, transparent);
+  backdrop-filter: blur(3px);
+  animation: aparecer 0.2s ease;
+}
+.hoja {
+  width: min(100%, 520px);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--fondo);
+  box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.35);
+  animation: subir 0.32s var(--curva);
+}
+.hoja::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 9px;
+  background: var(--borde-fuerte);
+}
+.hojaCabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.hojaCabeza h2 {
+  margin: 0;
+  font-family: var(--f-titular);
+  font-weight: 500;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.cerrar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--superficie-2);
+}
+@media (min-width: 760px) {
+  .velo {
+    align-items: center;
+  }
+  .hoja {
+    border-radius: 24px;
+    padding-bottom: 24px;
+  }
+  .hoja::before {
+    display: none;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes subir {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- avisos (toast) */
+.avisos {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  top: max(14px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--marca);
+  color: var(--crema);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 14px 40px -12px rgba(2, 31, 20, 0.5);
+  animation: bajar 0.35s var(--curva);
+  pointer-events: auto;
+}
+.aviso svg {
+  flex: none;
+  color: var(--acento);
+}
+.avisoError svg {
+  color: #ff9b8f;
+}
+@keyframes bajar {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- encabezado de página */
+.encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.encabezado h1 {
+  margin: 0;
+  font-family: var(--f-titular);
+  font-weight: 500;
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.encabezado p {
+  margin: 6px 0 0;
+  color: var(--texto-2);
+  font-size: 14.5px;
+}
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.volver:hover {
+  color: var(--texto);
+}
+
+/* ---------------------------------------------------------------- cifra */
+.cifra {
+  font-family: var(--f-mono);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}

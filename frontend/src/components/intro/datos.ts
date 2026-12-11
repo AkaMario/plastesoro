@@ -133,7 +133,7 @@ export const GANADORES = [
 ];
 
 export const ROLES = [
-  { t: "Reciclo", d: "Escanea, deposita y cobra", href: "/app" },
-  { t: "Soy empresa", d: "Canecas, mapa y certificados", href: "/b2b" },
-  { t: "Soy driver", d: "Rutas y recolección", href: "/driver" },
+  { t: "Reciclo", d: "Escanea, deposita y cobra", href: "/entrar?rol=CITIZEN" },
+  { t: "Soy empresa", d: "Canecas, mapa y certificados", href: "/entrar?rol=B2B_ADMIN" },
+  { t: "Soy driver", d: "Rutas y recolección", href: "/entrar?rol=DRIVER" },
 ] as const;
