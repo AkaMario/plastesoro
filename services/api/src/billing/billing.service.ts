@@ -16,7 +16,9 @@ export class BillingService {
   async setupCharge(c: Queryable, nodeId: string) {
     await c.query(
       `insert into billing_charges (organization_id, node_id, kind, period, amount_cop)
-       select organization_id, id, 'SETUP', $2, setup_fee_cop from nodes where id = $1
+       select n.organization_id, n.id, 'SETUP', $2, n.setup_fee_cop
+         from nodes n join organizations o on o.id = n.organization_id
+        where n.id = $1 and not o.is_platform
        on conflict do nothing`,
       [nodeId, currentPeriod()],
     );
@@ -36,8 +38,8 @@ export class BillingService {
     const rows = await this.db.query(
       `insert into billing_charges (organization_id, node_id, kind, period, amount_cop)
        select n.organization_id, n.id, 'MONTHLY', $1, n.monthly_fee_cop
-         from nodes n
-        where n.status = 'ACTIVE'
+         from nodes n join organizations o on o.id = n.organization_id
+        where n.status = 'ACTIVE' and not o.is_platform
           and n.activated_at < (to_date($1 || '-01', 'YYYY-MM-DD') + interval '1 month') at time zone 'America/Bogota'
        on conflict do nothing
        returning id`,

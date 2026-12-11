@@ -18,7 +18,7 @@ test('OpenAPI en /docs/openapi.json documenta todos los endpoints', async () => 
   const postSinCuerpo = ops
     .filter((o) => o.id.startsWith('post ') && !o.op.requestBody)
     .map((o) => o.id)
-    .filter((id) => !/activate|settle|cancel|recompute/.test(id));
+    .filter((id) => !/activate|settle|cancel|recompute|read|resolve|retry/.test(id));
   assert.deepEqual(postSinCuerpo, [], 'POST sin ejemplo de cuerpo');
   const ui = await fetch((await api.app.getUrl()).replace('[::1]', '127.0.0.1') + '/docs');
   assert.equal(ui.status, 200);

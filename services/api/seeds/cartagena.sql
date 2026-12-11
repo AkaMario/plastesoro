@@ -24,7 +24,8 @@ insert into users (id, role, full_name, email, trust_score, verified, available,
    ST_SetSRID(ST_MakePoint(-75.5480, 10.4220), 4326)::geography, null),
   ('0a000000-0000-4000-8000-000000000004', 'VALIDATOR_P2', 'Operaria Punto 2 (demo)', 'punto2@demo.plastesoro.co', 90, true, false, null, null),
   ('0a000000-0000-4000-8000-000000000005', 'B2B_ADMIN', 'Admin Bebidas (demo)', 'admin@demo.plastesoro.co', 50, true, false, null,
-   (select id from organizations where nit = '900000001-1'))
+   (select id from organizations where nit = '900000001-1')),
+  ('0a000000-0000-4000-8000-000000000006', 'PLATFORM_ADMIN', 'Operación Plastesoro (demo)', 'ops@demo.plastesoro.co', 50, true, false, null, null)
 on conflict (email) do nothing;
 
 with datos(id, code, name, lng, lat) as (

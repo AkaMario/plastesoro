@@ -85,6 +85,11 @@ export class LogisticsService {
         [status, ownFleet ? 'OWN_FLEET' : 'OPEN_NETWORK', ownFleet ? anchor.organization_id : null, driverId, vehicle?.id ?? null, nodeIds],
       );
       const id = o.rows[0].id;
+      // Paradas en orden de cercanía al nodo ancla (la primera es el propio ancla).
+      await c.query(
+        `insert into route_stops (pickup_order_id, node_id, seq) select $1, n, s::smallint from unnest($2::uuid[]) with ordinality as x(n, s)`,
+        [id, nodeIds],
+      );
       await c.query(`update lots set pickup_order_id = $1 where id = any($2::uuid[])`, [id, lotIds]);
       await c.query(
         `insert into lot_events (lot_id, from_state, to_state, payload)
@@ -119,14 +124,26 @@ export class LogisticsService {
          from lots l join nodes n on n.id = l.node_id where l.pickup_order_id = $1 order by n.code`,
       [id],
     );
-    return { ...o, lots };
+    const stops = await this.db.query(
+      `select s.id, s.seq, s.node_id, n.code as node_code, n.name as node_name, s.status, s.collected_at,
+              ST_Y(n.location::geometry) as lat, ST_X(n.location::geometry) as lng
+         from route_stops s join nodes n on n.id = s.node_id where s.pickup_order_id = $1 order by s.seq`,
+      [id],
+    );
+    return { ...o, stops, lots };
   }
 
-  listOrders(f: { status?: string; driverId?: string }) {
+  /** driverScope: órdenes del driver más las PENDING de la red abierta. orgScope: de su flota o sus nodos. */
+  listOrders(f: { status?: string; driverId?: string; driverScope?: string | null; orgScope?: string | null }) {
     return this.db.query(
-      `select * from pickup_orders where ($1::text is null or status = $1) and ($2::uuid is null or driver_user_id = $2)
-        order by created_at desc limit 200`,
-      [f.status ?? null, f.driverId ?? null],
+      `select po.* from pickup_orders po left join fleet_vehicles fv on fv.id = po.vehicle_id
+        where ($1::text is null or po.status = $1) and ($2::uuid is null or po.driver_user_id = $2)
+          and ($3::uuid is null or po.driver_user_id = $3 or fv.driver_user_id = $3
+               or (po.status = 'PENDING' and po.organization_id is null))
+          and ($4::uuid is null or po.organization_id = $4
+               or exists (select 1 from nodes n where n.id = any(po.node_ids) and n.organization_id = $4))
+        order by po.created_at desc limit 200`,
+      [f.status ?? null, f.driverId ?? null, f.driverScope ?? null, f.orgScope ?? null],
     );
   }
 
@@ -208,6 +225,7 @@ export class LogisticsService {
       if (!['PENDING', 'ASSIGNED'].includes(o.status)) throw new ConflictException(`La orden está ${o.status}`);
       await c.query(`update pickup_orders set status = 'CANCELLED', cancelled_at = now() where id = $1`, [orderId]);
       await c.query(`update lots set pickup_order_id = null where pickup_order_id = $1 and state = 'BLOCK_LOCKED_AWAITING_PICKUP'`, [orderId]);
+      await c.query(`update route_stops set status = 'CANCELLED' where pickup_order_id = $1 and status = 'PENDING'`, [orderId]);
       if (o.driver_user_id) await c.query(`update users set available = true where id = $1 and role = 'DRIVER'`, [o.driver_user_id]);
     });
     return this.getOrder(orderId);
@@ -221,6 +239,12 @@ export class LogisticsService {
        values ($1, upper($2), coalesce($3, 'MOTOCARRO'), coalesce($4, 300), $5) returning *`,
       [b.organizationId, b.plate, b.kind ?? null, b.capacityKg ?? null, b.driverUserId ?? null],
     );
+  }
+
+  async vehicle(id: string) {
+    const v = await this.db.one(`select * from fleet_vehicles where id = $1`, [id]);
+    if (!v) throw new NotFoundException('Vehículo no encontrado');
+    return v;
   }
 
   listVehicles(organizationId?: string) {

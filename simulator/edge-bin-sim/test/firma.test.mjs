@@ -43,3 +43,14 @@ test('telemetría a partir del estado de los bloques', () => {
   assert.deepEqual(t.blocks, [{ blockId: 'b1', fillRatio: 0.81, locked: true }]);
   assert.equal(t.batteryPct, 90);
 });
+
+test('las peticiones HTTP de la caneca van firmadas con método, ruta, hora y hash del cuerpo', async () => {
+  const { nodeRequestHeaders } = await import('../src/lib.mjs');
+  const { createHash } = await import('node:crypto');
+  const raw = JSON.stringify({ a: 1 });
+  const h = nodeRequestHeaders('maestra', NODE, 'post', '/deposits', raw, 1765465200000);
+  const key = createHmac('sha256', 'maestra').update(`node:${NODE}`).digest();
+  const payload = `POST\n/deposits\n1765465200000\n${createHash('sha256').update(raw).digest('hex')}`;
+  assert.deepEqual(h, { 'x-node-id': NODE, 'x-node-timestamp': '1765465200000', 'x-node-signature': createHmac('sha256', key).update(payload).digest('hex') });
+  assert.notEqual(nodeRequestHeaders('maestra', NODE, 'POST', '/deposits', '{"a":2}', 1765465200000)['x-node-signature'], h['x-node-signature']);
+});
