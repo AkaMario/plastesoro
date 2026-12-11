@@ -15,7 +15,7 @@ export interface Api {
 
 /** Levanta la API en un puerto libre, sin Redis ni MQTT (cola en línea). */
 export async function startApi(env: Record<string, string> = {}): Promise<Api> {
-  Object.assign(process.env, { AUTH_ENABLED: 'false', REDIS_URL: '', MQTT_URL: '', NODE_ENV: 'test' }, env);
+  Object.assign(process.env, { AUTH_ENABLED: 'false', REDIS_URL: '', MQTT_URL: '', NODE_ENV: 'test', PAYOUT_PROVIDER: 'SANDBOX', PAYOUT_MIN_COP: '1000', PAYOUT_SANDBOX_AUTO_COMPLETE: 'false' }, env);
   const { createApp } = await import('../src/bootstrap.js');
   const app = await createApp({ logger: false });
   await app.listen(0, '127.0.0.1');
@@ -125,4 +125,26 @@ export async function lotPostingSum(api: Api, lotId: string) {
     [lotId],
   );
   return { total: Number(r.rows[0].total), escrow: Number(r.rows[0].escrow) };
+}
+
+/** Cédula aleatoria de 10 dígitos (única por corrida). */
+export const randomCedula = () => String(1_000_000_000 + Math.floor(Math.random() * 8_999_999_999));
+
+/** KYC aprobado + medio de pago Nequi del mismo titular. Devuelve el id del medio. */
+export async function payoutReady(api: Api, userId: string, opts: { phone?: string; headers?: Record<string, string>; adminHeaders?: Record<string, string> } = {}) {
+  const cedula = randomCedula();
+  const v = expectStatus(
+    await api.call('POST', `/users/${userId}/verifications`, { documentType: 'CC', documentNumber: cedula, fullName: 'Titular Prueba' }, opts.headers),
+    201,
+    'kyc',
+  );
+  expectStatus(await api.call('POST', `/verifications/${v.id}/review`, { approved: true }, opts.adminHeaders), 201, 'aprobar kyc');
+  const m = expectStatus(
+    await api.call('POST', `/users/${userId}/payout-methods`, {
+      type: 'NEQUI', holderName: 'Titular Prueba', destination: opts.phone ?? '3001234567', holderDocumentType: 'CC', holderDocument: cedula,
+    }, opts.headers),
+    201,
+    'medio de pago',
+  );
+  return { methodId: m.id as string, cedula, verificationId: v.id as string };
 }

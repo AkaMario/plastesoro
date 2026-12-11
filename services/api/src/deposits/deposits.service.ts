@@ -9,6 +9,7 @@ import {
 import { createHmac } from 'node:crypto';
 import { AppConfig } from '../common/config.js';
 import { DbService } from '../common/db.service.js';
+import { NotificationsService } from '../common/notifications.service.js';
 import { safeEqualHex, TokensService } from '../common/tokens.service.js';
 import { LedgerService } from '../ledger/ledger.service.js';
 import { LotsService } from '../lots/lots.service.js';
@@ -31,6 +32,7 @@ export class DepositsService {
     private readonly tokens: TokensService,
     private readonly config: AppConfig,
     private readonly streaks: StreaksService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Verifica la firma HMAC de la caneca. Devuelve true si venía firmada y es válida. */
@@ -100,6 +102,12 @@ export class DepositsService {
 
       if (!e.accepted) {
         const d = await insert(base);
+        if (d) {
+          await c.query(
+            `insert into node_events (node_id, block_id, type, payload) values ($1, null, 'GATE_REJECTED', $2)`,
+            [e.nodeId, JSON.stringify({ depositId: d.id, reason: e.rejectionReason ?? null, userId })],
+          );
+        }
         return { deposit: d, sealedLotId: null as string | null, raced: !d };
       }
       if (!userId) throw new UnprocessableEntityException('Depósito aceptado sin usuario: escanee el QR para abrir sesión');
@@ -146,6 +154,14 @@ export class DepositsService {
       }
       // La racha se actualiza en la misma transacción del depósito aceptado.
       const st = await this.streaks.recompute(c, userId);
+      for (const days of st.newAchievements) {
+        await this.notifications.notify(c, userId, {
+          kind: 'STREAK_MILESTONE',
+          title: `¡Racha de ${days} días!`,
+          body: `Reciclaste ${days} días seguidos. Sigue así.`,
+          data: { days },
+        });
+      }
       const streak = { currentDays: st.state.currentDays, longestDays: st.state.longestDays, freezesAvailable: st.state.freezesAvailable, newAchievements: st.newAchievements };
       return { deposit: d, sealedLotId, raced: false, streak };
     });
@@ -164,11 +180,13 @@ export class DepositsService {
     return d;
   }
 
-  list(f: { userId?: string; nodeId?: string; lotId?: string; limit?: number }) {
+  list(f: { userId?: string; nodeId?: string; lotId?: string; limit?: number; organizationId?: string | null }) {
     return this.db.query(
-      `select * from deposits where ($1::uuid is null or user_id = $1) and ($2::uuid is null or node_id = $2)
-          and ($3::uuid is null or lot_id = $3) order by captured_at desc limit $4`,
-      [f.userId ?? null, f.nodeId ?? null, f.lotId ?? null, f.limit ?? 100],
+      `select d.* from deposits d join nodes n on n.id = d.node_id
+        where ($1::uuid is null or d.user_id = $1) and ($2::uuid is null or d.node_id = $2)
+          and ($3::uuid is null or d.lot_id = $3) and ($5::uuid is null or n.organization_id = $5)
+        order by d.captured_at desc limit $4`,
+      [f.userId ?? null, f.nodeId ?? null, f.lotId ?? null, f.limit ?? 100, f.organizationId ?? null],
     );
   }
 }

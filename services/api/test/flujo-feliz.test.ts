@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { currentPeriod } from '../src/common/zod.js';
-import { deposit, expectStatus, lotPostingSum, north, openSession, scenario, signDeposit, startApi, type Api, type Scenario } from './helpers.js';
+import { deposit, expectStatus, lotPostingSum, north, openSession, scenario, signDeposit, startApi, type Api, type Scenario, payoutReady } from './helpers.js';
 
 let api: Api;
 let s: Scenario;
@@ -129,13 +129,16 @@ test('camino feliz: depósito → sellado → despacho → recolección → audi
   assert.equal(expectStatus(await api.call('GET', `/users/${driver.id}/wallet`), 200, 'wallet').disponibleCop, 2400);
 
   // 7) Retiro: primero del adelanto, luego de disponible; no más que lo retirable.
-  const p = expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 1000, idempotencyKey: 'retiro-1' }), 201, 'retiro');
-  assert.deepEqual([p.fromAdvance, p.fromAvailable], [558, 442]);
-  const again = expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 1000, idempotencyKey: 'retiro-1' }), 201, 'retiro repetido');
-  assert.equal(again.transactionId, p.transactionId);
-  expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 10_000_000 }), 422, 'retiro excesivo');
+  const { methodId } = await payoutReady(api, ana.id);
+  const p = expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 1000, methodId, idempotencyKey: 'retiro-1' }), 201, 'retiro').payout;
+  assert.deepEqual([Number(p.from_advance_cop), Number(p.from_available_cop)], [558, 442]);
+  assert.equal(p.status, 'PROCESSING');
+  const again = expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 1000, methodId, idempotencyKey: 'retiro-1' }), 200, 'retiro repetido');
+  assert.equal(again.payout.id, p.id);
+  expectStatus(await api.call('POST', `/users/${ana.id}/payouts`, { amountCop: 10_000_000, methodId }), 422, 'retiro excesivo');
   w = expectStatus(await api.call('GET', `/users/${ana.id}/wallet`), 200, 'wallet ana');
   assert.equal(w.retirableCop, fAna + 558 - 1000);
+  assert.equal(w.retirosEnCursoCop, 1000);
 
   // 8) Facturación y Ley REP.
   const period = currentPeriod();
