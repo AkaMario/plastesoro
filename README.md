@@ -43,6 +43,7 @@ Total de archivos rastreados en el repositorio: **126**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#18](https://github.com/AkaMario/plastesoro/pull/18) | ci(verificar-main): reintentar una vez los fallos de infraestructura antes de avisar | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#17](https://github.com/AkaMario/plastesoro/pull/17) | Merge pull request #16 from AkaMario/docs/contexto-codex | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#16](https://github.com/AkaMario/plastesoro/pull/16) | docs: contexto de traspaso (CONTEXTO, DECISIONES y AGENTS.md) para seguir con Codex | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#14](https://github.com/AkaMario/plastesoro/pull/14) | docs(negocio): aplicar la revisión de Jose al Modelo C v2.2 | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
@@ -52,7 +53,6 @@ Total de archivos rastreados en el repositorio: **126**
 | [#10](https://github.com/AkaMario/plastesoro/pull/10) | ci: unir solos también los cambios de automatización y corregir la falsa alarma de main | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#9](https://github.com/AkaMario/plastesoro/pull/9) | ci: borrar automáticamente la rama de cada PR unido (excepto main y develop) | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#6](https://github.com/AkaMario/plastesoro/pull/6) | feat(api): backend NestJS con FSM, ledger escrow, logística y simulador de caneca | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
-| [#3](https://github.com/AkaMario/plastesoro/pull/3) | fix(ci): flujo autónomo: aprobación y unión automática, clasificación por rama y tests en Node 22 | @github-actions[bot] | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
