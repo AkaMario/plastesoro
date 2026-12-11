@@ -33,6 +33,7 @@ jobs:
         run: |
           node --check scripts/actualizar-readme.mjs
           node --check scripts/ci-modulos.mjs
+          bash -n scripts/ci-contenedor.sh
           node scripts/actualizar-readme.mjs --preview >/dev/null
           bash -n scripts/unir-solo.sh
           if grep -q $'\r' scripts/unir-solo.sh; then
@@ -124,6 +125,11 @@ jobs:
 
       - name: Validar services/api contra PostgreSQL + PostGIS
         run: bash scripts/ci-validar-modulo.sh services/api
+
+      - name: Probar el contenedor Docker (arranque, /health y apagado ordenado)
+        env:
+          GIT_COMMIT: ${{ github.sha }}
+        run: bash scripts/ci-contenedor.sh services/api
 
   resumen:
     name: Validación del proyecto (CI)

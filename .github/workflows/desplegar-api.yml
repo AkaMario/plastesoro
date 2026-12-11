@@ -1,0 +1,125 @@
+name: Desplegar API en Render
+
+# Despliega services/api en Render SOLO cuando el CI de main terminó en verde.
+# Render construye el contenedor nuevo, espera a que /health responda y recién entonces
+# le pasa el tráfico y apaga el viejo: el backend no se cae durante el despliegue.
+#
+# Necesita (ver docs/DESPLIEGUE.md):
+#   - secret RENDER_DEPLOY_HOOK_URL: Deploy Hook del servicio en Render.
+#   - secret SUPABASE_DB_URL (opcional): para correr «npm run migrate» antes de desplegar.
+#   - variable API_URL: URL pública del servicio (https://<servicio>.onrender.com).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+# Un despliegue a la vez. Si se acumulan varios, se despliega el más nuevo.
+concurrency:
+  group: desplegar-api
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: ¿Hay que desplegar?
+        id: decidir
+        run: |
+          if [ ! -f services/api/Dockerfile ]; then
+            echo "No existe services/api/Dockerfile: nada que desplegar."
+            echo "desplegar=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::warning::Falta el secret RENDER_DEPLOY_HOOK_URL: no se despliega. Ver docs/DESPLIEGUE.md."
+            echo "desplegar=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Despliegue manual."
+            echo "desplegar=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          CAMBIOS="$(git diff --name-only "$SHA^1" "$SHA" || true)"
+          if printf '%s\n' "$CAMBIOS" | grep -qE '^(services/api/|packages/contracts/)'; then
+            echo "Cambió el backend: se despliega."
+            echo "desplegar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Este cambio no toca el backend: no se despliega."
+            echo "desplegar=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.decidir.outputs.desplegar == 'true'
+        with:
+          node-version: 22
+
+      - name: Migraciones en Supabase (solo si existe «npm run migrate»)
+        if: steps.decidir.outputs.desplegar == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if ! grep -q '"migrate"' services/api/package.json; then
+            echo "services/api no tiene script «migrate»: se omite."; exit 0
+          fi
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::services/api tiene «migrate» pero falta el secret SUPABASE_DB_URL."; exit 1
+          fi
+          npm --prefix services/api ci --no-audit --no-fund
+          npm --prefix services/api run migrate
+
+      - name: Disparar despliegue en Render
+        if: steps.decidir.outputs.desplegar == 'true'
+        run: |
+          curl -fsS -X POST "$DEPLOY_HOOK" >/dev/null
+          echo "Despliegue solicitado a Render para ${SHA:0:7}."
+
+      - name: Esperar a que el commit nuevo esté en línea
+        if: steps.decidir.outputs.desplegar == 'true'
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::warning::Falta la variable API_URL: no se puede verificar el despliegue."; exit 0
+          fi
+          git fetch -q origin main
+          # Hasta 20 minutos: en el plan gratuito el build y el arranque son lentos.
+          for i in $(seq 1 40); do
+            COMMIT="$(curl -fsS --max-time 90 "$API_URL/health" | jq -r '.commit // empty' 2>/dev/null || true)"
+            if [ -n "$COMMIT" ] && git cat-file -e "$COMMIT^{commit}" 2>/dev/null \
+               && git merge-base --is-ancestor "$SHA" "$COMMIT"; then
+              echo "✅ En línea: $API_URL corre ${COMMIT:0:7} (incluye ${SHA:0:7})."
+              exit 0
+            fi
+            echo "Intento $i/40: en línea ${COMMIT:-(sin respuesta)}; esperando ${SHA:0:7}..."
+            sleep 30
+          done
+          echo "::error::Render no puso en línea ${SHA:0:7} en 20 minutos. La versión anterior sigue atendiendo."
+          exit 1
+
+      - name: Avisar si el despliegue falló
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create despliegue --repo "$REPO" --color B60205 --description "Fallos de despliegue" --force >/dev/null 2>&1 || true
+          gh issue create --repo "$REPO" --label despliegue \
+            --title "Falló el despliegue de la API (${SHA:0:7})" \
+            --body "El despliegue de \`${SHA:0:7}\` en Render no quedó en línea. **La versión anterior sigue atendiendo**, así que el backend no se cayó.
+
+          Revisa el log: $RUN_URL y los *Events* del servicio en Render. Para volver atrás: Render → servicio → Events → *Rollback*."

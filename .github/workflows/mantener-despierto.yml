@@ -1,0 +1,26 @@
+name: Mantener despierta la API
+
+# En el plan gratuito, Render apaga el servicio tras ~15 min sin tráfico y despertarlo tarda
+# cerca de un minuto. Este ping cada 10 minutos lo mantiene despierto (ideal durante la demo).
+# Para desactivarlo: Actions → «Mantener despierta la API» → ⋯ → Disable workflow.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env:
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - name: Ping a /health
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "Variable API_URL sin configurar: nada que mantener despierto."; exit 0
+          fi
+          curl -fsS --max-time 120 "$API_URL/health" && echo

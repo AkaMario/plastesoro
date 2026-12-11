@@ -2,7 +2,7 @@
 
 Cada módulo es una carpeta con su propio `package.json`. Apenas exista ese archivo, el CI lo detecta solo y corre en él `lint`, `typecheck`, `test` y `build` (solo los scripts que existan). En un Pull Request solo se valida el módulo que tocaste.
 
-Las carpetas `apps/web-b2b`, `apps/mobile-ops` y `services/api` **no existen todavía a propósito**: los generadores (`create-next-app`, `nest new`, `create-expo-app`) fallan si la carpeta ya tiene archivos.
+Las carpetas `apps/web-b2b` y `apps/mobile-ops` **no existen todavía a propósito**: los generadores (`create-next-app`, `nest new`, `create-expo-app`) fallan si la carpeta ya tiene archivos.
 
 ## Pasos para cada dev
 
@@ -20,7 +20,7 @@ git push -u origin feat/<tu-modulo>   # el PR se abre solo
 | :--- | :--- | :--- |
 | `apps/web-b2b` | Frontend Web B2B | `cd apps && npx create-next-app@latest web-b2b --ts --tailwind --eslint --app --use-npm` |
 | `apps/mobile-ops` | Móvil / PWA | `cd apps && npx create-expo-app@latest mobile-ops` *(o otro `create-next-app` si se decide PWA)* |
-| `services/api` | Backend y datos | `cd services && npx @nestjs/cli new api --package-manager npm --skip-git` |
+| `services/api` | Backend y datos | **Ya existe** una base limpia de NestJS con `/health`, `Dockerfile` y despliegue en Render. Construye encima: ver [DESPLIEGUE.md](./DESPLIEGUE.md). |
 | `simulator/edge-bin-sim` | IoT y Simulador | `mkdir -p simulator/edge-bin-sim && cd simulator/edge-bin-sim && npm init -y` |
 
 Si algún generador crea una carpeta `.git` dentro del módulo, bórrala: el repositorio es uno solo.

@@ -57,6 +57,7 @@ Total de archivos rastreados en el repositorio: **26**
 - [Propuesta de negocio, unit economics y rentabilidad del reciclador](./docs/PROPUESTA-NEGOCIO.md)
 - [Artefacto web interactivo de Plastesoro (HTML)](./docs/plastesoro.html)
 - [Cómo crear cada módulo del monorepo (guía para los 5 devs)](./docs/MODULOS.md)
+- [Despliegue del backend en Render sin caídas (CI de contenedor + CD)](./docs/DESPLIEGUE.md)
 
 ---
 
@@ -70,6 +71,7 @@ Todo cambio al repositorio debe entrar mediante **Pull Request** hacia `main` (n
 4. `.github/workflows/ci.yml` valida scripts y artefactos y, **solo en los módulos que toca el PR**, corre `lint`, `typecheck`, `test` y `build` (si cambias `.github/`, `scripts/` o `packages/contracts/`, valida todos). `services/api` se prueba contra un PostgreSQL + PostGIS temporal. Mientras tanto, `.github/workflows/actualizar-readme.yml` valida y previsualiza el estado de `README.md`.
 5. Cuando `CI`, `Clasificación del PR` y `Validar README en PR` pasan en verde, `.github/workflows/unir-solo.yml` (`scripts/unir-solo.sh`) **une el PR automáticamente a `main`** y dispara la actualización de **Estado Vivo del Proyecto** en `README.md`. *Antes de unirlo, el bot lo **aprueba automáticamente**. *(Solo esperan tu `Merge` manual los PR marcados como **Alto riesgo** y los que cambian las reglas del robot: `.github/` o `scripts/`.)**
 6. `.github/workflows/vigilar-main.yml` audita `main` y abre una alerta si detecta commits que no entraron por Pull Request.
+7. Si el cambio toca el backend, `.github/workflows/desplegar-api.yml` lo despliega en **Render** cuando el CI de `main` está en verde, sin cortar el servicio (ver [DESPLIEGUE.md](./docs/DESPLIEGUE.md)).
 
 ### Cuando varios suben cambios al mismo tiempo
 
