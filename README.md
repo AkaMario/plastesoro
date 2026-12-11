@@ -27,7 +27,7 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **123**
+Total de archivos rastreados en el repositorio: **126**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
@@ -36,14 +36,14 @@ Total de archivos rastreados en el repositorio: **123**
 | `services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (87 archivos) |
 | `simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
-| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (9 archivos) |
+| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (11 archivos) |
 | `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (8 archivos) |
 
 ### Historial automático de Pull Requests
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [#17](https://github.com/AkaMario/plastesoro/pull/17) | Merge pull request #16 from AkaMario/docs/contexto-codex | @AkaMario | Cambio visible en producto | 🟢 Abierto | 2026-12-11 |
+| [#17](https://github.com/AkaMario/plastesoro/pull/17) | Merge pull request #16 from AkaMario/docs/contexto-codex | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#16](https://github.com/AkaMario/plastesoro/pull/16) | docs: contexto de traspaso (CONTEXTO, DECISIONES y AGENTS.md) para seguir con Codex | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#14](https://github.com/AkaMario/plastesoro/pull/14) | docs(negocio): aplicar la revisión de Jose al Modelo C v2.2 | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#13](https://github.com/AkaMario/plastesoro/pull/13) | Merge main en develop: PR #6 a #12, docs y CI | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
