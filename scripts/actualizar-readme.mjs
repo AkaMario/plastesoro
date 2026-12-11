@@ -9,23 +9,19 @@ const END_MARKER = '<!-- AUTO-README:END -->';
 
 const MODULES = [
   {
-    path: 'apps/web-b2b',
-    description: 'Consola B2B, Mapa & Location Intelligence (Next.js)'
+    path: 'frontend',
+    description: 'Frontend Next.js: intro, Consola B2B, App Usuario y Driver'
   },
   {
-    path: 'apps/mobile-ops',
-    description: 'App Usuario, Driver y Operario Punto 2 (PWA / Expo)'
-  },
-  {
-    path: 'services/api',
+    path: 'backend/services/api',
     description: 'Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL)'
   },
   {
-    path: 'simulator/edge-bin-sim',
+    path: 'backend/simulator/edge-bin-sim',
     description: 'Simulador Edge IoT de Garita Circular (1.60 m)'
   },
   {
-    path: 'packages/contracts',
+    path: 'backend/packages/contracts',
     description: 'Contratos TypeScript, eventos y tipos compartidos'
   },
   {

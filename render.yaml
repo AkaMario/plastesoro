@@ -1,5 +1,5 @@
 # Blueprint de Render para Plastesoro: API (Web Service) + Worker (Background Worker),
-# una sola build de services/api con runtime Node nativo. Docker queda como opción futura.
+# una sola build de backend/services/api con runtime Node nativo. Docker queda como opción futura.
 # Postgres + PostGIS vive en Supabase (DATABASE_URL); la cola usa Render Key Value (Redis).
 envVarGroups:
   - name: plastesoro-backend
@@ -32,15 +32,15 @@ services:
     region: virginia
     plan: starter
     buildCommand: >-
-      npm --prefix packages/contracts ci && npm --prefix packages/contracts run build &&
-      npm --prefix services/api ci && npm --prefix services/api run build
-    preDeployCommand: npm --prefix services/api run migrate
-    startCommand: npm --prefix services/api start
+      npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build &&
+      npm --prefix backend/services/api ci && npm --prefix backend/services/api run build
+    preDeployCommand: npm --prefix backend/services/api run migrate
+    startCommand: npm --prefix backend/services/api start
     healthCheckPath: /health
     buildFilter:
       paths:
-        - services/api/**
-        - packages/contracts/**
+        - backend/services/api/**
+        - backend/packages/contracts/**
         - render.yaml
     envVars:
       - fromGroup: plastesoro-backend
@@ -58,13 +58,13 @@ services:
     region: virginia
     plan: starter
     buildCommand: >-
-      npm --prefix packages/contracts ci && npm --prefix packages/contracts run build &&
-      npm --prefix services/api ci && npm --prefix services/api run build
-    startCommand: npm --prefix services/api run start:worker
+      npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build &&
+      npm --prefix backend/services/api ci && npm --prefix backend/services/api run build
+    startCommand: npm --prefix backend/services/api run start:worker
     buildFilter:
       paths:
-        - services/api/**
-        - packages/contracts/**
+        - backend/services/api/**
+        - backend/packages/contracts/**
         - render.yaml
     envVars:
       - fromGroup: plastesoro-backend

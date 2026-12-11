@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garita Circular</title>
+<meta name="claude:search" content="Propuesta completa para un reto de hackathon sobre economía circular del plástico: una red de estaciones de reciclaje con forma de garita colonial que reciben, pesan, clasifican y compactan plástico, emiten recibos trazables con QR y conectan el material con la industria. Incluye cómo funciona, beneficios por usuario, verificación contra el reto, mockups de la máquina, recibos, cupones y panel de empresa, y un plan de animación en Blender.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* VOICE: propuesta de hackathon segura, cálida y caribeña, que explica y convence.
+   IDEA: un plano de obra / folleto de una garita de las murallas, rediseñada como máquina.
+   PICTURE: la garita dibujada en corte con sus partes rotuladas, frente al mar.
+   COLOUR and TYPE: mar turquesa profundo dominante, arena de muralla como soporte, buganvilla como acento; Archivo Black + Archivo.
+   LAYOUT: bandas a todo el ancho alternando mar y arena, navegación de secciones, mockups en rejilla. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ec,#0b1d24);--ink:light-dark(#10262e,#eef5f3);--sea:#0b4f5c;--sea2:#0e7c86;--sand:light-dark(#f0e2c4,#1a2d33);--wall:#d9b77e;--bug:#d6246e;--mut:light-dark(#4f646a,#a9bfc0);--card:light-dark(#fff,#13292f);--line:light-dark(#e2d6bd,#24414a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(40px,6vw,64px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.sea{background:var(--sea);color:#eef7f6}.sea p,.sea li{color:#d4ebe8}.sandb{background:var(--sand)}
+.fig{position:relative;min-height:340px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+nav{position:sticky;top:0;z-index:5;background:var(--sea);border-bottom:3px solid var(--bug)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(2vw,8px)}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:#ffffff22;outline:2px solid #fff3}
+@media(max-width:900px){nav{position:static}}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero .lead{font-size:19px}
+.tag{display:inline-block;background:var(--bug);color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px;margin-bottom:14px}
+.pill{display:inline-block;border:1.5px solid #ffffff55;border-radius:99px;padding:4px 12px;margin:0 6px 6px 0;font-size:14px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.sea .card{background:#ffffff12;border-color:#ffffff26}
+.num{font-family:"Archivo Black";font-size:30px;color:var(--bug);line-height:1}
+.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.steps .card{position:relative;padding-top:52px}
+.steps .card::before{counter-increment:s;content:counter(s);position:absolute;top:14px;left:20px;width:30px;height:30px;border-radius:50%;background:var(--sea2);color:#fff;font-weight:800;display:grid;place-items:center}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--sea2);color:#fff;font-size:14px}
+td.ok{color:var(--sea2);font-weight:800;white-space:nowrap}
+.mock{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.mlabel{font-weight:800;margin:10px 0 4px}.msub{color:var(--mut);font-size:14.5px}
+.screen{background:#0a2a31;color:#e9f6f4;border-radius:18px;padding:18px;border:8px solid #2a3c40;font-size:15px;box-shadow:0 14px 30px #0003}
+.screen .big{font-family:"Archivo Black";font-size:34px;color:#7ff0d9}
+.screen .btn{display:block;background:var(--bug);color:#fff;text-align:center;border-radius:10px;padding:12px;margin-top:10px;font-weight:800}
+.screen .btn.alt{background:#ffffff1c}
+.screen .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #ffffff30;padding:6px 0}
+.receipt{background:#fffdf7;color:#1b1b1b;font:14px/1.45 "Courier New",monospace;padding:18px 18px 26px;max-width:320px;margin:0 auto;box-shadow:0 12px 26px #0003;
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 8px 0,#0000 7px,#000 7.5px) bottom/16px 10px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,radial-gradient(circle at 8px 0,#0000 7px,#000 7.5px) bottom/16px 10px repeat-x}
+.receipt .c{text-align:center}.receipt hr{border:0;border-top:1px dashed #999;margin:8px 0}
+.receipt .r{display:flex;justify-content:space-between;gap:8px}.receipt b{font-weight:700}
+.coupon{border:2px dashed #d6246e;border-radius:8px;padding:8px;margin:8px 0;text-align:center}
+.qr{width:96px;height:96px;margin:8px auto;display:block}
+.dash{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14.5px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--sea2)}
+.lot{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lot span:last-child{white-space:nowrap;font-weight:700}
+.trace{list-style:none;padding:0;margin:0;border-left:3px solid var(--sea2)}
+.trace li{padding:0 0 12px 16px;position:relative}.trace li::before{content:"";position:absolute;left:-8px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--bug)}
+.note{font-size:13.5px;color:var(--mut)}
+.sea .note{color:#a8cfca}
+.quote{font-family:"Archivo Black";font-size:clamp(22px,3vw,32px);line-height:1.2;max-width:30ch}
+.two{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+ul.clean{padding-left:1.1em;margin:0}ul.clean li{margin-bottom:6px}
+.switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.switch button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid var(--sea2);background:transparent;color:inherit;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--sea2);color:#fff}
+.switch button:focus-visible{outline:3px solid var(--bug);outline-offset:2px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.drop{animation:drop 3.2s ease-in infinite}@keyframes drop{0%{transform:translateY(-40px);opacity:0}20%{opacity:1}60%{transform:translateY(46px);opacity:1}70%,100%{transform:translateY(46px);opacity:0}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<nav><div class="scroll">
+<a href="#idea">La idea</a><a href="#problema">Problema</a><a href="#funciona">Cómo funciona</a><a href="#pago">Recibos y pagos</a><a href="#usuarios">Quién gana</a><a href="#donde">Dónde</a><a href="#mockups">Mockups</a><a href="#reto">¿Cumple el reto?</a><a href="#negocio">Modelo</a><a href="#blender">Blender</a><a href="#pitch">Pitch</a>
+</div></nav>
+
+<header class="band sea" id="idea"><div class="in hero">
+<div>
+<span class="tag">Reto 2 · Reciclo y gano · Cámara de Comercio de Cartagena</span>
+<h1>Garita Circular</h1>
+<p class="lead">Una red de garitas de reciclaje en playas, muelles, caños y zonas turísticas de Cartagena. Cada garita recibe el plástico, lo pesa, lo clasifica, lo compacta, entrega un recibo con QR y lo conecta con la industria local, que lo compra por lotes trazables.</p>
+<p>Las garitas protegieron por siglos a Cartagena de lo que llegaba por el mar. Hoy lo que llega por el mar es plástico.</p>
+<div><span class="pill">Registra</span><span class="pill">Traza</span><span class="pill">Conecta con comprador</span><span class="pill">Paga a quien recoge</span></div>
+</div>
+<div class="fig" style="min-height:400px">
+<svg viewBox="0 0 400 420" width="100%" height="100%" role="img" aria-label="Ilustración de la Garita Circular frente al mar">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12707c"/><stop offset="1" stop-color="#f4b56a"/></linearGradient>
+<linearGradient id="body" x1="0" x2="1"><stop offset="0" stop-color="#e8c98f"/><stop offset=".6" stop-color="#d9b77e"/><stop offset="1" stop-color="#b8925a"/></linearGradient>
+<pattern id="spk" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="none"/><circle cx="3" cy="4" r="1.6" fill="#0e7c86" opacity=".45"/><circle cx="10" cy="9" r="1.4" fill="#d6246e" opacity=".4"/><circle cx="7" cy="12" r="1" fill="#fff" opacity=".5"/></pattern></defs>
+<rect width="400" height="420" rx="22" fill="url(#sky)"/>
+<circle cx="300" cy="190" r="44" fill="#ffd98a" opacity=".9"/>
+<path d="M0 250 Q100 238 200 250 T400 248 V300 H0Z" fill="#0b4f5c"/>
+<path d="M0 262 Q80 256 160 264 T400 262" stroke="#7ff0d9" stroke-width="2" fill="none" opacity=".5"/>
+<path d="M0 300 Q200 284 400 300 V420 H0Z" fill="#f0dcae"/>
+<g transform="translate(40 150)"><path d="M10 120 q-4 -60 8 -110" stroke="#5a3d22" stroke-width="7" fill="none"/><g fill="#1f7a4a"><path d="M18 12 q30 -10 48 10 q-26 -6 -48 -10z"/><path d="M18 12 q-30 -14 -44 6 q24 -8 44 -6z"/><path d="M18 12 q10 -30 34 -30 q-22 10 -34 30z"/></g></g>
+<ellipse cx="215" cy="378" rx="110" ry="14" fill="#00000026"/>
+<rect x="140" y="140" width="150" height="235" rx="6" fill="url(#body)"/>
+<rect x="140" y="140" width="150" height="235" rx="6" fill="url(#spk)"/>
+<rect x="128" y="128" width="174" height="18" rx="4" fill="#c9a46a"/>
+<path d="M140 128 Q215 40 290 128Z" fill="#e6c48a"/><path d="M215 52 v-18" stroke="#9c7a45" stroke-width="5"/><circle cx="215" cy="30" r="7" fill="#d6246e"/>
+<g transform="translate(176 76)"><rect width="78" height="32" rx="3" fill="#1d3b47"/><path d="M3 3h72v26h-72z" fill="#2f6f8e"/><path d="M39 3v26M3 16h72" stroke="#1d3b47" stroke-width="1.5"/></g>
+<rect x="158" y="160" width="114" height="64" rx="8" fill="#0a2a31"/><text x="215" y="183" fill="#7ff0d9" font-family="Archivo Black" font-size="13" text-anchor="middle">+ 0,52 kg PET</text><text x="215" y="203" fill="#fff" font-family="Archivo" font-size="10" text-anchor="middle">Bono rescate playa ✓</text><rect x="252" y="210" width="14" height="10" fill="#fff"/>
+<g font-family="Archivo" font-weight="800" font-size="10" text-anchor="middle">
+<rect x="156" y="240" width="34" height="46" rx="5" fill="#0e7c86"/><rect x="162" y="250" width="22" height="6" rx="3" fill="#06343b"/><text x="173" y="278" fill="#fff">PET</text>
+<rect x="198" y="240" width="34" height="46" rx="5" fill="#d6246e"/><rect x="204" y="250" width="22" height="6" rx="3" fill="#5a0d2d"/><text x="215" y="278" fill="#fff">HDPE</text>
+<rect x="240" y="240" width="34" height="46" rx="5" fill="#f2a23a"/><rect x="246" y="250" width="22" height="6" rx="3" fill="#6b3f05"/><text x="257" y="278" fill="#fff">PP</text></g>
+<rect x="170" y="300" width="90" height="56" rx="6" fill="#a88452"/><rect x="180" y="312" width="70" height="8" rx="2" fill="#fffdf7"/><text x="215" y="342" fill="#3b2a12" font-family="Archivo" font-weight="800" font-size="10" text-anchor="middle">Báscula y recibo</text>
+<g class="drop"><path d="M206 210 h14 v6 h-3 v14 q0 4 -4 4 h0 q-4 0 -4 -4 v-14 h-3z" fill="#bfefff" stroke="#0e7c86" stroke-width="1.5" transform="translate(-40 0)"/></g>
+<g transform="translate(300 320)"><rect width="56" height="46" rx="4" fill="#5fb3a6"/><rect width="56" height="46" rx="4" fill="url(#spk)"/><path d="M0 15h56M0 31h56" stroke="#2f6f63" stroke-width="2"/><rect x="18" y="6" width="20" height="14" fill="#fff"/><text x="28" y="60" font-family="Archivo" font-size="9" font-weight="800" fill="#3b2a12" text-anchor="middle">Paca + QR</text></g>
+</svg>
+</div>
+</div></header>
+
+<section class="band" id="problema"><div class="in">
+<h2>El problema, en una línea por actor</h2>
+<div class="grid">
+<div class="card"><h3>Reciclador de oficio</h3><p>El plástico de playa y caño está disperso, mojado, con arena y pesa poco. Caminar todo el día por unos kilos que el intermediario paga mal no da para vivir.</p></div>
+<div class="card"><h3>Empresa transformadora</h3><p>Necesita material clasificado, en volumen constante y con origen comprobable (Ley REP y reportes ESG). Hoy no hay un flujo confiable que salga de la ciudad.</p></div>
+<div class="card"><h3>Comunidad costera</h3><p>Ve el plástico llegar a su playa y a sus redes de pesca todos los días, pero no gana nada con él. Solo pierde: turismo, pesca, salud.</p></div>
+<div class="card"><h3>Hotel o comercio</h3><p>Genera residuos y sufre la mala imagen del destino. No tiene cómo demostrar que su plástico se aprovecha.</p></div>
+</div>
+<p style="margin-top:18px"><b>La raíz:</b> el plástico recuperado no tiene un punto de entrega cercano, un precio claro ni un registro que le dé valor. Garita Circular pone las tres cosas en el mismo lugar.</p>
+</div></section>
+
+<section class="band sandb" id="funciona"><div class="in">
+<h2>Cómo funciona la garita</h2>
+<p>Cada garita trabaja en dos modos: un <b>buzón automático</b> para botellas sueltas (turistas, vecinos, vendedores de playa) y una <b>ventanilla atendida</b> por un operador de la comunidad para sacos grandes (recicladores, pescadores, canoas de los caños, hoteles).</p>
+<div class="steps">
+<div class="card"><h3>Se identifica</h3><p>El reciclador muestra su <b>carné con QR</b> (o su cédula). El ciudadano no necesita nada: toca "Soy visitante".</p></div>
+<div class="card"><h3>Deposita</h3><p>Botella por la boca, o el saco sobre la báscula de la ventanilla.</p></div>
+<div class="card"><h3>Pesa y clasifica</h3><p>Una cámara con un modelo de visión reconoce el tipo (PET, HDPE, PP) y la báscula registra el peso. En la ventanilla, el operador confirma.</p></div>
+<div class="card"><h3>Calcula el pago</h3><p>Precio del material según la orden de compra vigente, más el <b>bono de rescate</b> si viene de playa, mar o caño.</p></div>
+<div class="card"><h3>Entrega el recibo</h3><p>Recibo impreso con QR: saldo para el reciclador, cupones para el visitante.</p></div>
+<div class="card"><h3>Compacta y traza</h3><p>El plástico se compacta en <b>pacas</b> con su propio QR, que guarda origen, fecha, peso y quién lo recogió.</p></div>
+<div class="card"><h3>Se vende</h3><p>Las pacas aparecen en el panel de las empresas de Mamonal, que compran por lote. Un camión hace la ruta de recogida.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="pago"><div class="in">
+<h2>¿La garita paga, o da un recibo?</h2>
+<p><b>Da un recibo. La garita nunca guarda efectivo.</b> Una máquina con billetes en una playa atrae robos y obliga a recargarla. El recibo con QR es dinero que se cobra donde sea más seguro y cómodo.</p>
+<div class="two">
+<div class="card">
+<h3>Reciclador de oficio (con o sin celular)</h3>
+<ul class="clean">
+<li>Su carné acumula un <b>saldo</b>. Cada entrega le da un recibo con el monto y el saldo total.</li>
+<li><b>Cobra en efectivo</b> en puntos aliados: tiendas de barrio que ya son corresponsales bancarios, la sede de la asociación o la ventanilla atendida de la garita en horario fijo.</li>
+<li>Si tiene Nequi o Daviplata, puede pedir que le transfieran el saldo. Es opcional, no obligatorio.</li>
+<li>También puede cambiar saldo por <b>mercado</b> en tiendas aliadas.</li>
+<li>Su historial de entregas le sirve como <b>constancia de ingresos</b> para microcréditos o subsidios.</li>
+</ul></div>
+<div class="card">
+<h3>Ciudadano, turista o vendedor de playa</h3>
+<ul class="clean">
+<li>No se registra. Deposita y recibe un <b>recibo con cupones</b> por el valor de lo reciclado.</li>
+<li>Los cupones son descuentos en <b>comercios aliados</b> de la zona: un jugo, una cerveza, un descuento en un tour o un souvenir.</li>
+<li>El comercio aliado paga ese cupón a cambio de visitantes y visibilidad. El valor del plástico sigue yendo a la red.</li>
+<li>Si prefiere, puede <b>donar</b> el valor a un reciclador o a la comunidad de la playa.</li>
+<li>Cada recibo trae un QR para ver a dónde fue su botella.</li>
+</ul></div>
+</div>
+<p class="note" style="margin-top:14px">Los hoteles no usan el buzón: se afilian, un reciclador asignado recoge su plástico y lo entrega en la ventanilla. El reciclador cobra dos veces: por el servicio al hotel y por el material.</p>
+</div></section>
+
+<section class="band sea" id="usuarios"><div class="in">
+<h2>Quién gana y cuánto importa</h2>
+<div class="grid">
+<div class="card"><h3>Reciclador</h3><ul class="clean"><li>Punto de entrega cerca: menos kilómetros cargando.</li><li>Precio fijo, publicado antes de recoger.</li><li>Bono de rescate por plástico de playa, mar y caño.</li><li>Cobro doble en hoteles afiliados.</li><li>Sin intermediario.</li></ul></div>
+<div class="card"><h3>Comunidad costera</h3><ul class="clean"><li>Opera la garita como negocio comunitario y gana comisión por kilo.</li><li>Pescadores y lancheros cobran por el plástico que sacan del mar.</li><li>Empleos locales: operador, recolectores, transporte.</li></ul></div>
+<div class="card"><h3>Hotel y comercio</h3><ul class="clean"><li>Certificado mensual de su plástico, con QR por paca.</li><li>Sello "Aliado Garita Circular" para turistas.</li><li>Los comercios reciben clientes con los cupones.</li></ul></div>
+<div class="card"><h3>Empresa transformadora</h3><ul class="clean"><li>Pacas clasificadas y compactadas, listas para procesar.</li><li>Volumen predecible: la red suma muchos puntos.</li><li>Trazabilidad para Ley REP y ESG.</li><li>Una historia de marca: producto con origen.</li></ul></div>
+<div class="card"><h3>Cartagena</h3><ul class="clean"><li>Menos plástico en el mar y en las playas.</li><li>Mejor imagen del destino.</li><li>Las garitas son puntos de foto con identidad propia.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="donde"><div class="in">
+<h2>Una garita para cada lugar donde llega el plástico</h2>
+<table class="stack"><thead><tr><th>Tipo</th><th>Dónde</th><th>Quién entrega</th><th>Cómo es</th></tr></thead><tbody>
+<tr><td><b>Garita de playa</b></td><td>Bocagrande, Marbella, La Boquilla, Playa Blanca</td><td>Recicladores, carperos, vendedores, turistas</td><td>Buzón automático + ventanilla atendida</td></tr>
+<tr><td><b>Garita de muelle</b> (mar)</td><td>Muelle de La Bodeguita, muelles de pescadores en La Boquilla y Tierra Bomba</td><td>Pescadores, lancheros, operadores de tours</td><td>Ventanilla con báscula grande para sacos</td></tr>
+<tr><td><b>Garita de caño</b></td><td>Bocas de caños y canales (Juan Angola, Ciénaga de la Virgen)</td><td>Recicladores en canoa, con barreras flotantes</td><td>Ventanilla atendida, sin buzón</td></tr>
+<tr><td><b>Garita urbana</b></td><td>Centro Histórico, Getsemaní, zona hotelera</td><td>Turistas, hoteles y restaurantes afiliados</td><td>Buzón automático + recogida a hoteles</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band sandb" id="mockups"><div class="in">
+<h2>Mockups</h2>
+<p>Pantallas y recibos del flujo completo. Montos y datos de ejemplo.</p>
+<div class="switch" role="group" aria-label="Ver pantalla para">
+<button id="bR" aria-pressed="true">Reciclador</button><button id="bV" aria-pressed="false">Visitante</button>
+</div>
+<div class="mock">
+<div>
+<div class="screen" id="scr"></div>
+<p class="mlabel">1 · Pantalla de la garita</p><p class="msub" id="scrTxt"></p>
+</div>
+<div>
+<div id="rcp"></div>
+<p class="mlabel" id="rcpLbl"></p><p class="msub" id="rcpTxt"></p>
+</div>
+<div>
+<div class="dash">
+<b>Panel de la empresa</b> · Orden de compra PET de playa
+<div class="bar"><i style="width:62%"></i></div><span class="note">1,24 t de 2 t este mes · precio fijo publicado</span>
+<div style="margin-top:12px">
+<div class="lot"><span>Paca #BQ-0417 · PET · La Boquilla</span><span>52 kg</span></div>
+<div class="lot"><span>Paca #MU-0112 · HDPE · Muelle La Bodeguita</span><span>48 kg</span></div>
+<div class="lot"><span>Paca #CJ-0089 · PET · Caño Juan Angola</span><span>55 kg</span></div>
+<div class="lot"><span>Paca #BG-0230 · PP · Bocagrande</span><span>40 kg</span></div>
+</div>
+<span class="screen btn" style="border:0;padding:12px;margin-top:12px;font-family:Archivo">Comprar lote · 195 kg</span>
+</div>
+<p class="mlabel">3 · Panel de la empresa</p><p class="msub">Ve las pacas disponibles por tipo y origen, el avance de su orden, y compra por lote. Descarga el certificado de trazabilidad para su reporte REP.</p>
+</div>
+<div>
+<div class="dash">
+<b>Paca #BQ-0417</b> · escaneo público del QR
+<ul class="trace" style="margin-top:12px">
+<li><b>Recogido</b> · Playa de La Boquilla · 12 entregas, 7 recicladores</li>
+<li><b>Garita de playa</b> · pesado, clasificado y compactado · 52 kg PET</li>
+<li><b>Ruta de recogida</b> · camión hacia Mamonal</li>
+<li><b>Planta</b> · recibido y convertido en hojuela</li>
+<li><b>Producto</b> · bancas para playa · ≈ 2.600 botellas</li>
+</ul></div>
+<p class="mlabel">4 · Trazabilidad pública</p><p class="msub">Cualquiera que escanee el QR (de la paca, del recibo o del producto final) ve el recorrido completo, de la playa a la planta.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="reto"><div class="in">
+<h2>¿Cumple con lo que pide el reto? Sí, punto por punto</h2>
+<table class="stack"><thead><tr><th>Lo que pide el reto</th><th>Cómo lo cumple Garita Circular</th><th>Estado</th></tr></thead><tbody>
+<tr><td>Recuperar plástico de playas</td><td>Garitas de playa con buzón y ventanilla</td><td class="ok">Cumple</td></tr>
+<tr><td>… de canales y caños</td><td>Garitas de caño con barreras flotantes</td><td class="ok">Cumple</td></tr>
+<tr><td>… de zonas turísticas</td><td>Garitas urbanas, turistas con cupones, hoteles afiliados</td><td class="ok">Cumple</td></tr>
+<tr><td>Plástico que termina en el agua</td><td>Garitas de muelle: pescadores y lancheros cobran por lo que sacan del mar</td><td class="ok">Cumple</td></tr>
+<tr><td>Convertirlo en insumo para la industria local</td><td>Pacas clasificadas y compactadas, compradas por empresas de Mamonal</td><td class="ok">Cumple</td></tr>
+<tr><td>Beneficio para quienes lo recogen</td><td>Precio fijo, bono de rescate, cobro doble a hoteles, sin intermediario</td><td class="ok">Cumple</td></tr>
+<tr><td>¿Por qué no es rentable hoy?</td><td>Punto cercano, compactación (transporte barato), precio garantizado, bono</td><td class="ok">Responde</td></tr>
+<tr><td>¿Qué necesita la empresa?</td><td>Material clasificado, volumen constante, trazabilidad</td><td class="ok">Responde</td></tr>
+<tr><td>¿Cómo gana la comunidad costera?</td><td>Opera la garita, comisión por kilo, empleo, pago a pescadores</td><td class="ok">Responde</td></tr>
+<tr><td>Usuarios: reciclador, comunidad, hotel o comercio, empresa</td><td>Los cuatro tienen rol y beneficio, más el turista</td><td class="ok">Cumple</td></tr>
+<tr><td>Prototipo: registrar la recolección</td><td>Carné, báscula, cámara y recibo en la garita</td><td class="ok">Cumple</td></tr>
+<tr><td>Prototipo: hacerla trazable</td><td>QR por entrega y por paca; página pública de recorrido</td><td class="ok">Cumple</td></tr>
+<tr><td>Prototipo: conectar con un comprador</td><td>Panel de empresa con órdenes y compra por lote</td><td class="ok">Cumple</td></tr>
+<tr><td>Prototipo: beneficio para reciclador y empresa</td><td>Recibo con saldo y bono · certificado y volumen para la empresa</td><td class="ok">Cumple</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band sea" id="negocio"><div class="in">
+<h2>Quién paga y por qué se sostiene</h2>
+<div class="grid">
+<div class="card"><h3>Venta de pacas</h3><p>La empresa paga por el material. Ese dinero cubre el pago base al reciclador y la comisión de la comunidad.</p></div>
+<div class="card"><h3>Bono de rescate</h3><p>Lo financian empresas obligadas por la Ley REP y marcas que quieren certificar plástico recuperado del mar y las playas.</p></div>
+<div class="card"><h3>Afiliación de hoteles</h3><p>Tarifa mensual por recogida y certificado. Paga el servicio del reciclador asignado.</p></div>
+<div class="card"><h3>Comercios aliados</h3><p>Asumen el valor de los cupones a cambio de clientes. Pueden patrocinar una garita con su marca.</p></div>
+</div>
+<p class="note" style="margin-top:16px">Para el piloto: 3 garitas (una de playa en La Boquilla, una de muelle y una de caño), una asociación de recicladores, 5 hoteles y una empresa compradora.</p>
+</div></section>
+
+<section class="band" id="blender"><div class="in two">
+<div>
+<h2>Modelo y animación en Blender</h2>
+<h3>La garita</h3>
+<ul class="clean">
+<li><b>Forma:</b> un prisma hexagonal o un cilindro con cúpula, cornisa y una pequeña ventana, como las garitas de las murallas.</li>
+<li><b>Material:</b> plástico reciclado jaspeado (Noise Texture con ColorRamp en tonos arena, turquesa y magenta).</li>
+<li><b>Frente:</b> pantalla, tres bocas de color (PET, HDPE, PP), lector de carné, ranura del recibo y báscula.</li>
+<li><b>Al lado:</b> una paca compactada con sticker QR y un panel solar en la cúpula.</li>
+<li><b>Escena:</b> arena, mar turquesa, palmera y la muralla al fondo. HDRI de atardecer, render en Eevee, estilo low-poly.</li>
+</ul>
+</div>
+<div>
+<h3>Animación de 15 a 20 segundos</h3>
+<ol class="clean">
+<li>Una botella en la arena frente a la garita.</li>
+<li>Una mano la deposita en la boca de PET; la pantalla muestra el peso y el pago.</li>
+<li>Sale el recibo impreso con el QR.</li>
+<li>Corte al interior: la botella se tritura en hojuelas de colores (Particle System o Geometry Nodes).</li>
+<li>Las hojuelas se compactan en una paca, que recibe su QR brillante.</li>
+<li>La paca se transforma en una banca (Remesh animado o disolución con shader) que aparece en la misma playa.</li>
+<li>Cierre con el texto "Garita Circular".</li>
+</ol>
+<p class="note">Si falta tiempo: modela solo la garita y anima botella → hojuelas → banca.</p>
+</div>
+</div></section>
+
+<section class="band sandb" id="pitch"><div class="in">
+<h2>El pitch</h2>
+<p class="quote">"Durante siglos, las garitas protegieron a Cartagena de lo que llegaba por el mar. Hoy lo que llega por el mar es plástico. Nuestras garitas lo convierten en ingreso para quien lo recoge y en materia prima para la industria de la ciudad."</p>
+<div class="grid" style="margin-top:20px">
+<div class="card"><span class="num">1</span><h3>Problema</h3><p>Plástico disperso, sin punto de entrega, sin precio y sin registro.</p></div>
+<div class="card"><span class="num">2</span><h3>Solución</h3><p>Red de garitas que reciben, pesan, compactan, pagan con recibo y trazan.</p></div>
+<div class="card"><span class="num">3</span><h3>Demo</h3><p>Entrega → recibo → paca con QR → compra de la empresa → recorrido público.</p></div>
+<div class="card"><span class="num">4</span><h3>Impacto</h3><p>Ingreso digno para recicladores, insumo para Mamonal, playas limpias.</p></div>
+</div>
+</div></section>
+
+<script>{
+const qr='<svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/>'+(()=>{let s='';const f=(x,y)=>s+=`<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;f(0,0);f(14,0);f(0,14);let n=7;for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;n=(n*37+11)%97;if(n%3===0)s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`}return s})()+'</svg>';
+const V={
+R:{scr:`<div style="font-size:13px;opacity:.75">Garita de playa · La Boquilla · Ventanilla</div><div style="margin:8px 0">Hola, <b>Carmen R.</b> · carné #0241</div><div class="row"><span>PET (saco)</span><span>8,40 kg</span></div><div class="row"><span>HDPE</span><span>2,10 kg</span></div><div class="row"><span>Bono rescate playa</span><span>✓</span></div><div style="margin-top:10px">Ganaste hoy</div><div class="big">$ 18.900</div><span class="btn">Imprimir recibo</span><span class="btn alt">Enviar a Nequi (opcional)</span>`,
+scrTxt:'El reciclador pasa su carné; el operador confirma tipo y peso del saco. No necesita celular.',
+lbl:'2 · Recibo del reciclador',txt:'Monto, saldo acumulado y dónde cobrar. El QR identifica la entrega en el sistema.',
+rcp:`<div class="receipt"><div class="c"><b>GARITA CIRCULAR</b><br>Playa La Boquilla · G-03</div><hr>Carné: #0241 Carmen R.<br>Fecha: 11/12/2026 10:42<hr><div class="r"><span>PET 8,40 kg</span><span>$12.600</span></div><div class="r"><span>HDPE 2,10 kg</span><span>$2.100</span></div><div class="r"><span>Bono rescate</span><span>$4.200</span></div><hr><div class="r"><b>TOTAL HOY</b><b>$18.900</b></div><div class="r"><span>Saldo acumulado</span><span>$64.300</span></div><hr>Cobra en efectivo en:<br>· Tienda El Progreso (corresp.)<br>· Sede Asoc. Recicladores<br>· Esta garita, lun-sáb 4-6 pm${qr}<div class="c">Entrega #BQ-0417-12</div></div>`},
+V:{scr:`<div style="font-size:13px;opacity:.75">Garita urbana · Getsemaní · Buzón</div><div style="margin:8px 0">¡Gracias por reciclar!</div><div class="row"><span>Botellas PET</span><span>6</span></div><div class="row"><span>Latas / otros</span><span>rechazado</span></div><div style="margin-top:10px">Tu reciclaje vale</div><div class="big">$ 1.200</div><span class="btn">Recibir cupones</span><span class="btn alt">Donar a un reciclador</span>`,
+scrTxt:'Sin registro: toca "Soy visitante", deposita y elige cupones o donar.',
+lbl:'2 · Recibo del visitante con cupones',txt:'Cupones canjeables en comercios aliados cercanos, con el QR para ver a dónde fue su plástico.',
+rcp:`<div class="receipt"><div class="c"><b>GARITA CIRCULAR</b><br>Getsemaní · G-11</div><hr>6 botellas PET · 0,19 kg<br>Valor reciclado: $1.200<hr><div class="coupon"><b>15% OFF</b><br>Jugos La Trinidad<br>vence 31/12/2026</div><div class="coupon"><b>$5.000 dto.</b><br>Tour en bicicleta Centro<br>en compras desde $60.000</div><hr>Escanea y mira a dónde<br>va tu plástico:${qr}<div class="c">Comercios de ejemplo</div></div>`}};
+const set=k=>{const v=V[k];scr.innerHTML=v.scr;scrTxt.textContent=v.scrTxt;rcp.innerHTML=v.rcp;rcpLbl.textContent=v.lbl;rcpTxt.textContent=v.txt;bR.setAttribute('aria-pressed',k==='R');bV.setAttribute('aria-pressed',k==='V')};
+const scr=document.getElementById('scr'),scrTxt=document.getElementById('scrTxt'),rcp=document.getElementById('rcp'),rcpLbl=document.getElementById('rcpLbl'),rcpTxt=document.getElementById('rcpTxt'),bR=document.getElementById('bR'),bV=document.getElementById('bV');
+bR.onclick=()=>set('R');bV.onclick=()=>set('V');set('R');
+}</script>
+</body></html>
