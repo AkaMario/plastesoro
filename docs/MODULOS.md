@@ -4,9 +4,9 @@
 
 Cada módulo es una carpeta con su propio `package.json`. Apenas exista ese archivo, el CI lo detecta solo y corre en él `lint`, `typecheck`, `test` y `build` (solo los scripts que existan). En un Pull Request solo se valida el módulo que tocaste.
 
-Las carpetas `apps/web-b2b` y `apps/mobile-ops` **no existen todavía a propósito**: los generadores (`create-next-app`, `create-expo-app`) fallan si la carpeta ya tiene archivos. `backend/services/api` y `backend/simulator/edge-bin-sim` **ya existen** (ver más abajo cómo correrlos).
+El backend vive en `backend/` (`backend/services/api`, `backend/packages/contracts`, `backend/simulator/edge-bin-sim`) y el frontend en `frontend/`. Todos ya existen (ver más abajo cómo correrlos).
 
-**Frontend:** la arquitectura acordada es una sola app Next.js en Vercel con rutas por rol (`/b2b`, `/app`, `/driver`). Créala en `apps/web-b2b` (nombre que ya reconoce el README automático); `apps/mobile-ops` queda opcional para una app nativa futura. Qué endpoint llama cada pantalla, IDs demo y cómo generar datos: [docs/FRONTEND.md](./FRONTEND.md). Swagger de la API local: http://localhost:3000/docs.
+**Frontend:** la arquitectura acordada es una sola app Next.js en Vercel con rutas por rol (`/b2b`, `/app`, `/driver`). Vive en `frontend/` (ya tiene la intro). Qué endpoint llama cada pantalla, IDs demo y cómo generar datos: [docs/FRONTEND.md](./FRONTEND.md). Swagger de la API local: http://localhost:3000/docs.
 
 ## Pasos para cada dev
 
@@ -22,9 +22,8 @@ git push -u origin feat/<tu-modulo>   # el PR se abre solo
 
 | Módulo | Responsable | Comando (desde la raíz del repo) |
 | :--- | :--- | :--- |
-| `apps/web-b2b` | Frontend (Next.js con `/b2b`, `/app`, `/driver`) | `cd apps && npx create-next-app@latest web-b2b --ts --tailwind --eslint --app --use-npm` |
-| `apps/mobile-ops` | Móvil / PWA | `cd apps && npx create-expo-app@latest mobile-ops` *(opcional, futuro)* |
-| `backend/services/api` | Backend y datos | **Ya existe** (NestJS 12 + PostgreSQL/PostGIS). Ver [backend/services/api/README.md](../services/api/README.md) |
+| `frontend` | Frontend (Next.js con intro, `/b2b`, `/app`, `/driver`) | **Ya existe**. `npm --prefix frontend ci && npm --prefix frontend run dev` (http://localhost:3001) |
+| `backend/services/api` | Backend y datos | **Ya existe** (NestJS 12 + PostgreSQL/PostGIS). Ver [backend/services/api/README.md](../backend/services/api/README.md) |
 | `backend/simulator/edge-bin-sim` | IoT y Simulador | **Ya existe**. `node src/cli.mjs --node <id> [--user <id>] [--mode http\|mqtt]` |
 
 Si algún generador crea una carpeta `.git` dentro del módulo, bórrala: el repositorio es uno solo.
@@ -48,15 +47,9 @@ Si cambias `backend/packages/contracts`, el CI valida **todos** los módulos, po
 ## Correr backend/services/api y el simulador en local
 
 ```bash
-<<<<<<< HEAD
 npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build
 cd backend/services/api
-cp .env.example .env          # ajusta DATABASE_URL (PostgreSQL 16 + PostGIS)
-=======
-npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
-cd services/api
 cp .env.example .env          # ajusta DATABASE_URL a una base LOCAL (PostgreSQL 16+ con PostGIS), nunca Supabase
->>>>>>> 88d7105ab11abaf29e88912296b17ea8c14fb82f
 npm ci
 npm run migrate               # aplica migrations/*.sql
 npm run seed                  # zonas, nodos y usuarios demo de Cartagena
@@ -78,7 +71,7 @@ En CI, `backend/services/api` corre con un PostgreSQL 16 + PostGIS de prueba y r
 DATABASE_URL=postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
 ```
 
-Si el módulo tiene un script `migrate` en su `package.json`, el CI lo corre antes de los tests. Un PR con migraciones se une solo si pasa el CI. Nunca edites una migración ya aplicada: crea `services/api/migrations/000N_*.sql` nueva. Si el cambio es delicado (pagos, esquema de datos, auth), usa una rama `seguridad/...`: queda marcado como **Alto riesgo** y espera un «Merge» manual.
+Si el módulo tiene un script `migrate` en su `package.json`, el CI lo corre antes de los tests. Un PR con migraciones se une solo si pasa el CI. Nunca edites una migración ya aplicada: crea `backend/services/api/migrations/000N_*.sql` nueva. Si el cambio es delicado (pagos, esquema de datos, auth), usa una rama `seguridad/...`: queda marcado como **Alto riesgo** y espera un «Merge» manual.
 
 ## Configuración única del repo (la hace Mario, dueño del repo)
 

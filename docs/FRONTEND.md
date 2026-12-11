@@ -12,11 +12,7 @@ Esta guía explica qué llama cada pantalla del frontend a la API (`backend/serv
 
 ## 1. Levantar la API en local (3 comandos)
 
-<<<<<<< HEAD
-Necesitas Node 22 y un PostgreSQL 16 con PostGIS en `DATABASE_URL` (en `backend/services/api/.env`, a partir de `.env.example`).
-=======
-Necesitas Node 22 y un PostgreSQL 16+ con PostGIS **local** en `DATABASE_URL` (en `services/api/.env`, a partir de `.env.example`). Si tu `.env` apunta a Supabase, no corras `migrate`/`seed`: Supabase ya tiene las migraciones 0001–0003 y el seed.
->>>>>>> 88d7105ab11abaf29e88912296b17ea8c14fb82f
+Necesitas Node 22 y un PostgreSQL 16+ con PostGIS **local** en `DATABASE_URL` (en `backend/services/api/.env`, a partir de `.env.example`). Si tu `.env` apunta a Supabase, no corras `migrate`/`seed`: Supabase ya tiene las migraciones 0001–0003 y el seed.
 
 ```bash
 npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build

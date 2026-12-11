@@ -67,7 +67,7 @@ Por qué:
 - **Tarifa reportada** (fuente secundaria, no la tabla oficial): 1.849 COP + 0,4 % + IVA por pago.
   Confírmala con Wompi.
 
-Lo que el adaptador ya hace (`services/api/src/payouts/providers.ts`):
+Lo que el adaptador ya hace (`backend/services/api/src/payouts/providers.ts`):
 
 - Llama a `POST /payouts` con `x-api-key`, `user-principal-id` e `idempotency-key`. Los montos van
   en centavos. `reference` es el id del retiro.
@@ -113,7 +113,7 @@ Alternativa evaluada: OnePay (pagos a Nequi, Daviplata y bancos). No revisé su 
    - copiar el **secreto de eventos** de sandbox.
 4. Obtener `accountId` (`GET /accounts`) y los UUID de Nequi y Daviplata (`GET /banks`) en sandbox.
 5. Recargar saldo de prueba: `POST /accounts/balance-recharge`.
-6. Pegar en Render (grupo `plastesoro-backend`) o en `services/api/.env`:
+6. Pegar en Render (grupo `plastesoro-backend`) o en `backend/services/api/.env`:
 
    ```
    PAYOUT_PROVIDER=WOMPI

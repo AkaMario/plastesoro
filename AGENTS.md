@@ -14,27 +14,27 @@ Proyecto **Plastesoro**: infraestructura circular de recuperación de plástico 
 
 ```bash
 # Contratos compartidos (compilar antes que cualquier otro módulo)
-npm --prefix packages/contracts ci && npm --prefix packages/contracts run build && npm --prefix packages/contracts test
+npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build && npm --prefix backend/packages/contracts test
 
 # API (Node 22 + PostgreSQL 16+/PostGIS local). Exporta SIEMPRE una base local:
 export DATABASE_URL=postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
-npm --prefix services/api ci
-npm --prefix services/api run migrate
-npm --prefix services/api run seed
-npm --prefix services/api run typecheck
-npm --prefix services/api test
-npm --prefix services/api run build
+npm --prefix backend/services/api ci
+npm --prefix backend/services/api run migrate
+npm --prefix backend/services/api run seed
+npm --prefix backend/services/api run typecheck
+npm --prefix backend/services/api test
+npm --prefix backend/services/api run build
 
 # Simulador de caneca
-npm --prefix simulator/edge-bin-sim ci && npm --prefix simulator/edge-bin-sim test
+npm --prefix backend/simulator/edge-bin-sim ci && npm --prefix backend/simulator/edge-bin-sim test
 
 # Validar un módulo exactamente como el CI
-bash scripts/ci-validar-modulo.sh services/api
+bash scripts/ci-validar-modulo.sh backend/services/api
 ```
 
 ## Reglas duras
 
-- **Migraciones:** nunca edites una migración ya aplicada. Crea `services/api/migrations/000N_<tema>.sql`
+- **Migraciones:** nunca edites una migración ya aplicada. Crea `backend/services/api/migrations/000N_<tema>.sql`
   nueva (aditiva); `npm run migrate` la registra en `public.schema_migrations`. Supabase se migra
   con `npm run migrate` usando el **Session pooler (puerto 5432)**, nunca el transaction pooler.
   Tablas nuevas: RLS activado, sin políticas y `revoke` a `anon`/`authenticated`.
@@ -45,7 +45,7 @@ bash scripts/ci-validar-modulo.sh services/api
   `user_streak_achievements`. Se corrige con un registro nuevo.
 - **Dinero:** montos COP **enteros**, pesos en gramos. Solo `LedgerService.post()` escribe el ledger.
 - **Lotes:** toda transición vía `transitionLot()` de `@plastesoro/contracts` y con fila en `lot_events`.
-- **Contratos:** cambios en `packages/contracts` solo **aditivos** (no renombrar ni quitar).
+- **Contratos:** cambios en `backend/packages/contracts` solo **aditivos** (no renombrar ni quitar).
 - **API:** `POST` idempotentes (`Idempotency-Key`); validar con zod; dueño del recurso con
   `AccessService`; acciones administrativas en `AuditService`; todo endpoint nuevo con entrada en
   `src/openapi.ts` (lo exige `test/docs.test.ts`).

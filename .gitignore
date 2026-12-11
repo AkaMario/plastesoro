@@ -37,3 +37,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Configuración local de herramientas (vista previa del editor)
+.claude/launch.json

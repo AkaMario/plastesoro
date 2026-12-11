@@ -34,7 +34,7 @@ Al mismo tiempo:
 
 ## 3. Ecosistema de Actores y Ciclo Completo
 
-![Garita Circular - Ecosistema Digital y Logístico](./assets/garita-circular-ecosistema.jpg)
+![Plastesoro · Garita Circular - Ecosistema Digital y Logístico](./assets/garita-circular-ecosistema.jpg)
 
 1. **Empresa B2B (despliega y mide):** elige zonas en el mapa, paga activación/suscripción, monitorea telemetría en vivo, consulta *Location Intelligence* (con reubicación en un clic) y descarga certificados Ley REP.
 2. **Usuario / Turista / Reciclador de oficio (deposita):** escanea el QR dinámico de la caneca, deposita el envase y sigue el lote tipo paquete (`Depositado` → `En camino con driver` → `Aprobado en planta` → `Saldo disponible` vía Nequi, Daviplata, corresponsal o cupones).
@@ -124,7 +124,9 @@ Sensibilidad de la reserva de fraude + dispersión (escenario base):
 | COP 150 / kg | +419,1 | 18.100.848 | 28,1 % | 94,5 días |
 | COP 200 / kg (techo) | +369,1 | 17.050.848 | 26,5 % | 100,3 días |
 
-> Cifras de EBITDA, antes de impuestos y depreciación. En Régimen Simple de Tributación la carga estimada es ~2 %–5 % de los ingresos brutos. La suscripción B2B es el ancla: aporta ~80 % del EBITDA base, por eso el escenario piso se muestra aparte.
+> Cifras de EBITDA, antes de impuestos y depreciación. En Régimen Simple de Tributación la carga estimada es ~2 %–5 % de los ingresos brutos. La suscripción B2B es el ancla financiera: cubre el OPEX fijo y aporta más del 100 % del EBITDA base (COP 22,8 M frente a 19,7 M, 115,9 %). Sin suscripción, el trimestre cierra en −COP 3,13 M y el equilibrio requiere 27,3 t.
+>
+> Las filas distintas de la base se calcularon con el margen redondeado de COP 494/kg; con el valor exacto (494,088) la diferencia es menor a 0,01 % (por ejemplo, 21.232.225 en lugar de 21.230.100 en «Base + rachas»).
 
 ### 4.5 Racha híbrida (gamificación)
 
@@ -134,7 +136,7 @@ Las rachas exigen peso mínimo validado y se reinician a 0 si un lote es rechaza
 | :--- | :--- | :--- | :--- |
 | 7 días | ≥ 3 kg acumulados | Adelanto del escrow sube de 60 % a 70 % | Sin impacto en margen; +COP 312.771 de capital de trabajo por ciclo |
 | 14 días | ≥ 8 kg acumulados | Cupón en comercios aliados | Financiado por el comercio aliado |
-| 30 días | ≥ 20 kg acumulados | Bono de COP 40/kg sobre ~40 % de los kilos | Provisión de COP 20/kg sobre el volumen total |
+| 30 días | ≥ 20 kg acumulados | Bono de COP 40/kg sobre ~40 % de los kilos | Provisión conservadora de COP 20/kg sobre el volumen total (esperado: 40 × 40 % = COP 16/kg) |
 
 Punto de equilibrio: **+4,0 %** de kilos (+283 kg/mes en 20 nodos) sin costo fijo de alianzas; **+8,4 %** (+587 kg/mes) con COP 150.000/mes de gestión de alianzas.
 
@@ -161,9 +163,11 @@ Un buen día recogiendo botellas en la playa suele dejar **menos de COP 20.000/d
 | Bono plástico del mar | 600 kg × COP 300 | 180.000 |
 | Guardián de canecas *(aún no costeado en el OPEX v2.2)* | 5 canecas × COP 50.000 | 250.000 |
 | Recogida en hoteles | 3 hoteles × COP 150.000 | 450.000 |
-| Flete como driver | 1.500 kg × COP 350 | 525.000 |
+| Flete como driver | 1.500 kg × COP 300 (tarifa de driver del API) | 450.000 |
 | Tarifa de aprovechamiento (Decreto 596) | Según toneladas registradas en asociación | Variable |
-| **Total aproximado** | | **≈ 1.796.800** |
+| **Total aproximado** | | **≈ 1.721.800** |
+
+> **Guardián de canecas:** aún no está costeado en el OPEX v2.2. Pagarlo en los 20 nodos (4 guardianes × 5 canecas × COP 50.000 = COP 1.000.000/mes, COP 3.000.000/trimestre) baja el EBITDA base de COP 19.675.848 a **COP 16.675.848 (25,9 %)** y sube el payback de 86,9 a **102,5 días**. El negocio sigue siendo rentable.
 
 ---
 

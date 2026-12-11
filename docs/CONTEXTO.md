@@ -52,13 +52,13 @@ Diagrama oficial (FigJam): https://www.figma.com/board/1zeNsobnpiIu2xGBdIqnOq
 
 | Pieza | Acordado | Estado real hoy |
 | :--- | :--- | :--- |
-| Front | Una app Next.js en **Vercel** con rutas `/b2b`, `/app`, `/driver` | **No existe.** Se crea en `apps/web-b2b` (ver [FRONTEND.md](./FRONTEND.md)) |
-| API | NestJS 12 (ESM) en **Render**, Web Service `plastesoro-api` | Código completo en `services/api`; `render.yaml` listo; **no desplegado** |
+| Front | Una app Next.js en **Vercel** con rutas `/b2b`, `/app`, `/driver` | Intro lista en `frontend/` (Next.js 16); zonas por rol en construcción (ver [FRONTEND.md](./FRONTEND.md)) |
+| API | NestJS 12 (ESM) en **Render**, Web Service `plastesoro-api` | Código completo en `backend/services/api`; `render.yaml` listo; **no desplegado** |
 | Worker | Mismo build, Background Worker `plastesoro-worker` (cola BullMQ + ingesta MQTT) | Código listo; no desplegado |
 | Runtime | **Runtime nativo de Node** en Render (Docker como opción futura) | `render.yaml` con `runtime: node` |
 | Base de datos | **Supabase** Postgres 17 + PostGIS (schema `extensions`) + Storage. Proyecto ref `rhedtnyqcxxiuykiwvvo`, región `us-east-1` | Migraciones 0001–0003 aplicadas, seed cargado |
 | Cola / caché | Redis = **Render Key Value** `plastesoro-redis` (`noeviction`) | Definido en `render.yaml`. Sin `REDIS_URL` la cola corre en línea |
-| IoT | Canecas Raspberry Pi + SIM IoT **LTE-M** → broker MQTT administrado (**EMQX o HiveMQ**) por **TLS 8883**, certificado por caneca y **firma HMAC** en eventos de dinero | Worker ya suscribe tópicos y exige HMAC; falta broker real y certificados. Hoy se usa `simulator/edge-bin-sim` |
+| IoT | Canecas Raspberry Pi + SIM IoT **LTE-M** → broker MQTT administrado (**EMQX o HiveMQ**) por **TLS 8883**, certificado por caneca y **firma HMAC** en eventos de dinero | Worker ya suscribe tópicos y exige HMAC; falta broker real y certificados. Hoy se usa `backend/simulator/edge-bin-sim` |
 | Auth | Supabase Auth (JWT) + RBAC en la API; HMAC por petición para canecas | Implementado y probado, **apagado** (`AUTH_ENABLED=false`) |
 | Pagos | Retiros a Nequi/Daviplata/banco vía Wompi Pagos a Terceros | Solo **simulados** (`SANDBOX`); adaptador Wompi sandbox con bloqueo de producción |
 
@@ -68,15 +68,15 @@ No hay `package.json` en la raíz: **cada módulo es independiente y usa npm** (
 propio). El CI detecta módulos por su `package.json`.
 
 ```
-packages/contracts/      Tipos y reglas compartidas (TS ESM): FSM del lote, roles, cuentas y
+backend/packages/contracts/      Tipos y reglas compartidas (TS ESM): FSM del lote, roles, cuentas y
                          movimientos del ledger, estados de retiro/KYC, payloads de firma HMAC.
                          src/index.ts (todo) · test/ (10 pruebas)
-services/api/            Backend NestJS + Worker. migrations/ · seeds/cartagena.sql ·
+backend/services/api/            Backend NestJS + Worker. migrations/ · seeds/cartagena.sql ·
                          scripts/{migrate,seed,db-check}.mjs · src/ · test/ (34 pruebas)
-simulator/edge-bin-sim/  Simulador de la garita (Node .mjs): QR, depósitos firmados, telemetría
+backend/simulator/edge-bin-sim/  Simulador de la garita (Node .mjs): QR, depósitos firmados, telemetría
                          por HTTP o MQTT. src/{lib,cli}.mjs · test/ (5 pruebas)
-apps/web-b2b/            (por crear) Next.js en Vercel
-apps/mobile-ops/         (opcional, futuro) app nativa
+frontend/                Next.js 16 en Vercel: intro 3D y zonas /app, /driver, /b2b
+blender/                 Modelo 3D de la caneca (.blend), script de horneado y renders
 docs/                    Esta documentación
 scripts/                 CI: ci-modulos.mjs, ci-validar-modulo.sh, unir-solo.sh, actualizar-readme.mjs
 .github/                 Workflows (auto-PR, CI, clasificación, unir solo, README, vigilancia de main)
@@ -84,11 +84,11 @@ render.yaml              Blueprint de Render (API + Worker + Key Value)
 ```
 
 Para usar los contratos desde un módulo: `npm install ../../packages/contracts` y compilarlos antes
-(`npm --prefix packages/contracts run build`).
+(`npm --prefix backend/packages/contracts run build`).
 
-## 4. Módulos de `services/api`
+## 4. Módulos de `backend/services/api`
 
-Todo bajo `services/api/src/`. Cada módulo tiene `*.module.ts`, `*.controller.ts`, `*.service.ts`.
+Todo bajo `backend/services/api/src/`. Cada módulo tiene `*.module.ts`, `*.controller.ts`, `*.service.ts`.
 SQL directo con `pg` (sin ORM); validación con `zod` (`common/zod.ts`).
 
 | Módulo | Qué hace |
@@ -111,7 +111,7 @@ SQL directo con `pg` (sin ORM); validación con `zod` (`common/zod.ts`).
 | `worker/` + `worker.ts` | Procesos de cola (despacho, `payout-submit`) e ingesta MQTT |
 | `openapi.ts` | Catálogo `OPS` para Swagger (`/docs`). **Todo endpoint nuevo necesita entrada aquí** (lo valida `test/docs.test.ts`) |
 
-Endpoints completos: [services/api/README.md](../services/api/README.md#endpoints) y Swagger local
+Endpoints completos: [backend/services/api/README.md](../backend/services/api/README.md#endpoints) y Swagger local
 en http://localhost:3000/docs.
 
 ## 5. Modelo de datos por migración
@@ -229,14 +229,14 @@ en `payout_webhook_events`.
 
 - **RLS activo sin políticas: solo el backend (dueño de las tablas) accede.** Nunca exponer tablas
   por PostgREST ni crear políticas para `anon`/`authenticated`; el front habla solo con la API.
-  La única política prevista es la de Storage del bucket `kyc` (SQL en services/api/README.md).
+  La única política prevista es la de Storage del bucket `kyc` (SQL en backend/services/api/README.md).
 - Falta en el panel: proveedores de Auth, URLs de Vercel, bucket `kyc`, vincular el primer
   `PLATFORM_ADMIN` (`update users set auth_user_id = '<uid>' where id = '0a…06'`).
 - Conexión: **Session pooler (puerto 5432)** o directa; nunca el transaction pooler (6543).
 
 ## 8. Variables de entorno
 
-Referencia completa: [services/api/.env.example](../services/api/.env.example). En Render se
+Referencia completa: [backend/services/api/.env.example](../backend/services/api/.env.example). En Render se
 cargan en el Blueprint (`render.yaml`, `sync: false` para secretos). `.env` nunca se commitea.
 
 | Variable | Notas |
@@ -258,8 +258,8 @@ Requisitos: Node 22, PostgreSQL 16+ con PostGIS (por ejemplo con podman:
 `docker.io/postgis/postgis:16-3.4`).
 
 ```bash
-npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
-cd services/api && cp .env.example .env && npm ci
+npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build
+cd backend/services/api && cp .env.example .env && npm ci
 # ¡Ojo! migrate/seed leen .env. Si .env apunta a Supabase, pasa DATABASE_URL local explícita:
 DATABASE_URL=postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test npm run migrate
 DATABASE_URL=postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test npm run seed
@@ -269,7 +269,7 @@ cd ../../simulator/edge-bin-sim && npm ci && npm test
 node src/cli.mjs --node 0b000000-0000-4000-8000-000000000003 --user 0a000000-0000-4000-8000-000000000001
 ```
 
-Validar un módulo igual que el CI (desde la raíz): `bash scripts/ci-validar-modulo.sh services/api`
+Validar un módulo igual que el CI (desde la raíz): `bash scripts/ci-validar-modulo.sh backend/services/api`
 (con `DATABASE_URL` local exportada). Las pruebas **no leen `.env`**.
 
 ## 10. Flujo de Git y CI
@@ -281,7 +281,7 @@ Validar un módulo igual que el CI (desde la raíz): `bash scripts/ci-validar-mo
   Mantenimiento verificable (`fix/`, `docs/`, `ci/`), Cambio visible (resto) o **Alto riesgo**
   (`seguridad/`). `clasificacion.yml` lo valida.
 - `ci.yml` valida solo los módulos tocados (todos si cambia `.github/`, `scripts/` o
-  `packages/contracts/`); `services/api` corre contra un PostGIS temporal, nunca Supabase.
+  `backend/packages/contracts/`); `backend/services/api` corre contra un PostGIS temporal, nunca Supabase.
 - `unir-solo.yml` aprueba y une solo cuando todo está verde, **excepto Alto riesgo** (merge
   manual). Pagos, ledger, FSM, esquema, auth → rama `seguridad/`.
 - `develop` es la rama de integración del backend; hoy está igual a `main`.
@@ -302,7 +302,7 @@ Resumen; detalle con motivos y alternativas en [DECISIONES.md](./DECISIONES.md).
 
 ## 12. Pendientes priorizados
 
-1. **Frontend** `apps/web-b2b` (Next.js, Vercel, `/b2b` `/app` `/driver`) siguiendo
+1. **Frontend** `frontend` (Next.js, Vercel, `/b2b` `/app` `/driver`; la intro ya está) siguiendo
    [FRONTEND.md](./FRONTEND.md).
 2. **Activar auth y login:** proveedores en Supabase, URLs de Vercel, vincular el primer
    `PLATFORM_ADMIN`, login con supabase-js en el front, luego `AUTH_ENABLED=true` en Render.
@@ -338,5 +338,5 @@ Resumen; detalle con motivos y alternativas en [DECISIONES.md](./DECISIONES.md).
 - [PAGOS.md](./PAGOS.md) — retiros, proveedores, Wompi.
 - [DECISIONES.md](./DECISIONES.md) — registro de decisiones.
 - [PROPUESTA-NEGOCIO.md](./PROPUESTA-NEGOCIO.md) — modelo de negocio (Modelo C v2.2).
-- [services/api/README.md](../services/api/README.md) — detalle del backend y panel de Supabase.
+- [backend/services/api/README.md](../backend/services/api/README.md) — detalle del backend y panel de Supabase.
 - [AGENTS.md](../AGENTS.md) — reglas para agentes de código.
