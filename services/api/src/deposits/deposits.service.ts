@@ -12,11 +12,14 @@ import { DbService } from '../common/db.service.js';
 import { safeEqualHex, TokensService } from '../common/tokens.service.js';
 import { LedgerService } from '../ledger/ledger.service.js';
 import { LotsService } from '../lots/lots.service.js';
+import { StreaksService } from '../streaks/streaks.service.js';
 
 export interface IngestResult {
   replay: boolean;
   deposit: any;
   lotSealed: boolean;
+  /** Racha del usuario tras el depósito y logros nuevos (p. ej. [3] al cumplir 3 días seguidos). */
+  streak?: { currentDays: number; longestDays: number; freezesAvailable: number; newAchievements: number[] };
 }
 
 @Injectable()
@@ -27,6 +30,7 @@ export class DepositsService {
     private readonly lots: LotsService,
     private readonly tokens: TokensService,
     private readonly config: AppConfig,
+    private readonly streaks: StreaksService,
   ) {}
 
   /** Verifica la firma HMAC de la caneca. Devuelve true si venía firmada y es válida. */
@@ -140,7 +144,10 @@ export class DepositsService {
         await this.lots.seal(c, lot.id, null, null, 'FILL_80');
         sealedLotId = lot.id;
       }
-      return { deposit: d, sealedLotId, raced: false };
+      // La racha se actualiza en la misma transacción del depósito aceptado.
+      const st = await this.streaks.recompute(c, userId);
+      const streak = { currentDays: st.state.currentDays, longestDays: st.state.longestDays, freezesAvailable: st.state.freezesAvailable, newAchievements: st.newAchievements };
+      return { deposit: d, sealedLotId, raced: false, streak };
     });
 
     if (out.raced) {
@@ -148,7 +155,7 @@ export class DepositsService {
       return { replay: true, deposit: d, lotSealed: false };
     }
     if (out.sealedLotId) await this.lots.afterSeal(out.sealedLotId);
-    return { replay: false, deposit: out.deposit, lotSealed: !!out.sealedLotId };
+    return { replay: false, deposit: out.deposit, lotSealed: !!out.sealedLotId, streak: (out as any).streak };
   }
 
   async get(id: string) {

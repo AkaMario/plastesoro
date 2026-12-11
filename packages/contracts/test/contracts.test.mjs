@@ -57,3 +57,32 @@ test('depositSigningPayload es canónico y estable', async () => {
   assert.equal(p, 'k1|n1|||1|PET|0|2026-01-01T00:00:00Z');
   assert.equal(MQTT_TOPICS.deposits('n1'), 'plastesoro/nodes/n1/deposits');
 });
+
+test('rachas: consecutivos, mismo día, salto con y sin congelador', async () => {
+  const { computeStreak, displayedStreak, nextStreakMilestone } = await import('../dist/index.js');
+  const days = (start, n) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 0, start + i)).toISOString().slice(0, 10));
+  assert.equal(computeStreak(['2026-01-01', '2026-01-01', '2026-01-02']).currentDays, 2);
+  const broken = computeStreak(['2026-01-01', '2026-01-02', '2026-01-04']);
+  assert.equal(broken.currentDays, 1);
+  assert.equal(broken.longestDays, 2);
+  // 7 días ganan un congelador; un día perdido después se cubre.
+  const frozen = computeStreak([...days(1, 7), '2026-01-09']);
+  assert.deepEqual([frozen.currentDays, frozen.freezesAvailable, frozen.freezesUsed], [8, 0, 1]);
+  // Dos días perdidos rompen aunque haya congelador.
+  assert.equal(computeStreak([...days(1, 7), '2026-01-10']).currentDays, 1);
+  // Máximo 2 congeladores.
+  assert.equal(computeStreak(days(1, 28)).freezesAvailable, 2);
+  // Visualización: vigente hoy, en riesgo ayer, rota si pasó más.
+  const s = computeStreak(days(1, 3));
+  assert.deepEqual(displayedStreak(s, '2026-01-03'), { days: 3, activeToday: true, atRisk: false });
+  assert.deepEqual(displayedStreak(s, '2026-01-04'), { days: 3, activeToday: false, atRisk: true });
+  assert.equal(displayedStreak(s, '2026-01-05').days, 0);
+  assert.equal(nextStreakMilestone(3).days, 7);
+  assert.equal(nextStreakMilestone(100), null);
+});
+
+test('rachas: el día se cuenta en hora de Colombia (medianoche)', async () => {
+  const { streakDay } = await import('../dist/index.js');
+  assert.equal(streakDay('2026-01-02T04:30:00Z'), '2026-01-01'); // 23:30 del 1 en Bogotá
+  assert.equal(streakDay('2026-01-02T05:30:00Z'), '2026-01-02'); // 00:30 del 2 en Bogotá
+});

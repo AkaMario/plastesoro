@@ -14,6 +14,7 @@ import { LedgerModule } from './ledger/ledger.module.js';
 import { LogisticsModule } from './logistics/logistics.module.js';
 import { LotsModule } from './lots/lots.module.js';
 import { NodesModule } from './nodes/nodes.module.js';
+import { StreaksModule } from './streaks/streaks.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { NodesModule } from './nodes/nodes.module.js';
     LogisticsModule,
     ComplianceModule,
     GeoModule,
+    StreaksModule,
   ],
   controllers: [HealthController],
   providers: [
