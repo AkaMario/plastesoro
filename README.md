@@ -43,6 +43,7 @@ Total de archivos rastreados en el repositorio: **102**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#11](https://github.com/AkaMario/plastesoro/pull/11) | docs(negocio): adoptar el Modelo C v2.2 como modelo financiero oficial | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#10](https://github.com/AkaMario/plastesoro/pull/10) | ci: unir solos también los cambios de automatización y corregir la falsa alarma de main | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#9](https://github.com/AkaMario/plastesoro/pull/9) | ci: borrar automáticamente la rama de cada PR unido (excepto main y develop) | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#6](https://github.com/AkaMario/plastesoro/pull/6) | feat(api): backend NestJS con FSM, ledger escrow, logística y simulador de caneca | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
