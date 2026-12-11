@@ -33,6 +33,11 @@ jobs:
           RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: |
           CORTO="${SHA:0:7}"
+          # Cancelado u omitido no es un fallo: siempre hay una ejecución más nueva detrás.
+          if [ "$RESULTADO" = "cancelled" ] || [ "$RESULTADO" = "skipped" ]; then
+            echo "CI de main $RESULTADO para $CORTO: no es un fallo, no se avisa."
+            exit 0
+          fi
           PRS="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null) | .number] | join(" ")' 2>/dev/null || true)"
           ORIGEN="commit \`$CORTO\`"
           for N in $PRS; do
