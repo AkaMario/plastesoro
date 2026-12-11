@@ -26,7 +26,7 @@ npm ci
 npm run migrate      # aplica migrations/*.sql (tabla schema_migrations)
 npm run seed         # zonas, nodos y usuarios demo de Cartagena (idempotente)
 npm run dev          # build + API en :3000
-npm test             # pruebas de integración contra la base de DATABASE_URL
+npm test             # pruebas: NO leen .env; usan DATABASE_URL del entorno o la base local de CI
 ```
 
 Sin `REDIS_URL` la cola corre en línea dentro de la API (despacho y liquidación inmediatos), así las pruebas no necesitan Redis. Con `REDIS_URL` la API solo encola y el Worker procesa.
