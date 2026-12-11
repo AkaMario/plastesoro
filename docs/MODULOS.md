@@ -59,3 +59,4 @@ Para que todo sea autónomo, sin pulsar «Approve and run», «Approve» ni «Me
 2. **Permitir que Actions apruebe PRs:** Settings → Actions → General → *Workflow permissions* → marcar **Allow GitHub Actions to create and approve pull requests**. *(Ya está activo: el PR #2 lo abrió el bot.)*
 3. **Secret `AUTO_PR_TOKEN`:** crear un *fine-grained token* en GitHub → Settings → Developer settings → Personal access tokens, solo para `AkaMario/plastesoro`, con permisos **Contents: Read and write**, **Pull requests: Read and write** y **Workflows: Read and write**. Guardarlo en el repo en Settings → Secrets and variables → Actions → *New repository secret* con el nombre `AUTO_PR_TOKEN`.
    Sin este secret, los PR que abre el bot esperan a que alguien pulse «Approve and run».
+   *(Configurado el 2026-12-11: los PR ya se abren, aprueban y unen solos.)*
