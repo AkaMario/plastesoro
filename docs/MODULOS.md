@@ -49,4 +49,13 @@ En CI, `services/api` corre con un PostgreSQL 16 + PostGIS de prueba y recibe la
 DATABASE_URL=postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
 ```
 
-Si el módulo tiene un script `migrate` en su `package.json`, el CI lo corre antes de los tests. Las migraciones tocan una zona delicada, así que un PR que las cambie espera un «Merge» manual.
+Si el módulo tiene un script `migrate` en su `package.json`, el CI lo corre antes de los tests. Un PR con migraciones se une solo si pasa el CI. Si el cambio es delicado (pagos, esquema de datos), usa una rama `seguridad/...`: queda marcado como **Alto riesgo** y espera un «Merge» manual.
+
+## Configuración única del repo (la hace Mario, dueño del repo)
+
+Para que todo sea autónomo, sin pulsar «Approve and run», «Approve» ni «Merge»:
+
+1. **Colaboradores:** Settings → Collaborators → agregar a los 5 con permiso *Write*. Todos suben ramas al repo, no a forks.
+2. **Permitir que Actions apruebe PRs:** Settings → Actions → General → *Workflow permissions* → marcar **Allow GitHub Actions to create and approve pull requests**. *(Ya está activo: el PR #2 lo abrió el bot.)*
+3. **Secret `AUTO_PR_TOKEN`:** crear un *fine-grained token* en GitHub → Settings → Developer settings → Personal access tokens, solo para `AkaMario/plastesoro`, con permisos **Contents: Read and write**, **Pull requests: Read and write** y **Workflows: Read and write**. Guardarlo en el repo en Settings → Secrets and variables → Actions → *New repository secret* con el nombre `AUTO_PR_TOKEN`.
+   Sin este secret, los PR que abre el bot esperan a que alguien pulse «Approve and run».

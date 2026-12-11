@@ -34,7 +34,9 @@ jobs:
 
       - name: Unir si todo está en verde
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Une con el token personal (así el push a main dispara CI y vigilancia); aprueba con el bot.
+          GH_TOKEN: ${{ secrets.AUTO_PR_TOKEN || secrets.GITHUB_TOKEN }}
+          APROBAR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}

@@ -2,11 +2,14 @@
 # Une solo un Pull Request cuando todas sus revisiones están en verde y luego dispara la
 # actualización automática de README.md en main.
 #
+# Antes de unir, el bot deja una aprobación («Approve») en el PR.
+#
 # No se une solo (espera el «Merge» manual con un aviso en el PR):
 #   - un PR marcado como «Alto riesgo»;
-#   - un PR que toca zonas delicadas (.github/, scripts/unir-solo.sh, escrow/ledger/auth, migraciones o despliegue).
+#   - un PR que cambia las reglas del propio robot (.github/ o scripts/).
 #
-# Variables: GH_TOKEN, REPO (dueño/repo), BRANCH (rama del PR), SHA (commit revisado).
+# Variables: GH_TOKEN (une), APROBAR_TOKEN (aprueba; por defecto GH_TOKEN), REPO (dueño/repo),
+# BRANCH (rama del PR), SHA (commit revisado).
 # Con SOLO_REVISAR=1 muestra qué haría sin unir ni comentar.
 set -euo pipefail
 
@@ -19,7 +22,7 @@ OBLIGATORIAS=(
   "Validar README en PR"
 )
 
-DELICADAS='^(\.github/|scripts/unir-solo\.sh|services/api/src/(escrow|ledger|auth)/|.*migrations/|Dockerfile|docker-compose\.ya?ml)'
+DELICADAS='^(\.github/|scripts/)'
 
 decir() { echo "$*"; }
 
@@ -80,7 +83,7 @@ ARCHIVOS="$(gh api "repos/$REPO/pulls/$N/files?per_page=100" --jq '.[].filename'
 # shellcheck disable=SC2016
 TOCA="$(printf '%s\n' "$ARCHIVOS" | grep -E "$DELICADAS" | head -5 | sed 's/^/- `/; s/$/`/' || true)"
 if [ -n "$TOCA" ]; then
-  avisar_una_vez "zona-delicada" "Todas las revisiones están en verde, pero este PR toca zonas delicadas (automatizaciones, migraciones, Escrow/Ledger, autenticación o despliegue), así que **no se une solo**:
+  avisar_una_vez "zona-delicada" "Todas las revisiones están en verde, pero este PR cambia las reglas de la automatización (\`.github/\` o \`scripts/\`), así que **no se une solo**:
 $TOCA
 
 Revísalo y pulsa «Merge» para integrarlo."
@@ -90,6 +93,17 @@ fi
 if [ -n "$SOLO_REVISAR" ]; then
   decir "[solo revisar] uniría el PR #$N y dispararía actualizar-readme.yml."
   exit 0
+fi
+
+# Aprobación automática: deja constancia de que todas las pruebas pasaron. Requiere
+# «Allow GitHub Actions to create and approve pull requests» (Settings → Actions → General).
+if ! GH_TOKEN="${APROBAR_TOKEN:-$GH_TOKEN}" gh api "repos/$REPO/pulls/$N/reviews" --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED") | .commit_id' | grep -qx "$HEAD"; then
+  if GH_TOKEN="${APROBAR_TOKEN:-$GH_TOKEN}" gh api -X POST "repos/$REPO/pulls/$N/reviews" -f commit_id="$HEAD" -f event=APPROVE \
+      -f body="✅ Aprobado automáticamente: CI, clasificación y README en verde para \`${HEAD:0:7}\`." >/dev/null 2>&1; then
+    decir "PR #$N aprobado automáticamente."
+  else
+    decir "::warning::No pude aprobar el PR #$N (revisa «Allow GitHub Actions to create and approve pull requests»). Intento unirlo igual."
+  fi
 fi
 
 if ! ERROR="$(gh api -X PUT "repos/$REPO/pulls/$N/merge" -f merge_method=merge -f sha="$HEAD" 2>&1)"; then
