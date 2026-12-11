@@ -4,6 +4,8 @@ Cada módulo es una carpeta con su propio `package.json`. Apenas exista ese arch
 
 Las carpetas `apps/web-b2b` y `apps/mobile-ops` **no existen todavía a propósito**: los generadores (`create-next-app`, `create-expo-app`) fallan si la carpeta ya tiene archivos. `services/api` y `simulator/edge-bin-sim` **ya existen** (ver más abajo cómo correrlos).
 
+**Frontend:** la arquitectura acordada es una sola app Next.js en Vercel con rutas por rol (`/b2b`, `/app`, `/driver`). Créala en `apps/web-b2b` (nombre que ya reconoce el README automático); `apps/mobile-ops` queda opcional para una app nativa futura. Qué endpoint llama cada pantalla, IDs demo y cómo generar datos: [docs/FRONTEND.md](./FRONTEND.md). Swagger de la API local: http://localhost:3000/docs.
+
 ## Pasos para cada dev
 
 ```bash
@@ -18,8 +20,8 @@ git push -u origin feat/<tu-modulo>   # el PR se abre solo
 
 | Módulo | Responsable | Comando (desde la raíz del repo) |
 | :--- | :--- | :--- |
-| `apps/web-b2b` | Frontend Web B2B | `cd apps && npx create-next-app@latest web-b2b --ts --tailwind --eslint --app --use-npm` |
-| `apps/mobile-ops` | Móvil / PWA | `cd apps && npx create-expo-app@latest mobile-ops` *(o otro `create-next-app` si se decide PWA)* |
+| `apps/web-b2b` | Frontend (Next.js con `/b2b`, `/app`, `/driver`) | `cd apps && npx create-next-app@latest web-b2b --ts --tailwind --eslint --app --use-npm` |
+| `apps/mobile-ops` | Móvil / PWA | `cd apps && npx create-expo-app@latest mobile-ops` *(opcional, futuro)* |
 | `services/api` | Backend y datos | **Ya existe** (NestJS 12 + PostgreSQL/PostGIS). Ver [services/api/README.md](../services/api/README.md) |
 | `simulator/edge-bin-sim` | IoT y Simulador | **Ya existe**. `node src/cli.mjs --node <id> [--user <id>] [--mode http\|mqtt]` |
 

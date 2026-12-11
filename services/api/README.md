@@ -26,7 +26,7 @@ npm ci
 npm run db:check     # valida la conexión (solo lectura)
 npm run migrate      # aplica migrations/*.sql (tabla schema_migrations)
 npm run seed         # zonas, nodos y usuarios demo de Cartagena (idempotente)
-npm run dev          # build + API en :3000
+npm run dev          # build + API en :3000 · Swagger en http://localhost:3000/docs
 npm test             # pruebas: NO leen .env; usan DATABASE_URL del entorno o la base local de CI
 ```
 
@@ -48,6 +48,10 @@ Partida doble en `ledger_transactions` + `ledger_postings` (montos firmados en C
 
 Saldo retirable = DISPONIBLE + ADELANTO. Trust score: +1 por lote aprobado; −10 a los infractores señalados o −5 a todos si no se señalan.
 
+## Rachas
+
+Un día cuenta si el usuario tuvo al menos un depósito **aceptado** ese día en hora de Colombia. Día siguiente suma 1; mismo día no suma; si salta un solo día y tiene congelador (gana 1 cada 7 días de racha, máx. 2) la racha sigue; si no, vuelve a 1. Se recalcula desde `deposits` en la misma transacción del depósito (idempotente) y se guarda en `user_streaks`; los hitos (3, 7, 14, 30, 60, 100 días) quedan en `user_streak_achievements` (append-only). La racha mostrada (`displayedDays`) es 0 si ya pasó el plazo aunque no haya llegado otro depósito. Hoy las rachas no mueven dinero (`bonus_cop` reservado). Guía del frontend: `docs/FRONTEND.md`.
+
 ## FSM del lote
 
 `CAPTURED_PENDING_AUDIT → BLOCK_LOCKED_AWAITING_PICKUP → IN_TRANSIT → AUDITED_APPROVED → SETTLED`, con salida a `REJECTED` o `DISPUTED`. Toda transición pasa por `transitionLot()` de `@plastesoro/contracts` y queda en `lot_events` (append-only).
@@ -67,6 +71,8 @@ Los `POST` aceptan el encabezado `Idempotency-Key`: los reintentos con la misma 
 | Billing | `POST /billing/run-monthly` (idempotente), `GET /billing/organizations/:id/summary?period=YYYY-MM` |
 | Compliance | `POST /compliance/certificates`, `GET /compliance/certificates`, `GET /compliance/certificates/verify/:code` (público) |
 | Geo | `POST/GET /geo/zones`, `GET /geo/nodes/nearby`, `GET /geo/heatmap`, `GET /geo/zones/performance`, `GET /geo/nodes/low-activity` |
+| Rachas | `GET /users/:id/streak`, `GET /users/:id/streak/calendar`, `GET /streaks/leaderboard?zoneId=`, `GET /streaks/milestones`, `POST /streaks/recompute/:userId` |
+| Docs | `GET /docs` (Swagger UI), `GET /docs/openapi.json`, `GET /docs/openapi.yaml` |
 | Health | `GET /health` |
 
 ## Garita (caneca) ↔ nube

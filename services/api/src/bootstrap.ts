@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import { AppModule } from './app.module.js';
 import { AppConfig } from './common/config.js';
+import { setupOpenApi } from './openapi.js';
 
 /** Crea la app HTTP (la usan main.ts y las pruebas). */
 export async function createApp(opts: { logger?: false } = {}): Promise<INestApplication> {
@@ -10,5 +11,6 @@ export async function createApp(opts: { logger?: false } = {}): Promise<INestApp
   const config = app.get(AppConfig);
   app.enableCors({ origin: config.corsOrigins.includes('*') ? true : config.corsOrigins });
   app.enableShutdownHooks();
+  setupOpenApi(app); // UI en /docs, JSON en /docs/openapi.json
   return app;
 }
