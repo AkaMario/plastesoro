@@ -24,7 +24,8 @@ export const LOT_TRANSITIONS: Readonly<Record<LotState, readonly LotState[]>> = 
   AUDITED_APPROVED: ['SETTLED'],
   SETTLED: [],
   REJECTED: [],
-  DISPUTED: [],
+  // La disputa se resuelve con una reinspección en Punto 2 (ver tabla inspections).
+  DISPUTED: ['AUDITED_APPROVED', 'REJECTED'],
 };
 
 export function canTransition(from: LotState, to: LotState): boolean {
@@ -63,7 +64,7 @@ export const WALLET_STATUS: Readonly<Record<LotState, 'EN VALIDACIÓN' | 'EN TR�
 };
 
 /** Movimientos del ledger inmutable de doble entrada (append-only). */
-export const LEDGER_ENTRY_TYPES = ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT'] as const;
+export const LEDGER_ENTRY_TYPES = ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT', 'PAYOUT_SETTLED', 'PAYOUT_REVERSAL'] as const;
 export type LedgerEntryType = (typeof LEDGER_ENTRY_TYPES)[number];
 
 /**
@@ -78,6 +79,8 @@ export const LEDGER_ACCOUNT_KINDS = [
   'ESCROW_FONDEO',
   'INGRESOS',
   'PAGOS_SALIENTES',
+  /** Retiros solicitados que el proveedor de pagos aún no confirma. */
+  'PAGOS_EN_TRANSITO',
 ] as const;
 export type LedgerAccountKind = (typeof LEDGER_ACCOUNT_KINDS)[number];
 
@@ -115,8 +118,70 @@ export const ROLES = [
   'VALIDATOR_P2',
   'B2B_ADMIN',
   'SYSTEM_NODE',
+  /** Operación de Plastesoro: pasa todas las reglas de rol y de dueño del recurso. */
+  'PLATFORM_ADMIN',
 ] as const;
 export type Role = (typeof ROLES)[number];
+
+// ───────────── Pagos reales (payouts) ─────────────
+
+/** Ciclo de un retiro: REQUESTED → PROCESSING → PAID | FAILED; CANCELLED antes de enviarse. */
+export const PAYOUT_STATUSES = ['REQUESTED', 'PROCESSING', 'PAID', 'FAILED', 'CANCELLED'] as const;
+export type PayoutStatus = (typeof PAYOUT_STATUSES)[number];
+
+export const PAYOUT_TRANSITIONS: Readonly<Record<PayoutStatus, readonly PayoutStatus[]>> = {
+  REQUESTED: ['PROCESSING', 'PAID', 'FAILED', 'CANCELLED'],
+  PROCESSING: ['PAID', 'FAILED'],
+  PAID: [],
+  FAILED: [],
+  CANCELLED: [],
+};
+
+/** Destinos de retiro. BRE_B = llave del sistema de pagos inmediatos del Banco de la República. */
+export const PAYOUT_METHOD_TYPES = ['NEQUI', 'DAVIPLATA', 'CUENTA_BANCARIA', 'BRE_B'] as const;
+export type PayoutMethodType = (typeof PAYOUT_METHOD_TYPES)[number];
+
+/** Proveedores de dispersión. SANDBOX simula; WOMPI queda apagado hasta tener credenciales. */
+export const PAYOUT_PROVIDERS = ['SANDBOX', 'WOMPI'] as const;
+export type PayoutProviderName = (typeof PAYOUT_PROVIDERS)[number];
+
+// ───────────── Verificación de identidad (KYC) ─────────────
+
+export const KYC_DOCUMENT_TYPES = ['CC', 'CE', 'PPT', 'PASAPORTE', 'NIT'] as const;
+export type KycDocumentType = (typeof KYC_DOCUMENT_TYPES)[number];
+export const KYC_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+export type KycStatus = (typeof KYC_STATUSES)[number];
+
+// ───────────── Auditoría operativa ─────────────
+
+/** Motivos de cambio del trust score (cada cambio queda en trust_events). */
+export const TRUST_EVENT_REASONS = ['INITIAL', 'LOT_SETTLED', 'LOT_REJECTED_OFFENDER', 'LOT_REJECTED_SHARED', 'MANUAL'] as const;
+export type TrustEventReason = (typeof TRUST_EVENT_REASONS)[number];
+
+/** Eventos de la garita que quedan en la bitácora append-only node_events. */
+export const NODE_EVENT_TYPES = [
+  'REAR_DOOR_OPENED',
+  'REAR_DOOR_DENIED',
+  'GATE_REJECTED',
+  'BLOCK_SEALED',
+  'BLOCK_EMPTIED',
+  'STATUS_CHANGED',
+  'LOW_BATTERY',
+  'MAINTENANCE_OPENED',
+  'MAINTENANCE_CLOSED',
+] as const;
+export type NodeEventType = (typeof NODE_EVENT_TYPES)[number];
+
+/** Batería por debajo de este porcentaje genera alerta. */
+export const LOW_BATTERY_PCT = 20;
+
+/**
+ * Cadena que firma la caneca en cada petición HTTP (headers x-node-id, x-node-timestamp en ms y
+ * x-node-signature = hex(HMAC-SHA256(llave del nodo, esta cadena))). path incluye la query.
+ */
+export function nodeRequestSigningPayload(method: string, path: string, timestampMs: string, bodySha256Hex: string): string {
+  return `${method.toUpperCase()}\n${path}\n${timestampMs}\n${bodySha256Hex}`;
+}
 
 /** Umbral de llenado de un bloque que dispara la orden de recolección. */
 export const BLOCK_FILL_PICKUP_THRESHOLD = 0.8;

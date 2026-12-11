@@ -18,6 +18,36 @@ envVarGroups:
         value: "true"
       - key: AUTH_ENABLED
         value: "false"
+      # Supabase Auth: el JWT se valida con el JWKS público de SUPABASE_URL.
+      - key: SUPABASE_URL # https://<ref>.supabase.co
+        sync: false
+      - key: SUPABASE_JWT_SECRET # solo si el proyecto aún firma con el secreto HS256 heredado
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY # solo para URLs firmadas del bucket privado de KYC
+        sync: false
+      - key: KYC_HASH_SALT # sal del hash del documento; NO cambiarla después de tener datos
+        generateValue: true
+      - key: PAYOUT_DATA_KEY # cifra destino y documento de los medios de retiro; NO cambiarla
+        generateValue: true
+      # Retiros: hoy solo simulados (SANDBOX interno o sandbox de Wompi). Ver docs/PAGOS.md.
+      - key: PAYOUT_PROVIDER
+        value: SANDBOX
+      - key: PAYOUT_MIN_COP
+        value: "10000"
+      - key: PAYOUTS_LIVE_ENABLED # interruptor de dinero real: debe seguir en false
+        value: "false"
+      - key: PAYOUT_SANDBOX_WEBHOOK_SECRET
+        generateValue: true
+      - key: WOMPI_PAYOUTS_ENV
+        value: sandbox
+      - key: WOMPI_PAYOUTS_API_KEY
+        sync: false
+      - key: WOMPI_PAYOUTS_PRINCIPAL_USER_ID
+        sync: false
+      - key: WOMPI_PAYOUTS_ACCOUNT_ID
+        sync: false
+      - key: WOMPI_PAYOUTS_EVENTS_SECRET
+        sync: false
       - key: MQTT_URL # mqtts://<broker EMQX/HiveMQ>:8883
         sync: false
       - key: MQTT_USERNAME

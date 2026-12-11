@@ -179,23 +179,42 @@ export class LedgerService {
     });
   }
 
-  /** PAYOUT: retira primero del ADELANTO positivo y luego de DISPONIBLE. */
-  async payout(userId: string, amount: number, key: string) {
-    return this.db.tx(async (c) => {
-      let detail = { fromAdvance: 0, fromAvailable: 0 };
-      const r = await this.post(c, { type: 'PAYOUT', idempotencyKey: `PAYOUT:user:${userId}:${key}`, description: 'Retiro' }, async () => {
-        const b = await this.balances(c, 'USER', userId);
-        const adel = b.ADELANTO ?? 0;
-        const disp = b.DISPONIBLE ?? 0;
-        if (amount > disp + adel) {
-          throw new UnprocessableEntityException({ message: 'Saldo retirable insuficiente', withdrawableCop: Math.max(0, disp + adel) });
-        }
-        const fromAdvance = Math.min(amount, Math.max(adel, 0));
-        detail = { fromAdvance, fromAvailable: amount - fromAdvance };
-        return [user(userId, 'ADELANTO', -fromAdvance), user(userId, 'DISPONIBLE', -(amount - fromAdvance)), platform('PAGOS_SALIENTES', amount)];
-      });
-      return { transactionId: r?.id ?? null, replay: r ? !r.created : false, amountCop: amount, ...detail };
+  /**
+   * PAYOUT (solicitud de retiro): sale primero del ADELANTO positivo y luego de DISPONIBLE, y
+   * queda en PAGOS_EN_TRANSITO hasta que el proveedor confirme. Lanza 422 si no alcanza.
+   */
+  async payoutRequest(c: Queryable, p: { payoutId: string; userId: string; amount: number }) {
+    let split = { fromAdvance: 0, fromAvailable: 0 };
+    const r = await this.post(c, { type: 'PAYOUT', idempotencyKey: `PAYOUT:request:${p.payoutId}`, description: 'Retiro solicitado' }, async () => {
+      const b = await this.balances(c, 'USER', p.userId);
+      const adel = b.ADELANTO ?? 0;
+      const disp = b.DISPONIBLE ?? 0;
+      if (p.amount > disp + adel) {
+        throw new UnprocessableEntityException({ message: 'Saldo retirable insuficiente', withdrawableCop: Math.max(0, disp + adel) });
+      }
+      const fromAdvance = Math.min(p.amount, Math.max(adel, 0));
+      split = { fromAdvance, fromAvailable: p.amount - fromAdvance };
+      return [user(p.userId, 'ADELANTO', -fromAdvance), user(p.userId, 'DISPONIBLE', -split.fromAvailable), platform('PAGOS_EN_TRANSITO', p.amount)];
     });
+    if (!r) throw new Error('Asiento de retiro vacío');
+    return { transactionId: r.id, ...split };
+  }
+
+  /** PAYOUT_SETTLED: el proveedor confirmó el pago; sale de tránsito a PAGOS_SALIENTES. */
+  payoutSettled(c: Queryable, p: { payoutId: string; amount: number }) {
+    return this.post(c, { type: 'PAYOUT_SETTLED', idempotencyKey: `PAYOUT_SETTLED:${p.payoutId}`, description: 'Retiro pagado' }, () => [
+      platform('PAGOS_EN_TRANSITO', -p.amount),
+      platform('PAGOS_SALIENTES', p.amount),
+    ]);
+  }
+
+  /** PAYOUT_REVERSAL: el pago falló o se canceló; el dinero vuelve a las mismas cuentas del usuario. */
+  payoutReversal(c: Queryable, p: { payoutId: string; userId: string; fromAdvance: number; fromAvailable: number }) {
+    return this.post(c, { type: 'PAYOUT_REVERSAL', idempotencyKey: `PAYOUT_REVERSAL:${p.payoutId}`, description: 'Retiro reversado' }, () => [
+      platform('PAGOS_EN_TRANSITO', -(p.fromAdvance + p.fromAvailable)),
+      user(p.userId, 'ADELANTO', p.fromAdvance),
+      user(p.userId, 'DISPONIBLE', p.fromAvailable),
+    ]);
   }
 
   async wallet(userId: string) {
@@ -203,6 +222,10 @@ export class LedgerService {
     const enValidacion = b.EN_VALIDACION ?? 0;
     const adelanto = b.ADELANTO ?? 0;
     const disponible = b.DISPONIBLE ?? 0;
+    const inFlight = await this.db.one(
+      `select coalesce(sum(amount_cop), 0)::bigint as total from payout_requests where user_id = $1 and status in ('REQUESTED','PROCESSING')`,
+      [userId],
+    );
     return {
       userId,
       enValidacionCop: enValidacion,
@@ -210,6 +233,7 @@ export class LedgerService {
       disponibleCop: disponible,
       retirableCop: Math.max(0, disponible + adelanto),
       deudaCop: disponible + adelanto < 0 ? -(disponible + adelanto) : 0,
+      retirosEnCursoCop: Number(inFlight?.total ?? 0),
     };
   }
 

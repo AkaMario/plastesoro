@@ -3,6 +3,7 @@ import { transitionLot, type LotState } from '@plastesoro/contracts';
 import { randomBytes } from 'node:crypto';
 import { AppConfig } from '../common/config.js';
 import { DbService, type Queryable } from '../common/db.service.js';
+import { NotificationsService } from '../common/notifications.service.js';
 import { QueueService } from '../common/queue.service.js';
 import { currentPeriod } from '../common/zod.js';
 import { BillingService } from '../billing/billing.service.js';
@@ -32,20 +33,29 @@ export class LotsService {
     private readonly billing: BillingService,
     private readonly queue: QueueService,
     private readonly config: AppConfig,
+    private readonly notifications: NotificationsService,
   ) {
     queue.register('settle', (d: { lotId: string }) => this.settle(d.lotId));
   }
 
   // ───────────── Lecturas ─────────────
 
-  list(f: { state?: string; nodeId?: string; pickupOrderId?: string; limit?: number }) {
+  list(f: { state?: string; nodeId?: string; pickupOrderId?: string; limit?: number; organizationId?: string | null; driverId?: string | null }) {
     return this.db.query(
       `select l.*, n.code as node_code from lots l join nodes n on n.id = l.node_id
+         left join pickup_orders po on po.id = l.pickup_order_id
+         left join fleet_vehicles fv on fv.id = po.vehicle_id
         where ($1::text is null or l.state = $1) and ($2::uuid is null or l.node_id = $2)
           and ($3::uuid is null or l.pickup_order_id = $3)
+          and ($5::uuid is null or n.organization_id = $5)
+          and ($6::uuid is null or po.driver_user_id = $6 or fv.driver_user_id = $6)
         order by l.created_at desc limit $4`,
-      [f.state ?? null, f.nodeId ?? null, f.pickupOrderId ?? null, f.limit ?? 200],
+      [f.state ?? null, f.nodeId ?? null, f.pickupOrderId ?? null, f.limit ?? 200, f.organizationId ?? null, f.driverId ?? null],
     );
+  }
+
+  inspections(lotId: string) {
+    return this.db.query(`select * from inspections where lot_id = $1 order by created_at`, [lotId]);
   }
 
   async get(id: string) {
@@ -118,6 +128,10 @@ export class LotsService {
       `update node_blocks set locked = true, current_lot_id = null, updated_at = now() where id = $1`,
       [lot.block_id],
     );
+    await c.query(
+      `insert into node_events (node_id, block_id, type, payload) values ($1, $2, 'BLOCK_SEALED', $3)`,
+      [lot.node_id, lot.block_id, JSON.stringify({ lotId: lot.id, sealCode: lot.seal_code, reason })],
+    );
     return lot;
   }
 
@@ -173,24 +187,52 @@ export class LotsService {
         `update node_blocks set locked = false, fill_ratio = 0, updated_at = now() where id = $1 and current_lot_id is null`,
         [lot.block_id],
       );
+      await c.query(
+        `insert into node_events (node_id, block_id, type, payload) values ($1, $2, 'BLOCK_EMPTIED', $3)`,
+        [lot.node_id, lot.block_id, JSON.stringify({ lotId, driverId: b.driverId, pickupOrderId: order.id })],
+      );
+      // La parada queda recogida cuando ya no quedan sacos sellados de ese nodo en la orden.
+      await c.query(
+        `update route_stops set status = 'COLLECTED', collected_at = now()
+          where pickup_order_id = $1 and node_id = $2 and status = 'PENDING'
+            and not exists (select 1 from lots where pickup_order_id = $1 and node_id = $2 and state = 'BLOCK_LOCKED_AWAITING_PICKUP')`,
+        [order.id, lot.node_id],
+      );
     });
     return this.get(lotId);
   }
 
-  /** Auditoría en Punto 2: aprobado dispara la liquidación; rechazado, la reversa. */
+  /**
+   * Auditoría en Punto 2 (o reinspección si el lote está en disputa). Cada una queda en
+   * inspections con sus fotos. Aprobado dispara la liquidación; rechazado, la reversa.
+   */
   async audit(
     lotId: string,
-    b: { validatorId: string; approved: boolean; netWeightG?: number; purity?: number; reason?: string; offendingDepositIds?: string[]; photoUrl?: string },
+    b: { validatorId: string; approved: boolean; netWeightG?: number; purity?: number; reason?: string; offendingDepositIds?: string[]; photoUrl?: string; photos?: string[] },
   ) {
+    if (b.approved && b.netWeightG === undefined) throw new UnprocessableEntityException('netWeightG es obligatorio al aprobar');
+    const photos = [...(b.photos ?? []), ...(b.photoUrl ? [b.photoUrl] : [])].map((path) => ({ path }));
+    const inspect = async (c: Queryable) => {
+      const cur = (await c.query(`select state from lots where id = $1`, [lotId])).rows[0];
+      if (!cur) throw new NotFoundException('Lote no encontrado');
+      const kind = cur.state === 'DISPUTED' ? 'REINSPECTION' : 'AUDIT';
+      await c.query(
+        `insert into inspections (lot_id, inspector_id, kind, approved, net_weight_g, purity, reason, offending_deposit_ids, photos)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [lotId, b.validatorId, kind, b.approved, b.netWeightG ?? null, b.purity ?? null, b.reason ?? null, b.offendingDepositIds ?? [], JSON.stringify(photos)],
+      );
+      return kind;
+    };
+
     if (b.approved) {
-      if (b.netWeightG === undefined) throw new UnprocessableEntityException('netWeightG es obligatorio al aprobar');
-      await this.db.tx((c) =>
-        this.transition(c, lotId, 'AUDITED_APPROVED', b.validatorId, { netWeightG: b.netWeightG, purity: b.purity, photoUrl: b.photoUrl }, {
+      await this.db.tx(async (c) => {
+        const kind = await inspect(c);
+        await this.transition(c, lotId, 'AUDITED_APPROVED', b.validatorId, { netWeightG: b.netWeightG, purity: b.purity, photos, kind }, {
           audited_net_weight_g: b.netWeightG,
           purity: b.purity ?? null,
           audited_by: b.validatorId,
-        }),
-      );
+        });
+      });
       try {
         await this.queue.enqueue('settle', { lotId }, { jobId: `settle-${lotId}` });
       } catch (err: any) {
@@ -200,8 +242,9 @@ export class LotsService {
     }
 
     await this.db.tx(async (c) => {
+      const kind = await inspect(c);
       const lot = await this.transition(c, lotId, 'REJECTED', b.validatorId, {
-        reason: b.reason, offendingDepositIds: b.offendingDepositIds ?? [], photoUrl: b.photoUrl,
+        reason: b.reason, offendingDepositIds: b.offendingDepositIds ?? [], photos, kind,
       }, {
         audited_net_weight_g: b.netWeightG ?? null,
         purity: b.purity ?? null,
@@ -216,10 +259,21 @@ export class LotsService {
           `select distinct user_id from deposits where lot_id = $1 and id = any($2::uuid[]) and user_id is not null`,
           [lot.id, b.offendingDepositIds],
         );
-        await this.identity.adjustTrust(c, r.rows.map((x: any) => x.user_id), -10);
+        await this.identity.adjustTrust(c, r.rows.map((x: any) => x.user_id), -10, 'LOT_REJECTED_OFFENDER', lot.id);
       } else {
-        await this.identity.adjustTrust(c, shares.map((s) => s.userId), -5);
+        await this.identity.adjustTrust(c, shares.map((s) => s.userId), -5, 'LOT_REJECTED_SHARED', lot.id);
       }
+      await this.notifications.notify(c, shares.map((s) => s.userId), {
+        kind: 'LOT_REJECTED',
+        title: 'Lote rechazado en Punto 2',
+        body: `El lote ${lot.seal_code ?? lot.id} no pasó la auditoría${b.reason ? `: ${b.reason}` : ''}. Su valor retenido se reversó.`,
+        data: { lotId: lot.id },
+      });
+      const org = (await c.query(`select organization_id from nodes where id = $1`, [lot.node_id])).rows[0];
+      await this.notifications.alert(c, {
+        kind: 'LOT_REJECTED', lotId: lot.id, nodeId: lot.node_id, organizationId: org?.organization_id,
+        message: `Lote ${lot.seal_code ?? lot.id} rechazado${b.reason ? `: ${b.reason}` : ''}`,
+      });
     });
     return this.get(lotId);
   }
@@ -228,7 +282,7 @@ export class LotsService {
   async settle(lotId: string) {
     await this.db.tx(async (c) => {
       const r = await c.query(
-        `select l.*, n.organization_id, o.price_per_kg_cop, po.channel
+        `select l.*, n.organization_id, o.price_per_kg_cop, o.is_platform, po.channel
            from lots l join nodes n on n.id = l.node_id join organizations o on o.id = n.organization_id
            left join pickup_orders po on po.id = l.pickup_order_id
           where l.id = $1 for update of l`,
@@ -246,21 +300,41 @@ export class LotsService {
       // La flota propia la paga la empresa; el flete solo va a drivers de la red abierta.
       const payDriver = lot.collected_by && lot.channel !== 'OWN_FLEET';
       const driverFee = payDriver ? Math.round(kg * Number(driverTariff.rows[0]?.cop_per_kg ?? 0)) : 0;
-      const orgCharge = Math.round(kg * Number(lot.price_per_kg_cop));
+      // Los nodos propios de Plastesoro no generan cuenta por cobrar a nadie.
+      const orgCharge = lot.is_platform ? 0 : Math.round(kg * Number(lot.price_per_kg_cop));
 
       await this.ledger.release(c, {
         lotId: lot.id, shares, ratio, driverId: payDriver ? lot.collected_by : null, driverFee,
         orgId: lot.organization_id, orgCharge,
       });
-      await this.billing.perKgCharge(c, { lotId: lot.id, organizationId: lot.organization_id, kg, amountCop: orgCharge, period: currentPeriod() });
+      if (!lot.is_platform) {
+        await this.billing.perKgCharge(c, { lotId: lot.id, organizationId: lot.organization_id, kg, amountCop: orgCharge, period: currentPeriod() });
+      }
       await this.transition(c, lot.id, 'SETTLED', null, { ratio, kg, driverFee, orgCharge });
-      await this.identity.adjustTrust(c, shares.map((s) => s.userId), +1);
+      await this.identity.adjustTrust(c, shares.map((s) => s.userId), +1, 'LOT_SETTLED', lot.id);
+      for (const s of shares) {
+        const amount = Math.round(s.hold * ratio);
+        await this.notifications.notify(c, s.userId, {
+          kind: 'LOT_SETTLED',
+          title: 'Tu reciclaje fue aprobado',
+          body: `Se liberaron ${amount.toLocaleString('es-CO')} COP del lote ${lot.seal_code ?? lot.id}.`,
+          data: { lotId: lot.id, amountCop: amount },
+        });
+      }
     });
     return this.get(lotId);
   }
 
-  async dispute(lotId: string, b: { reason: string; actorUserId?: string }) {
-    await this.db.tx((c) => this.transition(c, lotId, 'DISPUTED', b.actorUserId ?? null, { reason: b.reason }));
+  /** Abre disputa; se resuelve con una reinspección (POST /lots/:id/audit sobre el lote DISPUTED). */
+  async dispute(lotId: string, b: { reason: string; actorUserId?: string | null }) {
+    await this.db.tx(async (c) => {
+      const lot = await this.transition(c, lotId, 'DISPUTED', b.actorUserId ?? null, { reason: b.reason });
+      const org = (await c.query(`select organization_id from nodes where id = $1`, [lot.node_id])).rows[0];
+      await this.notifications.alert(c, {
+        kind: 'LOT_DISPUTED', severity: 'WARN', lotId, nodeId: lot.node_id, organizationId: org?.organization_id,
+        message: `Lote ${lot.seal_code ?? lotId} en disputa: ${b.reason}`, dedupeKey: `LOT_DISPUTED:${lotId}`,
+      });
+    });
     return this.get(lotId);
   }
 

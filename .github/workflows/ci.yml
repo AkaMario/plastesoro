@@ -12,9 +12,11 @@ on:
 permissions:
   contents: read
 
+# En un PR, un push nuevo cancela el CI viejo. En main NUNCA se cancela: cada unión se valida
+# completa (si se cancelara, «Verificar main» no sabría si ese cambio rompió algo).
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   base:
@@ -41,6 +43,28 @@ jobs:
           fi
           test -s docs/plastesoro.html
           test -s docs/caneca.jpg
+
+  automatizacion:
+    name: Validar automatización (workflows y scripts)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: actionlint (workflows) + shellcheck (bash) + node --check (scripts Node)
+        run: |
+          # actionlint revisa sintaxis, expresiones, permisos y el bash de cada «run:» (con shellcheck,
+          # que ya viene en el runner). Si un PR rompe un workflow o un script, no se une.
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          ./actionlint -color
+          shellcheck scripts/*.sh
+          for f in scripts/*.mjs; do node --check "$f"; done
+          echo "Automatización válida."
 
   detectar:
     name: Detectar módulos cambiados
@@ -127,7 +151,7 @@ jobs:
 
   resumen:
     name: Validación del proyecto (CI)
-    needs: [base, detectar, modulos, api]
+    needs: [base, automatizacion, detectar, modulos, api]
     if: always()
     runs-on: ubuntu-24.04
     steps:

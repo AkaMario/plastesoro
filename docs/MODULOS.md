@@ -1,5 +1,7 @@
 # Cómo crear cada módulo del monorepo
 
+> Contexto general, reglas y pendientes: [CONTEXTO.md](./CONTEXTO.md). Instrucciones para agentes: [AGENTS.md](../AGENTS.md).
+
 Cada módulo es una carpeta con su propio `package.json`. Apenas exista ese archivo, el CI lo detecta solo y corre en él `lint`, `typecheck`, `test` y `build` (solo los scripts que existan). En un Pull Request solo se valida el módulo que tocaste.
 
 Las carpetas `apps/web-b2b` y `apps/mobile-ops` **no existen todavía a propósito**: los generadores (`create-next-app`, `create-expo-app`) fallan si la carpeta ya tiene archivos. `backend/services/api` y `backend/simulator/edge-bin-sim` **ya existen** (ver más abajo cómo correrlos).
@@ -46,9 +48,15 @@ Si cambias `backend/packages/contracts`, el CI valida **todos** los módulos, po
 ## Correr backend/services/api y el simulador en local
 
 ```bash
+<<<<<<< HEAD
 npm --prefix backend/packages/contracts ci && npm --prefix backend/packages/contracts run build
 cd backend/services/api
 cp .env.example .env          # ajusta DATABASE_URL (PostgreSQL 16 + PostGIS)
+=======
+npm --prefix packages/contracts ci && npm --prefix packages/contracts run build
+cd services/api
+cp .env.example .env          # ajusta DATABASE_URL a una base LOCAL (PostgreSQL 16+ con PostGIS), nunca Supabase
+>>>>>>> 88d7105ab11abaf29e88912296b17ea8c14fb82f
 npm ci
 npm run migrate               # aplica migrations/*.sql
 npm run seed                  # zonas, nodos y usuarios demo de Cartagena
@@ -70,7 +78,7 @@ En CI, `backend/services/api` corre con un PostgreSQL 16 + PostGIS de prueba y r
 DATABASE_URL=postgresql://plastesoro:plastesoro@localhost:5432/plastesoro_test
 ```
 
-Si el módulo tiene un script `migrate` en su `package.json`, el CI lo corre antes de los tests. Un PR con migraciones se une solo si pasa el CI. Si el cambio es delicado (pagos, esquema de datos), usa una rama `seguridad/...`: queda marcado como **Alto riesgo** y espera un «Merge» manual.
+Si el módulo tiene un script `migrate` en su `package.json`, el CI lo corre antes de los tests. Un PR con migraciones se une solo si pasa el CI. Nunca edites una migración ya aplicada: crea `services/api/migrations/000N_*.sql` nueva. Si el cambio es delicado (pagos, esquema de datos, auth), usa una rama `seguridad/...`: queda marcado como **Alto riesgo** y espera un «Merge» manual.
 
 ## Configuración única del repo (la hace Mario, dueño del repo)
 

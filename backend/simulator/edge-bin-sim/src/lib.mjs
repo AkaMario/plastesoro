@@ -1,6 +1,6 @@
 // Lógica pura del simulador (sin red), para poder probarla.
-import { createHmac, randomUUID } from 'node:crypto';
-import { depositSigningPayload, POLYMERS } from '@plastesoro/contracts';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { depositSigningPayload, nodeRequestSigningPayload, POLYMERS } from '@plastesoro/contracts';
 
 /** Llave HMAC de la caneca, derivada de la llave maestra (igual que la API). */
 export function nodeKey(masterKey, nodeId) {
@@ -11,6 +11,17 @@ export function nodeKey(masterKey, nodeId) {
 export function signDeposit(event, masterKey) {
   const signature = createHmac('sha256', nodeKey(masterKey, event.nodeId)).update(depositSigningPayload(event)).digest('hex');
   return { ...event, signature };
+}
+
+/**
+ * Encabezados con que la caneca firma cada petición HTTP (la API los exige con AUTH_ENABLED=true).
+ * rawBody debe ser exactamente el texto que se envía.
+ */
+export function nodeRequestHeaders(masterKey, nodeId, method, path, rawBody = '', now = Date.now()) {
+  const ts = String(now);
+  const bodyHash = createHash('sha256').update(rawBody).digest('hex');
+  const signature = createHmac('sha256', nodeKey(masterKey, nodeId)).update(nodeRequestSigningPayload(method, path, ts, bodyHash)).digest('hex');
+  return { 'x-node-id': nodeId, 'x-node-timestamp': ts, 'x-node-signature': signature };
 }
 
 const REJECTIONS = ['METAL', 'LIQUIDO', 'VIDRIO', 'NO_APTO'];
