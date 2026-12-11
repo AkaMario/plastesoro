@@ -27,7 +27,7 @@ Al mismo tiempo:
 | **Pago al usuario** | Limitado | Inmediato pero con rechazos frecuentes | Con retraso vía centro de acopio | Escrow condicionado a auditoría + adelantos por Trust Score |
 | **Carga operativa fija** | Media | Alta (mantenimiento de máquinas costosas) | Alta (centros físicos) | Baja: nodos en plástico reciclado + red variable de drivers |
 | **Trazabilidad** | Básica | Básica | Alta | Alta: precinto QR + ledger encadenado para Ley REP |
-| **Costo del nodo** | N/A | Muy alto | N/A | ~COP 450.000 – 600.000 estructura (rotomoldeo) |
+| **Costo del nodo** | N/A | Muy alto | N/A | COP 1.400.000 nodo completo (600.000 carcasa rotomoldeada + 800.000 módulo Core IP65/solar) |
 | **Resistencia a salitre y hurto** | No diseñado | Media | N/A | Polímero reciclado sin valor de reventa + GPS + anclaje |
 
 ---
@@ -52,34 +52,91 @@ Al mismo tiempo:
 
 ---
 
-## 4. Unit Economics y Estructura de Ingresos
+## 4. Unit Economics y Estructura de Ingresos (Modelo C v2.2)
 
-### 4.1 Fuentes de ingreso de la plataforma (supuestos)
+> Valores oficiales congelados del **Modelo C v2.2** (Documento Maestro Integral del equipo, 11/12/2026). Reemplazan el modelo anterior de COP 2.400/kg todo incluido. Son supuestos de trabajo para validar en el piloto.
 
-1. **Setup Fee / Activación por nodo:** **COP 1.500.000** (cubre hardware ~COP 1.100.000, instalación y activación; traslada el CAPEX al cliente B2B).
-2. **Pago por kilo validado:** **COP 2.400 / kg** todo incluido (materia prima, logística y certificación Ley REP).
-3. **Suscripción a Analítica de Zonas:** **COP 100.000 / nodo / mes**.
-4. **Ingresos secundarios:** datos agregados de impacto y cupones patrocinados por comercios aliados.
+### 4.1 Dos pagadores distintos
 
-### 4.2 Reparto por cada kilo validado (COP 2.400)
+| Actor | Qué paga | Qué recibe |
+| :--- | :--- | :--- |
+| **Comprador industrial (transformadora en Mamonal)** | Resina lavada y clasificada a precio de mercado: **COP 1.173/kg** ponderado. No paga suscripción ni tarifa REP. | Insumo local constante, lavado y trazable. |
+| **Patrocinador ambiental / Ley REP (hoteles, comercios, entidades, marcas)** | **Suscripción COP 380.000/nodo/mes** + **Tarifa de Rescate y Lavado REP** por zona: COP 500 (ciudad) / 950 (playa) / 1.350 (caño); promedio **COP 805/kg**. | Trazabilidad auditable lote a lote para Ley REP (Res. 1407) y reubicación inteligente de nodos. |
 
-| Concepto | COP / kg | Participación |
-| :--- | :---: | :---: |
-| Pago al usuario o reciclador | 900 | 37,5 % |
-| Flete del driver | 350 | 14,6 % |
-| Operación del Punto 2 (lavado, pesaje, validación) | 250 | 10,4 % |
-| Comisiones de pago y costos de ledger | 100 | 4,2 % |
-| Reserva de calidad y fraude | 200 | 8,3 % |
-| **Margen bruto de Plastesoro** | **600** | **25,0 %** |
-| **Total cobrado a la empresa B2B** | **2.400** | **100,0 %** |
+Costo efectivo por kilo para el patrocinador (depende del volumen recuperado, porque la suscripción es fija):
 
-### 4.3 Escenarios mensuales por nodo (supuestos)
+| Escenario (20 nodos, 90 días) | Renta / kg | Tarifa REP / kg | Total / kg |
+| :--- | :---: | :---: | :---: |
+| Conservador (12 t) | 1.900 | 805 | **2.705** |
+| Base (21 t) | 1.086 | 805 | **1.891** |
+| Optimista (30 t) | 760 | 805 | **1.565** |
 
-| Escenario | Kg / nodo / mes | Margen por kg | Margen mensual | Con suscripción (COP 100.000) |
+> No se promete un porcentaje de ahorro frente a gestores tradicionales: no hay cotizaciones verificadas en Cartagena. Es una hipótesis a validar en el piloto.
+
+### 4.2 Unit economics por kilo bruto recibido (COP)
+
+| Concepto | Establecimientos (50 %) | Playas (30 %) | Caños / Manglares (20 %) | Ponderado |
 | :--- | :---: | :---: | :---: | :---: |
-| Bajo | 100 kg | COP 600 | COP 60.000 | COP 160.000 |
-| Medio | 200 kg | COP 600 | COP 120.000 | COP 220.000 |
-| Alto (zona caliente) | 400 kg | COP 600 | COP 240.000 | COP 340.000 |
+| Aprovechamiento neto (sin icopor, tras merma) | 92,0 % | 85,0 % | 78,0 % | 87,1 % |
+| **Ingreso 1: Venta de resina lavada (Mamonal)** | 1.343 | 1.088 | 874 | **1.173** |
+| **Ingreso 2: Tarifa patrocinador REP** | 500 | 950 | 1.350 | **805** |
+| **(=) Ingreso variable total** | **1.843** | **2.038** | **2.224** | **1.978** |
+| (-) Pago base reciclador (60 % de la resina neta) | -806 | -653 | -524 | -704 |
+| (-) Bono ambiental patrocinado (100 % al reciclador) | 0 | -300 | -500 | -190 |
+| **(=) Pago total al reciclador** | **806** | **953** | **1.024** | **894** |
+| (-) Lavado ECA + flete driver | -350 | -580 | -730 | -495 |
+| (-) Reserva de fraude + dispersión Nequi/Daviplata *(supuesto)* | -75 | -75 | -75 | -75 |
+| (-) Provisión racha híbrida (bono 30 días) | -20 | -20 | -20 | -20 |
+| **(=) Margen de contribución / kg** | **+592** | **+410** | **+375** | **+494** |
+
+### 4.3 CAPEX, OPEX y capital de trabajo
+
+| Parámetro | Valor v2.2 | Valor anterior (deprecado) |
+| :--- | :---: | :---: |
+| Nodo completo (CAPEX) | **COP 1.400.000** (600.000 carcasa + 800.000 módulo Core IP65/solar) | ~1.100.000 |
+| Setup fee por nodo | **COP 450.000** | 1.500.000 |
+| Suscripción B2B | **COP 380.000 / nodo / mes** | 100.000 |
+| Ingreso por kilo | **Resina 1.173 + Tarifa REP 805** | 2.400 único |
+| Reserva fraude + dispersión | **COP 75 / kg** (estrés validado hasta 200) | 200 |
+| OPEX red y campo | **COP 4.500.000 / mes** (técnico con prestaciones 2,6 M + mantenimiento 0,9 M + cloud/SIM/admin 1,0 M) | 2.000.000 |
+| Capital de trabajo (ciclo de 15 días) | **COP 4.500.000 – 5.000.000** | No contemplado |
+
+Capital de trabajo: antes de cobrar la resina a Mamonal se adelantan el pago al reciclador, el flete y el lavado. Base (60 % de adelanto): **COP 3,61 M**; con racha de 7 días (70 %): **COP 3,92 M**; con racha y +15 % de volumen: **COP 4,51 M**.
+
+Piloto de 20 nodos: CAPEX **COP 28 M** − setup fee **COP 9 M** = exposición neta **COP 19 M**.
+
+### 4.4 Proyección a 90 días (20 nodos)
+
+| Escenario | Volumen | Ingresos | EBITDA | Margen EBITDA | Payback (COP 19 M) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Base (con suscripción)** | 21,0 t | 64.338.000 | **19.675.848** | **30,6 %** | **86,9 días** |
+| Base + rachas (+15 % volumen) | 24,15 t | 70.568.700 | 21.230.100 | 30,1 % | 81,0 días |
+| Conservador | 12,0 t | 46.536.000 | 15.228.000 | 32,7 % | 112,3 días |
+| Estrés: precio PET −25 % | 21,0 t | 58.179.750 | 17.210.700 | 29,6 % | 99,4 días |
+| Estrés: +12 pp de merma | 21,0 t | 60.966.240 | 18.325.296 | 30,1 % | 93,3 días |
+| **Piso (sin suscripción)** | 21,0 t | 41.538.000 | **−3.126.000** | −7,5 % | Equilibrio en 27,3 t / trimestre (15,2 kg/nodo/día) |
+
+Sensibilidad de la reserva de fraude + dispersión (escenario base):
+
+| Supuesto | Margen / kg | EBITDA 90 días | Margen EBITDA | Payback |
+| :--- | :---: | :---: | :---: | :---: |
+| COP 75 / kg (base) | +494,1 | 19.675.848 | 30,6 % | 86,9 días |
+| COP 150 / kg | +419,1 | 18.100.848 | 28,1 % | 94,5 días |
+| COP 200 / kg (techo) | +369,1 | 17.050.848 | 26,5 % | 100,3 días |
+
+> Cifras de EBITDA, antes de impuestos y depreciación. En Régimen Simple de Tributación la carga estimada es ~2 %–5 % de los ingresos brutos. La suscripción B2B es el ancla: aporta ~80 % del EBITDA base, por eso el escenario piso se muestra aparte.
+
+### 4.5 Racha híbrida (gamificación)
+
+Las rachas exigen peso mínimo validado y se reinician a 0 si un lote es rechazado en ECA.
+
+| Hito | Requisito | Beneficio | Costo |
+| :--- | :--- | :--- | :--- |
+| 7 días | ≥ 3 kg acumulados | Adelanto del escrow sube de 60 % a 70 % | Sin impacto en margen; +COP 312.771 de capital de trabajo por ciclo |
+| 14 días | ≥ 8 kg acumulados | Cupón en comercios aliados | Financiado por el comercio aliado |
+| 30 días | ≥ 20 kg acumulados | Bono de COP 40/kg sobre ~40 % de los kilos | Provisión de COP 20/kg sobre el volumen total |
+
+Punto de equilibrio: **+4,0 %** de kilos (+283 kg/mes en 20 nodos) sin costo fijo de alianzas; **+8,4 %** (+587 kg/mes) con COP 150.000/mes de gestión de alianzas.
 
 ---
 
@@ -89,8 +146,8 @@ Al mismo tiempo:
 
 Un buen día recogiendo botellas en la playa suele dejar **menos de COP 20.000/día** en manos del intermediario. Plastesoro integra al reciclador de oficio como socio del ecosistema combinando **6 fuentes de ingreso**:
 
-1. **Kilo depositado:** pago directo de COP 900/kg aprobado, sin intermediarios.
-2. **Bono de plástico del mar:** sobreprecio pagado por marcas que certifican plástico recuperado de playas y caños.
+1. **Kilo depositado:** 60 % del valor neto de la resina, sin intermediarios: ~COP 806/kg en ciudad, 653/kg en playas y 524/kg en caños.
+2. **Bono de plástico del mar:** COP 300/kg en playas y 500/kg en caños, pagado por el patrocinador REP (pago total: 953/kg en playas y 1.024/kg en caños).
 3. **Guardián de canecas:** ingreso fijo mensual por cuidar un grupo de nodos en su zona (financiado con la suscripción B2B).
 4. **Recogida en hoteles y comercios:** cobro de servicio de recolección de plástico limpio concentrado + pago por kilo.
 5. **Driver:** recolección de lockers llenos en motocarro, triciclo o lancha cobrando el flete de ruta agrupada.
@@ -100,13 +157,13 @@ Un buen día recogiendo botellas en la playa suele dejar **menos de COP 20.000/d
 
 | Fuente de ingreso | Cálculo ejemplo | COP / mes |
 | :--- | :--- | :---: |
-| Kilo depositado | 600 kg propios × COP 900 | 540.000 |
+| Kilo depositado (pago base playa) | 600 kg propios × COP 653 | 391.800 |
 | Bono plástico del mar | 600 kg × COP 300 | 180.000 |
-| Guardián de canecas | 5 canecas × COP 50.000 | 250.000 |
+| Guardián de canecas *(aún no costeado en el OPEX v2.2)* | 5 canecas × COP 50.000 | 250.000 |
 | Recogida en hoteles | 3 hoteles × COP 150.000 | 450.000 |
 | Flete como driver | 1.500 kg × COP 350 | 525.000 |
 | Tarifa de aprovechamiento (Decreto 596) | Según toneladas registradas en asociación | Variable |
-| **Total aproximado** | | **≈ 1.945.000** |
+| **Total aproximado** | | **≈ 1.796.800** |
 
 ---
 
