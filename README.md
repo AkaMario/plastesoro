@@ -59,6 +59,7 @@ Total de archivos rastreados en el repositorio: **331**
 ## Documentación y Artefactos
 
 - **[Estado del proyecto: qué hay, qué falta y cómo conectarlo (léelo primero)](./docs/ESTADO-DEL-PROYECTO.md)**
+- [Accesos: login, usuarios y cómo crear las cuentas](./docs/ACCESOS.md)
 - [Evaluación: qué se tiene y qué falta frente a lo establecido](./docs/EVALUACION-DEL-PROYECTO.md)
 - [Contexto técnico del proyecto](./docs/CONTEXTO.md) · [Registro de decisiones](./docs/DECISIONES.md) · [Instrucciones para agentes de código](./AGENTS.md)
 - [Arquitectura técnica, FSM, Ledger Escrow, BD y plan 48 h](./docs/ARQUITECTURA.md)
