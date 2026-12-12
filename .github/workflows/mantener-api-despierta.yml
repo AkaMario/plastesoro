@@ -2,17 +2,18 @@ name: Mantener API despierta (demo)
 
 # El plan gratis de Render duerme la API tras 15 min sin tráfico, y la primera petición tarda
 # 30-60 s en despertarla. Para la demo y las pruebas, este workflow hace ping a /health cada
-# 10 minutos entre las 6:00 a. m. y las 11:59 p. m. de Bogotá (UTC-5 → 11:00-04:59 UTC).
+# 10 minutos entre las 6:00 a. m. y las 8:00 p. m. de Bogotá (UTC-5 → 11:00-00:59 UTC; el último
+# ping es a las 7:50 p. m., así que la API sigue despierta hasta cerca de las 8:05 p. m.).
 #
 # - GitHub puede retrasar unos minutos las ejecuciones programadas; por eso el intervalo es de
 #   10 min y no de 14.
-# - Render da 750 h gratis al mes por cuenta; ~18 h diarias (~560 h al mes) caben de sobra.
+# - Render da 750 h gratis al mes por cuenta; ~14 h diarias (~430 h al mes) caben de sobra.
 # - Para apagarlo: Actions → «Mantener API despierta (demo)» → «…» → Disable workflow,
 #   o borra este archivo.
 # - También se puede lanzar a mano (Run workflow) unos minutos antes de presentar.
 on:
   schedule:
-    - cron: "*/10 11-23,0-4 * * *"
+    - cron: "*/10 11-23,0 * * *"
   workflow_dispatch:
 
 permissions: {}
