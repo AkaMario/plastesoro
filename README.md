@@ -27,21 +27,22 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **352**
+Total de archivos rastreados en el repositorio: **354**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
 | `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (176 archivos) |
-| `backend/services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (93 archivos) |
+| `backend/services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (94 archivos) |
 | `backend/simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `backend/packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
-| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (15 archivos) |
+| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (16 archivos) |
 | `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (9 archivos) |
 
 ### Historial automático de Pull Requests
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#44](https://github.com/AkaMario/plastesoro/pull/44) | feat(garitas): mover o renombrar una garita desde la consola | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#43](https://github.com/AkaMario/plastesoro/pull/43) | feat(frontend): favicon con la P de Plastesoro | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#42](https://github.com/AkaMario/plastesoro/pull/42) | ci: mantener la API despierta solo de 6:00 a. m. a 8:00 p. m. (Bogotá) | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#41](https://github.com/AkaMario/plastesoro/pull/41) | ci: workflow que mantiene despierta la API de Render para la demo | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **352**
 | [#37](https://github.com/AkaMario/plastesoro/pull/37) | fix(frontend): alinear cifras de la landing al Modelo C v2.2 | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#36](https://github.com/AkaMario/plastesoro/pull/36) | ajustes de modelo | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#35](https://github.com/AkaMario/plastesoro/pull/35) | Merge branch 'develop' of https://github.com/AkaMario/plastesoro into develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
-| [#34](https://github.com/AkaMario/plastesoro/pull/34) | Merge pull request #33 from AkaMario/docs/accesos-supabase | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
