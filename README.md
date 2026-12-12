@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **286**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#26](https://github.com/AkaMario/plastesoro/pull/26) | fix(frontend): adaptar zonas móviles a escritorio, corregir intro y ledger vacío | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#25](https://github.com/AkaMario/plastesoro/pull/25) | feat(agent): agregar dependencias iniciales y lockfile para codex-acp | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#24](https://github.com/AkaMario/plastesoro/pull/24) | fix(frontend): tolerar bloques sin polímero asignado en garita, mapa y B2B | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#23](https://github.com/AkaMario/plastesoro/pull/23) | fix(frontend): generar tipos de rutas antes de tsc en typecheck | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **286**
 | [#16](https://github.com/AkaMario/plastesoro/pull/16) | docs: contexto de traspaso (CONTEXTO, DECISIONES y AGENTS.md) para seguir con Codex | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#18](https://github.com/AkaMario/plastesoro/pull/18) | ci(verificar-main): reintentar una vez los fallos de infraestructura antes de avisar | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#17](https://github.com/AkaMario/plastesoro/pull/17) | Merge pull request #16 from AkaMario/docs/contexto-codex | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
-| [#14](https://github.com/AkaMario/plastesoro/pull/14) | docs(negocio): aplicar la revisión de Jose al Modelo C v2.2 | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
