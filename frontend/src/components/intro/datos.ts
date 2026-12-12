@@ -39,10 +39,10 @@ export const PARTES = [
   },
   {
     id: "pantalla",
-    t: "Pantalla con QR",
-    d: "Escaneas el QR con la app y el depósito queda en tu cuenta.",
-    dato: ["CUENTA", "Escanea y deposita"],
-    specs: [["Pantalla", "7\" anti-reflejo"], ["Ingreso", "QR de la app"], ["Sin app", "Código de 6 dígitos"]],
+    t: "Pantalla e impresora",
+    d: "Ves cuánto llevas, eliges efectivo o bono y la caneca te imprime el recibo. Sin celular ni cuenta.",
+    dato: ["RECIBO", "Efectivo o bono +20 %"],
+    specs: [["Pantalla", "7\" anti-reflejo"], ["Recibo", "Impreso, código R-XXXX-XXXX"], ["Vigencia", "20 días"]],
   },
   {
     id: "boca",
@@ -70,8 +70,8 @@ export const PARTES = [
 /** Pasos del recorrido. `estado` es el estado del lote (packages/contracts) y cómo lo ve el usuario. */
 export const PASOS = [
   {
-    t: "Escaneas el QR",
-    d: "Abres la app, escaneas la pantalla y la caneca sabe que lo que entra es tuyo.",
+    t: "Depositas y te imprime el recibo",
+    d: "Metes los envases, la pantalla suma lo que llevas, eliges efectivo o bono y sale tu recibo.",
     estado: "CAPTURED_PENDING_AUDIT",
     billetera: "EN VALIDACIÓN",
   },
@@ -94,8 +94,8 @@ export const PASOS = [
     billetera: "EN TRÁNSITO",
   },
   {
-    t: "Te pagan",
-    d: "En el Punto 2 se audita el lote y el pago en custodia se libera a ti, al driver y a la plataforma.",
+    t: "Se audita y se reparte",
+    d: "En el Punto 2 se audita el lote y el pago en custodia se libera al driver y a la plataforma. Tu recibo ya lo cobraste en el punto de canje.",
     estado: "SETTLED",
     billetera: "PAGADO",
   },
@@ -116,7 +116,7 @@ export const GANADORES = [
     t: "Quien recicla",
     cifra: 900,
     unidad: "COP por kg",
-    d: "Cada envase queda a tu nombre. El pago llega cuando el lote se audita, con bonos por plástico de playa y caño.",
+    d: "Llevas el recibo a un punto de canje y te pagan en efectivo al instante, o te dan un bono 20 % mayor para restaurantes y tiendas del barrio.",
   },
   {
     t: "El driver",
@@ -133,7 +133,7 @@ export const GANADORES = [
 ];
 
 export const ROLES = [
-  { t: "Reciclo", d: "Escanea, deposita y cobra", href: "/entrar?rol=CITIZEN" },
+  { t: "Punto de canje", d: "Cobra recibos y entrega bonos", href: "/entrar?rol=REDEMPTION_CASHIER" },
   { t: "Soy empresa", d: "Canecas, mapa y certificados", href: "/entrar?rol=B2B_ADMIN" },
   { t: "Soy driver", d: "Rutas y recolección", href: "/entrar?rol=DRIVER" },
 ] as const;

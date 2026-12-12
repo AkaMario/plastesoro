@@ -1,0 +1,69 @@
+.pagina {
+  min-height: 100dvh;
+  padding: 0 clamp(16px, 4vw, 48px) 60px;
+  background: var(--fondo);
+}
+.barra {
+  display: flex;
+  align-items: center;
+  height: 72px;
+}
+.logo {
+  color: var(--marca);
+}
+.buscar {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  margin: 12px 0 28px;
+}
+.buscar h1 {
+  margin: 0;
+  font-family: var(--f-titular);
+  font-weight: 400;
+  font-size: clamp(30px, 4vw, 44px);
+  color: var(--marca);
+}
+.buscar form {
+  display: flex;
+  gap: 8px;
+}
+.entrada {
+  flex: 1;
+  font-family: var(--f-mono);
+  letter-spacing: 0.08em;
+}
+.error {
+  margin: 0;
+  color: var(--peligro, #c2362f);
+  font-size: 14px;
+}
+.resultado {
+  margin-bottom: 36px;
+}
+.par {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+.explica {
+  max-width: 460px;
+}
+.explica h2 {
+  margin: 8px 0;
+  font-family: var(--f-titular);
+  font-weight: 400;
+  font-size: 32px;
+  color: var(--marca);
+}
+.explica p {
+  margin: 0;
+  color: var(--texto-2);
+  line-height: 1.5;
+}
+.mapa h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  color: var(--marca);
+}

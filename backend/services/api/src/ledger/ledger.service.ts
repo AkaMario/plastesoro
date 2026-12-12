@@ -139,6 +139,47 @@ export class LedgerService {
     ]);
   }
 
+  // ───────────── Recibos y bonos ─────────────
+
+  /** RECEIPT_HOLD: depósito anónimo; su valor queda por pagar en el recibo, fondeado por escrow. */
+  receiptHold(c: Queryable, d: { depositId: string; lotId: string; value: number }) {
+    return this.post(c, { type: 'RECEIPT_HOLD', idempotencyKey: `RECEIPT_HOLD:deposit:${d.depositId}`, lotId: d.lotId, depositId: d.depositId }, () => [
+      platform('ESCROW_FONDEO', -d.value),
+      platform('RECIBOS_POR_PAGAR', d.value),
+    ]);
+  }
+
+  /** RECEIPT_REDEEMED: el recibo se cobra; sale en efectivo o pasa a bono por redimir. */
+  receiptRedeemed(c: Queryable, p: { receiptId: string; value: number; toVoucher: boolean }) {
+    return this.post(c, { type: 'RECEIPT_REDEEMED', idempotencyKey: `RECEIPT_REDEEMED:${p.receiptId}`, description: p.toVoucher ? 'Recibo canjeado por bono' : 'Recibo pagado en efectivo' }, () => [
+      platform('RECIBOS_POR_PAGAR', -p.value),
+      platform(p.toVoucher ? 'BONOS_POR_REDIMIR' : 'PAGOS_SALIENTES', p.value),
+    ]);
+  }
+
+  /** VOUCHER_REDEEMED: el comercio aceptó el bono; la plataforma le paga el valor base. */
+  voucherRedeemed(c: Queryable, p: { voucherId: string; base: number }) {
+    return this.post(c, { type: 'VOUCHER_REDEEMED', idempotencyKey: `VOUCHER_REDEEMED:${p.voucherId}`, description: 'Bono usado en comercio aliado' }, () => [
+      platform('BONOS_POR_REDIMIR', -p.base),
+      platform('PAGOS_SALIENTES', p.base),
+    ]);
+  }
+
+  /** RECEIPT_EXPIRED: pasaron 20 días sin cobrar; el valor vuelve a la plataforma. */
+  receiptExpired(c: Queryable, p: { receiptId: string; value: number }) {
+    return this.post(c, { type: 'RECEIPT_EXPIRED', idempotencyKey: `RECEIPT_EXPIRED:${p.receiptId}`, description: 'Recibo vencido' }, () => [
+      platform('RECIBOS_POR_PAGAR', -p.value),
+      platform('INGRESOS', p.value),
+    ]);
+  }
+
+  voucherExpired(c: Queryable, p: { voucherId: string; base: number }) {
+    return this.post(c, { type: 'VOUCHER_EXPIRED', idempotencyKey: `VOUCHER_EXPIRED:${p.voucherId}`, description: 'Bono vencido' }, () => [
+      platform('BONOS_POR_REDIMIR', -p.base),
+      platform('INGRESOS', p.base),
+    ]);
+  }
+
   /**
    * RELEASE (split payment atómico al aprobar en Punto 2).
    * Por usuario: EN_VALIDACION −(h−a), ADELANTO −a, DISPONIBLE +f con f = h·ratio.
@@ -146,7 +187,7 @@ export class LedgerService {
    */
   release(
     c: Queryable,
-    p: { lotId: string; shares: UserLotShare[]; ratio: number; driverId: string | null; driverFee: number; orgId: string; orgCharge: number },
+    p: { lotId: string; shares: UserLotShare[]; ratio: number; driverId: string | null; driverFee: number; orgId: string; orgCharge: number; receiptHold?: number },
   ) {
     return this.post(c, { type: 'RELEASE', idempotencyKey: `RELEASE:lot:${p.lotId}`, lotId: p.lotId, description: 'Split payment' }, () => {
       const lines: Posting[] = [];
@@ -156,7 +197,8 @@ export class LedgerService {
         totalHold += s.hold;
         lines.push(user(s.userId, 'EN_VALIDACION', -(s.hold - s.advance)), user(s.userId, 'ADELANTO', -s.advance), user(s.userId, 'DISPONIBLE', f));
       }
-      lines.push(platform('ESCROW_FONDEO', totalHold));
+      // Los depósitos con recibo ya se deben a quien tiene el recibo: el escrow se repone y el costo sale de INGRESOS.
+      lines.push(platform('ESCROW_FONDEO', totalHold + (p.receiptHold ?? 0)));
       if (p.driverId && p.driverFee > 0) lines.push(user(p.driverId, 'DISPONIBLE', p.driverFee));
       lines.push(org(p.orgId, 'POR_COBRAR', -p.orgCharge));
       const rest = -lines.reduce((s, l) => s + l.amount, 0);
@@ -166,7 +208,7 @@ export class LedgerService {
   }
 
   /** REVERSAL al rechazar: se devuelve el escrow; el ADELANTO puede quedar negativo (deuda). */
-  reversal(c: Queryable, p: { lotId: string; shares: UserLotShare[] }) {
+  reversal(c: Queryable, p: { lotId: string; shares: UserLotShare[]; receiptHold?: number }) {
     return this.post(c, { type: 'REVERSAL', idempotencyKey: `REVERSAL:lot:${p.lotId}`, lotId: p.lotId, description: 'Lote rechazado' }, () => {
       const lines: Posting[] = [];
       let totalHold = 0;
@@ -175,6 +217,8 @@ export class LedgerService {
         lines.push(user(s.userId, 'EN_VALIDACION', -(s.hold - s.advance)), user(s.userId, 'ADELANTO', -s.advance));
       }
       lines.push(platform('ESCROW_FONDEO', totalHold));
+      // Los recibos de un lote rechazado se pagan igual (son anónimos): la pérdida la asume la plataforma.
+      if (p.receiptHold) lines.push(platform('ESCROW_FONDEO', p.receiptHold), platform('INGRESOS', -p.receiptHold));
       return lines;
     });
   }

@@ -14,13 +14,16 @@ Una sola app de Next.js con **una puerta por rol**. Todas usan la misma API y el
 
 | Puerta | Quién entra | Dispositivo | Estado |
 | :--- | :--- | :--- | :--- |
-| `/entrar` | Todos | — | ✅ Selector por rol (modo demo) |
-| `/app` | Reciclador (`CITIZEN`) | Celular | ✅ |
+| `/entrar` | Personal | — | ✅ Correo y contraseña de Supabase (si el front tiene `NEXT_PUBLIC_SUPABASE_*`); si no, selector demo |
+| `/garita/[nodo]` | Quien recicla (sin cuenta) | Pantalla del kiosco | ✅ «Llevas $X», elige dinero o bono +20 %, imprime el recibo |
+| `/canje` | Punto de canje (`REDEMPTION_CASHIER`) | Computador con lector de barras | ✅ Cobrar recibos, canjes de hoy, mapa |
+| `/aliado` | Comercio aliado (`MERCHANT`) | Celular | ✅ Recibir bono, bonos recibidos, mapa |
+| `/recibo/[código]` | Público | Web | ✅ Estado del recibo o bono y dónde cobrar |
+| `/app` | Ciudadano con cuenta (`CITIZEN`) | Celular | ✅ Fuera de la navegación: la garita ya no muestra QR |
 | `/driver` | Driver (`DRIVER`) | Celular | ✅ |
 | `/p2` | Punto 2 (`VALIDATOR_P2`) | Computador o tablet | ✅ |
 | `/b2b` | Empresa (`B2B_ADMIN`) y flota (`FLEET_OPERATOR`) | Computador | ✅ |
 | `/admin` | Operación (`PLATFORM_ADMIN`, entra a todas) | Computador | ⬜ |
-| `/garita/[nodo]` | La caneca (`SYSTEM_NODE`) | Pantalla del kiosco | ✅ |
 | `/verificar/[código]` | Público | Web | ✅ |
 
 Redirección:
@@ -30,7 +33,8 @@ Redirección:
 - Con sesión pero en la zona de otro rol, se muestra «Esta zona es para…» con «Ir a mi zona» y
   «Entrar con otro usuario».
 - La intro (`/`) manda a `/entrar?rol=…`, que abre la puerta de ese rol.
-- En cada zona hay un botón **Demo** para cambiar de rol sin salir (solo mientras el login está apagado).
+- En cada zona hay un botón **Demo** para cambiar de rol sin salir (solo mientras el login está apagado;
+  con login real desaparece).
 
 ---
 
@@ -102,13 +106,20 @@ Rama `seguridad/…` para lo que toque permisos o esquema (merge manual).
 1. 👤 Poner la contraseña de la base en `backend/services/api/.env` (`DATABASE_URL`). No pegarla en chats.
 2. Correr `migrate` y `seed` contra una base **local** (`DATABASE_URL` explícita; ver AGENTS.md).
 3. Arrancar la API (puerto 3000) y el front (`npm --prefix frontend run dev`), y entrar por `/entrar`.
+4. 👤 Aplicar la migración `0004_recibos_canje_bonos.sql` y el seed en Supabase (`npm run migrate` y
+   `npm run seed` con el Session pooler).
+5. 👤 Poner `SUPABASE_SERVICE_ROLE_KEY` en `backend/services/api/.env` y correr
+   `npm --prefix backend/services/api run auth:usuarios`: crea las cuentas del personal y deja las
+   contraseñas en `backend/services/api/usuarios-demo.local.txt` (no se sube a git).
+6. 👤 Crear `frontend/.env.local` desde `frontend/.env.example` (anon key de Supabase y la misma
+   `NODE_HMAC_MASTER_KEY` de la API).
 
 ### Supabase
 
 1. 👤 Crear el bucket privado `kyc` y su política de Storage.
 2. 👤 Definir el bucket de fotos de auditoría.
 3. 👤 Activar los proveedores de login y registrar las URLs de Vercel.
-4. Login con `supabase-js` en `/entrar` (reemplaza el selector demo) y `POST /auth/link` en el primer ingreso.
+4. ✅ Login con correo y contraseña en `/entrar` (GoTrue REST) y script de cuentas del personal.
 5. 👤 Vincular el primer `PLATFORM_ADMIN` y luego `AUTH_ENABLED=true` en Render.
 
 ### Despliegue
@@ -129,10 +140,11 @@ Rama `seguridad/…` para lo que toque permisos o esquema (merge manual).
 
 ## 5. Antes de la demo
 
-- ⬜ Ensayo completo con la API real: Ana escanea en la garita → deposita (simulador) → el bloque se
-  llena → Carlos recoge con precinto → Punto 2 aprueba → el pago aparece en la billetera de Ana.
-- ⬜ Abrir `/garita/<nodo>` en una pantalla aparte y la app de Ana en un celular (el QR abre
-  `/app/escanear?t=…` y la sesión arranca sola).
+- ⬜ Ensayo completo con la API real: depositar en `/garita/<nodo>` (simulador) → elegir dinero o bono
+  → la garita imprime el recibo → la cajera lo cobra en `/canje` → si fue bono, el comercio lo recibe
+  en `/aliado` → el bloque se llena → Carlos recoge con precinto → Punto 2 aprueba.
+- ✅ Recorrido de recibo, canje y bono probado contra la API simulada (kiosco, `/canje`, `/aliado`,
+  `/recibo`).
 - ⬜ Revisar que las cifras de la intro coincidan con el modelo de negocio v2.2 (sección «Quién gana»).
 - ⬜ Tener a mano el botón **Demo** de cada zona para saltar de rol durante la presentación.
 

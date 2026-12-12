@@ -58,7 +58,9 @@ Total de archivos rastreados en el repositorio: **284**
 
 ## Documentación y Artefactos
 
-- **[Contexto del proyecto para seguir el desarrollo (empieza aquí)](./docs/CONTEXTO.md)** · [Registro de decisiones](./docs/DECISIONES.md) · [Instrucciones para agentes de código](./AGENTS.md)
+- **[Estado del proyecto: qué hay, qué falta y cómo conectarlo (léelo primero)](./docs/ESTADO-DEL-PROYECTO.md)**
+- [Evaluación: qué se tiene y qué falta frente a lo establecido](./docs/EVALUACION-DEL-PROYECTO.md)
+- [Contexto técnico del proyecto](./docs/CONTEXTO.md) · [Registro de decisiones](./docs/DECISIONES.md) · [Instrucciones para agentes de código](./AGENTS.md)
 - [Arquitectura técnica, FSM, Ledger Escrow, BD y plan 48 h](./docs/ARQUITECTURA.md)
 - [Propuesta de negocio, unit economics y rentabilidad del reciclador](./docs/PROPUESTA-NEGOCIO.md)
 - [Artefacto web interactivo de Plastesoro (HTML)](./docs/plastesoro.html)

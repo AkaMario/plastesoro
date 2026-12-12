@@ -5,6 +5,7 @@ import { AuditService } from '../common/audit.service.js';
 import { DbService, type Queryable } from '../common/db.service.js';
 
 const USER_COLS = `id, organization_id, role, auth_user_id, full_name, email, phone, trust_score, verified, available,
+  redemption_point_id, merchant_id,
   case when last_location is null then null else json_build_object('lat', ST_Y(last_location::geometry), 'lng', ST_X(last_location::geometry)) end as last_location,
   last_seen_at, created_at`;
 

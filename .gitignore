@@ -20,6 +20,8 @@ out/
 .env
 .env.*
 !.env.example
+# Contraseñas de las cuentas demo que genera scripts/crear-usuarios-auth.mjs
+*.local.txt
 
 # Pruebas y cobertura
 coverage/

@@ -1,61 +1,31 @@
 "use client";
-// Entrar: una puerta por rol. Mientras AUTH_ENABLED=false se elige un usuario del seed (modo demo);
-// con el login encendido, aquí va el formulario de Supabase y el rol sale de GET /auth/me.
-// Redirección: ?siguiente=/driver/ruta abre esa puerta y, al entrar, lleva a esa ruta si el rol la
-// puede ver (si no, a la zona del rol). ?rol=CITIZEN (desde la intro) solo preselecciona la puerta.
-import { useState } from "react";
+// Entrar: el direccionamiento. Una puerta por rol; al elegirla se va a /entrar/sesion?zona=…,
+// la vista de inicio de sesión de esa puerta (correo y contraseña, o usuarios de prueba en modo demo).
+// ?siguiente=/driver/ruta resalta la puerta que corresponde y se conserva hasta después de entrar.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowRight,
-  Building2,
-  ChevronDown,
-  Lock,
-  Monitor,
-  MonitorSmartphone,
-  Recycle,
-  ScanLine,
-  ShieldCheck,
-  Smartphone,
-  Truck,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, Banknote, Building2, Lock, Monitor, MonitorSmartphone, ScanLine, ShieldCheck, Smartphone, Store, Truck, type LucideIcon } from "lucide-react";
 import Logo from "@/components/marca/Logo";
 import { Avatar, CajaError, Insignia } from "@/components/ui";
-import { PUERTAS, USUARIOS_DEMO, ZONA, destinoPara, puertaDe, type Puerta } from "@/lib/demo";
+import { PUERTAS, destinoPara, puertaDe, type Puerta } from "@/lib/demo";
 import { ROL_NOMBRE } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Rol } from "@/lib/tipos";
 import s from "./entrar.module.css";
 
-const ICONO: Record<string, LucideIcon> = { "/app": Recycle, "/driver": Truck, "/p2": ScanLine, "/b2b": Building2, "/admin": ShieldCheck };
+export const ICONO: Record<string, LucideIcon> = { "/canje": Banknote, "/aliado": Store, "/driver": Truck, "/p2": ScanLine, "/b2b": Building2, "/admin": ShieldCheck };
 
 /** Solo rutas internas: evita que ?siguiente= mande a otro sitio. */
-const rutaSegura = (r: string | null) => (r && r.startsWith("/") && !r.startsWith("//") ? r : null);
+export const rutaSegura = (r: string | null) => (r && r.startsWith("/") && !r.startsWith("//") ? r : null);
 
 export default function Entrar() {
-  const { entrar, usuario } = useSesion();
+  const { loginReal, usuario, error: errorSesion } = useSesion();
   const router = useRouter();
   const params = useSearchParams();
   const siguiente = rutaSegura(params.get("siguiente"));
   const rolPedido = params.get("rol") as Rol | null;
   const pedida = puertaDe(siguiente) ?? PUERTAS.find((p) => rolPedido && p.roles.includes(rolPedido));
-
-  const [abierta, setAbierta] = useState<string | null>(pedida?.zona ?? null);
-  const [entrando, setEntrando] = useState<string | null>(null);
-  const [error, setError] = useState<unknown>(null);
-
-  async function elegir(id: string) {
-    setEntrando(id);
-    setError(null);
-    try {
-      const u = await entrar(id);
-      router.push(destinoPara(u.role, siguiente));
-    } catch (e) {
-      setError(e);
-      setEntrando(null);
-    }
-  }
+  const hacia = (p: Puerta) => `/entrar/sesion?zona=${encodeURIComponent(p.zona)}${siguiente ? `&siguiente=${encodeURIComponent(siguiente)}` : ""}`;
 
   return (
     <main className={s.pantalla}>
@@ -67,24 +37,32 @@ export default function Entrar() {
           <h1>
             Cada envase, <em>trazable</em> hasta el pago.
           </h1>
-          <p>Reciclador, driver, Punto 2 y empresa trabajan sobre el mismo lote: lo que uno hace, los demás lo ven.</p>
+          <p>Quien recicla no necesita cuenta: la garita le imprime un recibo. Aquí entra el equipo que hace que ese recibo valga.</p>
         </div>
         <ol className={s.pasos}>
-          <li>Depositas en la caneca</li>
-          <li>El driver lo recoge sellado</li>
-          <li>Punto 2 lo pesa y aprueba</li>
-          <li>El pago llega a tu billetera</li>
+          <li>Deposita y la garita imprime el recibo</li>
+          <li>Lo cobra en un punto de canje: efectivo o bono</li>
+          <li>El driver recoge el saco sellado</li>
+          <li>Punto 2 lo audita y se liquida</li>
         </ol>
       </section>
 
       <section className={s.panel}>
         <div className={s.panelCabeza}>
-          <Insignia tono="aviso" punto>
-            Modo demo · login apagado
-          </Insignia>
+          {loginReal ? (
+            <Insignia tono="exito" punto>
+              Acceso con cuenta
+            </Insignia>
+          ) : (
+            <Insignia tono="aviso" punto>
+              Modo demo · login apagado
+            </Insignia>
+          )}
           <h2>¿Por dónde entras?</h2>
-          <p>Cada rol tiene su propia puerta. Elige la tuya y entra con un usuario de prueba.</p>
+          <p>Elige tu puerta. En la siguiente pantalla inicias sesión con tu usuario y entras a tu zona.</p>
         </div>
+
+        {loginReal && errorSesion && !usuario && <CajaError error={new Error(errorSesion)} titulo="No pudimos abrir tu sesión" />}
 
         {siguiente && pedida && (
           <div className={s.aviso}>
@@ -108,18 +86,9 @@ export default function Entrar() {
           </button>
         )}
 
-        <CajaError error={error} titulo="No pudimos entrar" />
-
         <div className={s.puertas}>
           {PUERTAS.map((p) => (
-            <TarjetaPuerta
-              key={p.zona}
-              p={p}
-              abierta={abierta === p.zona}
-              onAbrir={() => setAbierta((a) => (a === p.zona ? null : p.zona))}
-              entrando={entrando}
-              onElegir={elegir}
-            />
+            <TarjetaPuerta key={p.zona} p={p} href={hacia(p)} resaltada={pedida?.zona === p.zona} />
           ))}
           <Link href="/garita" className={s.puerta} data-garita>
             <div className={s.puertaCabeza}>
@@ -128,7 +97,7 @@ export default function Entrar() {
               </span>
               <span className={s.puertaTexto}>
                 <strong>Pantalla de la garita</strong>
-                <small>El kiosco de la caneca, con QR y simulador de hardware. No necesita usuario.</small>
+                <small>El kiosco de la caneca: suma lo que llevas, eliges efectivo o bono e imprime el recibo. Con simulador de hardware.</small>
               </span>
               <code className={s.ruta}>/garita</code>
               <ArrowRight size={18} className={s.flecha} />
@@ -140,25 +109,12 @@ export default function Entrar() {
   );
 }
 
-function TarjetaPuerta({
-  p,
-  abierta,
-  onAbrir,
-  entrando,
-  onElegir,
-}: {
-  p: Puerta;
-  abierta: boolean;
-  onAbrir: () => void;
-  entrando: string | null;
-  onElegir: (id: string) => void;
-}) {
-  const Icono = ICONO[p.zona] ?? Recycle;
-  const usuarios = USUARIOS_DEMO.filter((u) => p.roles.includes(u.rol));
+function TarjetaPuerta({ p, href, resaltada }: { p: Puerta; href: string; resaltada: boolean }) {
+  const Icono = ICONO[p.zona] ?? ShieldCheck;
   const Disp = p.dispositivo === "Celular" ? Smartphone : Monitor;
   return (
-    <div className={s.puerta} data-abierta={abierta || undefined}>
-      <button type="button" className={s.puertaCabeza} onClick={onAbrir} aria-expanded={abierta}>
+    <Link href={href} className={s.puerta} data-abierta={resaltada || undefined}>
+      <div className={s.puertaCabeza}>
         <span className={s.puertaIcono}>
           <Icono size={20} />
         </span>
@@ -167,42 +123,13 @@ function TarjetaPuerta({
             {p.titulo}
             {!p.lista && <em>En construcción</em>}
           </strong>
-          <small>{p.hace}</small>
+          <small>
+            {p.hace} <Disp size={12} style={{ verticalAlign: "-2px" }} /> {p.dispositivo}
+          </small>
         </span>
         <code className={s.ruta}>{p.zona}</code>
-        <ChevronDown size={18} className={s.flecha} />
-      </button>
-      {abierta && (
-        <div className={s.puertaCuerpo}>
-          <div className={s.puertaMeta}>
-            <span>
-              <Disp size={14} /> {p.dispositivo}
-            </span>
-            {p.pantallas.map((x) => (
-              <span key={x}>{x}</span>
-            ))}
-          </div>
-          {usuarios.map((u) => (
-            <button
-              key={u.id}
-              type="button"
-              className={s.usuario}
-              onClick={() => onElegir(u.id)}
-              disabled={!!entrando}
-              data-cargando={entrando === u.id || undefined}
-            >
-              <Avatar nombre={u.nombre} tamano={38} />
-              <span className={s.usuarioTexto}>
-                <strong>Entrar como {u.nombre}</strong>
-                <small>{u.quien}</small>
-              </span>
-              <span className={s.usuarioDestino}>
-                {ZONA[u.rol]} <ArrowRight size={16} />
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+        <ArrowRight size={18} className={s.flecha} />
+      </div>
+    </Link>
   );
 }

@@ -331,3 +331,251 @@
     display: none;
   }
 }
+
+/* Login con correo (cuando Supabase está configurado). */
+.login {
+  display: grid;
+  gap: 14px;
+  margin: 4px 0 0;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.subtitulo {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---------------------------------------------------------------- vista de inicio de sesión */
+.sesion {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(360px, 44%) 1fr;
+  background: #fff;
+}
+.sesionForm {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 34px clamp(24px, 5vw, 72px) 40px;
+  background: #fff;
+}
+.sesionMarca {
+  justify-self: start;
+}
+.sesionLogo {
+  color: var(--marca);
+}
+.sesionCaja {
+  align-self: center;
+  display: grid;
+  gap: 16px;
+  width: min(400px, 100%);
+}
+.sesionVolver {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-3);
+  text-decoration: none;
+}
+.sesionVolver:hover {
+  color: var(--marca);
+}
+.sesionRol {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sesionRol small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.sesionRol h1,
+.sesionCaja > h1 {
+  margin: 0;
+  font-family: var(--f-titular);
+  font-weight: 400;
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.05;
+  color: var(--marca);
+}
+.sesionAyuda {
+  margin: 0;
+  font-size: 13px;
+  color: var(--texto-3);
+  text-align: center;
+}
+.sesionCaja .login {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* Campos de línea, como en una ficha de acceso */
+.sesionCaja .login input {
+  border: 0;
+  border-bottom: 2px solid var(--borde);
+  border-radius: 0;
+  background: transparent;
+  padding-left: 2px;
+  box-shadow: none;
+}
+.sesionCaja .login input:focus {
+  border-bottom-color: var(--acento);
+  outline: none;
+}
+.clave {
+  position: relative;
+}
+.clave input {
+  width: 100%;
+  padding-right: 44px;
+}
+.clave button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--texto-3);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+/* Panel de color: mar de Cartagena con burbujas (envases flotando) */
+.sesionArte {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(32px, 6vw, 80px);
+  padding-left: clamp(80px, 9vw, 140px);
+  color: #fff;
+  background:
+    radial-gradient(55% 45% at 75% 20%, rgba(124, 214, 120, 0.55), transparent 70%),
+    radial-gradient(60% 60% at 20% 90%, rgba(20, 160, 170, 0.6), transparent 70%),
+    linear-gradient(150deg, #0d5b3a 0%, #0a3d2e 45%, #08343f 100%);
+}
+.sesionOla {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: clamp(70px, 8vw, 120px);
+  height: 100%;
+  fill: #fff;
+}
+.burbuja {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.55), rgba(140, 230, 150, 0.35) 35%, rgba(20, 140, 120, 0.25) 70%, transparent 72%);
+  box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.18);
+  animation: flotar 9s ease-in-out infinite;
+}
+.burbuja:nth-of-type(2) { animation-delay: -3s; }
+.burbuja:nth-of-type(3) { animation-delay: -5s; animation-duration: 12s; }
+.burbuja:nth-of-type(4) { animation-delay: -1s; animation-duration: 7s; }
+@keyframes flotar {
+  50% { transform: translateY(-16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burbuja { animation: none; }
+}
+.sesionArte {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 32px;
+}
+.sesionSello {
+  position: relative;
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: clamp(16px, 6vh, 70px);
+  padding: 38px 54px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 32px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(14px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+.sesionSello svg {
+  filter: drop-shadow(0 10px 30px rgba(124, 214, 120, 0.55));
+}
+.sesionSello svg path {
+  stroke: #9be59a;
+}
+.sesionSello svg path:last-child {
+  fill: #9be59a;
+  stroke: none;
+}
+.sesionHalo {
+  position: absolute;
+  inset: 18px 20% auto;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(155, 229, 154, 0.45), transparent 70%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+.sesionLogoGrande {
+  color: #fff;
+}
+.sesionCiudad {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+.sesionLema {
+  position: relative;
+  max-width: 520px;
+}
+.sesionLema small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9be59a;
+}
+.sesionLema h2 {
+  margin: 10px 0 12px;
+  font-family: var(--f-titular);
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.02;
+}
+.sesionLema em {
+  color: #9be59a;
+}
+.sesionLema p {
+  margin: 0;
+  max-width: 420px;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.5;
+}
+@media (max-width: 860px) {
+  .sesion { grid-template-columns: 1fr; }
+  .sesionArte { display: none; }
+}

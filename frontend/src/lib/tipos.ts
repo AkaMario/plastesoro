@@ -1,7 +1,16 @@
 // Tipos de las respuestas de la API (campos de base en snake_case, calculados en camelCase).
 // Los valores posibles salen de backend/packages/contracts; aquí se repiten para no acoplar el build.
 
-export type Rol = "CITIZEN" | "DRIVER" | "FLEET_OPERATOR" | "VALIDATOR_P2" | "B2B_ADMIN" | "SYSTEM_NODE" | "PLATFORM_ADMIN";
+export type Rol =
+  | "CITIZEN"
+  | "DRIVER"
+  | "FLEET_OPERATOR"
+  | "VALIDATOR_P2"
+  | "B2B_ADMIN"
+  | "SYSTEM_NODE"
+  | "PLATFORM_ADMIN"
+  | "REDEMPTION_CASHIER"
+  | "MERCHANT";
 export type Polimero = "PET" | "HDPE" | "PP" | "LDPE" | "OTRO";
 export type EstadoLote =
   | "CAPTURED_PENDING_AUDIT"
@@ -22,6 +31,9 @@ export interface Usuario {
   trust_score: number;
   verified: boolean;
   available?: boolean;
+  /** Cajero: su punto de canje. Comercio aliado: su comercio. */
+  redemption_point_id?: string | null;
+  merchant_id?: string | null;
   created_at: string;
 }
 
@@ -271,6 +283,8 @@ export interface ResultadoDeposito {
   deposit: Deposito;
   lotSealed: boolean;
   streak?: { currentDays: number; newAchievements: unknown[] };
+  /** Depósito sin cuenta: código del recibo abierto de la garita. */
+  receiptCode?: string;
 }
 
 export type EstadoOrden = "PENDING" | "ASSIGNED" | "IN_PROGRESS" | "DELIVERED" | "CANCELLED";
@@ -457,4 +471,99 @@ export interface NodoPocoUso {
   zone_name: string | null;
   deposits: number;
   recommendation: string;
+}
+
+/* ------------------------------------------------------------------ recibos, canje y bonos */
+
+export type EleccionRecibo = "CASH" | "VOUCHER";
+
+/** Lo que lleva la persona que está depositando (pantalla de la garita). */
+export interface ReciboActual {
+  open: boolean;
+  nodeId: string;
+  code?: string;
+  depositsCount: number;
+  weightG: number;
+  valueCop: number;
+  voucherValueCop: number;
+  voucherBonusPct?: number;
+  lastDepositAt?: string;
+}
+
+export interface PuntoCanje {
+  id: string;
+  name: string;
+  address: string;
+  hours: string;
+  lat: number;
+  lng: number;
+  distance_m?: number;
+}
+
+export interface Comercio {
+  id: string;
+  name: string;
+  kind: "RESTAURANTE" | "CAFE" | "TIENDA" | "OTRO";
+  address: string;
+  offer: string | null;
+  lat: number;
+  lng: number;
+}
+
+export interface Recibo {
+  id: string;
+  code: string;
+  status: "OPEN" | "ISSUED" | "REDEEMED" | "EXPIRED";
+  choice: EleccionRecibo | null;
+  nodeCode: string;
+  nodeName: string;
+  depositsCount: number;
+  weightG: number;
+  valueCop: number;
+  payoutCop: number;
+  issuedAt: string | null;
+  expiresAt: string | null;
+  redeemedAt: string | null;
+  redeemable: boolean;
+  redemptionPoints?: PuntoCanje[];
+}
+
+export interface ResultadoCanje {
+  redemption: { id: string; created_at: string };
+  cashCop: number;
+  voucher: { code: string; valueCop: number; baseCop: number; expiresAt: string } | null;
+  receipts: { code: string; choice: EleccionRecibo; valueCop: number }[];
+}
+
+export interface Canje {
+  id: string;
+  receipts: number;
+  cash_cop: string | number;
+  voucher_cop: string | number;
+  voucher_code: string | null;
+  created_at: string;
+}
+
+export interface Bono {
+  id: string;
+  code: string;
+  status: "ISSUED" | "REDEEMED" | "EXPIRED";
+  valueCop: number;
+  baseCop: number;
+  issuedAt: string;
+  expiresAt: string;
+  redeemedAt: string | null;
+  merchantId: string | null;
+  merchantName: string | null;
+  redeemable: boolean;
+}
+
+export interface BonoFila {
+  id: string;
+  code: string;
+  status: Bono["status"];
+  value_cop: string | number;
+  base_cop: string | number;
+  issued_at: string;
+  redeemed_at: string | null;
 }

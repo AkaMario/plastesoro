@@ -58,3 +58,41 @@ insert into billing_charges (organization_id, node_id, kind, amount_cop)
 select n.organization_id, n.id, 'SETUP', n.setup_fee_cop
   from nodes n where n.code like 'CTG-%' and n.status = 'ACTIVE'
 on conflict do nothing;
+
+-- ───────────── Puntos de canje y comercios aliados (recibos impresos) ─────────────
+-- Nombres ficticios de demo: no son negocios reales.
+
+insert into redemption_points (id, name, address, location, hours) values
+  ('0d000000-0000-4000-8000-000000000001', 'Punto de canje Bocagrande', 'Carrera 2 con calle 8, Bocagrande',
+   ST_SetSRID(ST_MakePoint(-75.5535, 10.3995), 4326)::geography, 'Lunes a domingo, 8:00 a 19:00'),
+  ('0d000000-0000-4000-8000-000000000002', 'Punto de canje Centro', 'Plaza de la Aduana, Centro Histórico',
+   ST_SetSRID(ST_MakePoint(-75.5508, 10.4222), 4326)::geography, 'Lunes a sábado, 8:00 a 18:00'),
+  ('0d000000-0000-4000-8000-000000000003', 'Punto de canje Getsemaní', 'Calle del Arsenal, Getsemaní',
+   ST_SetSRID(ST_MakePoint(-75.5462, 10.4196), 4326)::geography, 'Lunes a sábado, 9:00 a 18:00'),
+  ('0d000000-0000-4000-8000-000000000004', 'Punto de canje Manga', 'Avenida Miramar, Manga',
+   ST_SetSRID(ST_MakePoint(-75.5345, 10.4110), 4326)::geography, 'Lunes a viernes, 8:00 a 17:00'),
+  ('0d000000-0000-4000-8000-000000000005', 'Punto de canje Juan Angola', 'Junto al caño Juan Angola, Torices',
+   ST_SetSRID(ST_MakePoint(-75.5335, 10.4318), 4326)::geography, 'Lunes a sábado, 8:00 a 16:00'),
+  ('0d000000-0000-4000-8000-000000000006', 'Punto de canje La Boquilla', 'Entrada al pueblo, La Boquilla',
+   ST_SetSRID(ST_MakePoint(-75.4968, 10.4655), 4326)::geography, 'Martes a domingo, 8:00 a 17:00')
+on conflict (id) do nothing;
+
+insert into merchants (id, name, kind, address, location, offer) values
+  ('0e000000-0000-4000-8000-000000000001', 'Fritos de la Esquina (demo)', 'RESTAURANTE', 'Getsemaní',
+   ST_SetSRID(ST_MakePoint(-75.5455, 10.4205), 4326)::geography, 'Arepa de huevo y jugo natural'),
+  ('0e000000-0000-4000-8000-000000000002', 'Pescadería El Muelle (demo)', 'RESTAURANTE', 'La Boquilla',
+   ST_SetSRID(ST_MakePoint(-75.4960, 10.4662), 4326)::geography, 'Almuerzo de pescado con patacón'),
+  ('0e000000-0000-4000-8000-000000000003', 'Café La Muralla (demo)', 'CAFE', 'Centro Histórico',
+   ST_SetSRID(ST_MakePoint(-75.5515, 10.4240), 4326)::geography, 'Café y pan de bono'),
+  ('0e000000-0000-4000-8000-000000000004', 'Corrientazo Bocagrande (demo)', 'RESTAURANTE', 'Bocagrande',
+   ST_SetSRID(ST_MakePoint(-75.5545, 10.3985), 4326)::geography, 'Menú del día'),
+  ('0e000000-0000-4000-8000-000000000005', 'Tienda Doña Rosa (demo)', 'TIENDA', 'Torices',
+   ST_SetSRID(ST_MakePoint(-75.5340, 10.4300), 4326)::geography, 'Mercado básico')
+on conflict (id) do nothing;
+
+insert into users (id, role, full_name, email, trust_score, verified, available, redemption_point_id, merchant_id) values
+  ('0a000000-0000-4000-8000-000000000007', 'REDEMPTION_CASHIER', 'Cajera Punto Centro (demo)', 'canje@demo.plastesoro.co', 90, true, false,
+   '0d000000-0000-4000-8000-000000000002', null),
+  ('0a000000-0000-4000-8000-000000000008', 'MERCHANT', 'Fritos de la Esquina (demo)', 'aliado@demo.plastesoro.co', 90, true, false,
+   null, '0e000000-0000-4000-8000-000000000001')
+on conflict (email) do nothing;

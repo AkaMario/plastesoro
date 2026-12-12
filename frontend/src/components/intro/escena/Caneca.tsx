@@ -18,7 +18,7 @@ export const MODELO = "/modelos/caneca.glb";
 export const DRACO = "/draco/";
 
 // Piezas de la carcasa que se vuelven vidrio en rayos X (la puerta trasera no: se abre).
-const EXTERIOR = /^(Cuerpo_|Carcasa_|Labio_|Zocalo_|Logo_|Pantalla_|Boca_|LED_Escaneo|Camara_|Panel_Sensores)/;
+const EXTERIOR = /^(Cuerpo_|Carcasa_|Labio_|Zocalo_|Logo_|Pantalla_|Impresora_|Boca_|LED_Escaneo|Camara_|Panel_Sensores)/;
 
 /** Punto de cada parte en coordenadas de la caneca (glTF: Y arriba, frente hacia +Z). */
 export const PINES: Record<(typeof PARTES)[number]["id"], V3> = {
