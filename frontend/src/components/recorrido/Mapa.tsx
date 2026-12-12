@@ -42,8 +42,11 @@ const ESTILO: maplibregl.StyleSpecification = {
   layers: [{ id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -0.35 } }],
 };
 
-function cercano<T extends { lat: number; lng: number }>(lista: T[], a: { lat: number; lng: number }) {
-  return lista.reduce<T | null>((m, p) => (!m || metrosEntre(a, p) < metrosEntre(a, m) ? p : m), null);
+/** El más cercano a `a` que esté al menos a `minimo` metros (para que el trayecto se vea); si no hay, el más cercano. */
+function cercano<T extends { lat: number; lng: number }>(lista: T[], a: { lat: number; lng: number }, minimo = 0) {
+  const lejos = lista.filter((p) => metrosEntre(a, p) >= minimo);
+  const base = lejos.length ? lejos : lista;
+  return base.reduce<T | null>((m, p) => (!m || metrosEntre(a, p) < metrosEntre(a, m) ? p : m), null);
 }
 /** Arco suave entre dos puntos (para que el trayecto no sea una recta). */
 function arco(a: Sitio, b: Sitio, n = 64): [number, number][] {
@@ -81,9 +84,9 @@ export default function Mapa({ ruta, dur }: { ruta: Ruta; dur: number; id: strin
     const as = aliados.datos ?? [];
     const g = ns[0];
     const garita: Sitio = g ? { lat: g.lat, lng: g.lng, nombre: g.name, tipo: "garita" } : RESPALDO.garita;
-    const c = cercano(cs, garita);
+    const c = cercano(cs, garita, 900);
     const canje: Sitio = c ? { lat: c.lat, lng: c.lng, nombre: c.name, tipo: "canje" } : RESPALDO.canje;
-    const al = cercano(as, canje);
+    const al = cercano(as, canje, 400);
     const aliado: Sitio = al ? { lat: al.lat, lng: al.lng, nombre: al.name, tipo: "aliado" } : RESPALDO.aliado;
     const sitios: Record<Tipo, Sitio> = { garita, canje, aliado, punto2: RESPALDO.punto2, driver: RESPALDO.driver };
     const todos: Sitio[] = [
@@ -151,7 +154,16 @@ export default function Mapa({ ruta, dur }: { ruta: Ruta; dur: number; id: strin
       }
       const limites = new maplibregl.LngLatBounds();
       linea.forEach((c) => limites.extend(c));
-      m.fitBounds(limites, { padding: { top: 120, bottom: 220, left: 90, right: 90 }, maxZoom: 16, duration: 900 });
+      // deja libre la esquina de la ficha (abajo a la izquierda) y la tarjeta de arriba a la derecha
+      const { clientWidth: w, clientHeight: h } = m.getContainer();
+      const ancho = w > 900;
+      m.fitBounds(limites, {
+        padding: ancho
+          ? { top: Math.min(170, h * 0.2), bottom: Math.min(120, h * 0.15), left: Math.min(560, w * 0.42), right: 120 }
+          : { top: 150, bottom: Math.min(360, h * 0.45), left: 50, right: 50 },
+        maxZoom: 15.5,
+        duration: 900,
+      });
 
       const t0 = performance.now() + 900;
       const largo = Math.max(2, dur - 1) * 1000;
