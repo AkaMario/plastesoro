@@ -55,6 +55,28 @@ const OPS: Record<string, Op> = {
   'patch /users/{id}/availability': { summary: 'Disponibilidad del driver', body: { available: true } },
 
   // Wallet / ledger
+  // Recibos impresos, canje y bonos
+  'get /nodes/{id}/receipt': { summary: 'Recibo abierto de la garita: lo que lleva la persona que deposita (kg, valor en efectivo y en bono)' },
+  'post /nodes/{id}/receipt/close': {
+    summary: 'La persona elige efectivo o bono en la pantalla: se emite el recibo y vuelve lo que se imprime',
+    description: 'Solo la caneca (HMAC). Devuelve código, kg, valor, vencimiento (20 días) y los 3 puntos de canje más cercanos.',
+    body: { choice: 'CASH' },
+  },
+  'get /receipts': { summary: 'Listar recibos (por garita o estado)', query: { nodeId: { type: 'string' }, status: { type: 'string', example: 'ISSUED' }, limit: { type: 'integer' } } },
+  'get /receipts/{code}': { summary: 'Consulta pública de un recibo por código (R-XXXX-XXXX): estado, valor y vencimiento' },
+  'post /receipts/redeem': {
+    summary: 'Cobrar recibos en el punto de canje (todo o nada)',
+    description: 'REDEMPTION_CASHIER. Los de efectivo se pagan en caja; los de bono se juntan en un bono que vale 20 % más.',
+    body: { codes: ['R-7KQ4-M2XP', 'R-9HDT-3CWE'] },
+  },
+  'get /redemptions': { summary: 'Canjes del cajero (por defecto, los de hoy)', query: { today: { type: 'boolean' }, limit: { type: 'integer' } } },
+  'post /receipts/expire': { summary: 'Vencer recibos y bonos con más de 20 días (el valor vuelve a la plataforma)', body: {} },
+  'get /vouchers/{code}': { summary: 'Consulta pública de un bono por código (B-XXXX-XXXX)' },
+  'post /vouchers/{code}/redeem': { summary: 'El comercio aliado recibe un bono', description: 'MERCHANT: usa el comercio de su usuario.', body: {} },
+  'get /vouchers': { summary: 'Bonos recibidos por el comercio', query: { limit: { type: 'integer' } } },
+  'get /redemption-points': { summary: 'Puntos de canje activos con ubicación y horario (público, para el mapa)' },
+  'get /merchants': { summary: 'Comercios aliados que reciben bonos (público, para el mapa)' },
+
   'get /ledger/verify': { summary: 'Recalcula la cadena de hashes y la partida doble de todo el ledger' },
   'get /users/{id}/wallet': {
     summary: 'Billetera del usuario',

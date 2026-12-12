@@ -36,6 +36,8 @@ export const ROL_NOMBRE: Record<Rol, string> = {
   B2B_ADMIN: "Empresa",
   SYSTEM_NODE: "Garita",
   PLATFORM_ADMIN: "Admin Plastesoro",
+  REDEMPTION_CASHIER: "Punto de canje",
+  MERCHANT: "Comercio aliado",
 };
 
 export const POLIMERO: Record<Polimero, { nombre: string; ejemplo: string; color: string }> = {

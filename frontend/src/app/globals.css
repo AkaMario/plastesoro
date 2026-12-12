@@ -148,3 +148,17 @@ a {
   background: radial-gradient(circle, color-mix(in srgb, var(--c) 80%, transparent) 0%, color-mix(in srgb, var(--c) 35%, transparent) 45%, transparent 72%);
   mix-blend-mode: multiply;
 }
+
+/* Puntos de canje y comercios aliados en el mapa: mismo pin, otro color. */
+.marcadorPlastesoro.marcadorCanje::before {
+  background: var(--oro);
+  border-color: var(--marca);
+}
+.marcadorPlastesoro.marcadorCanje span,
+.marcadorPlastesoro.marcadorAliado span {
+  color: var(--marca);
+}
+.marcadorPlastesoro.marcadorAliado::before {
+  background: #fff;
+  border-color: var(--oro);
+}

@@ -43,7 +43,10 @@ test('la recolección se despacha al 80 % de llenado', () => {
 
 test('el ledger incluye ADVANCE y los tipos de cuenta', async () => {
   const { LEDGER_ENTRY_TYPES, LEDGER_ACCOUNT_KINDS, ZONE_MULTIPLIERS, ADVANCE_RATIO } = await import('../dist/index.js');
-  assert.deepEqual([...LEDGER_ENTRY_TYPES], ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT', 'PAYOUT_SETTLED', 'PAYOUT_REVERSAL']);
+  // Solo se agregan tipos al final (cambios aditivos): los existentes no cambian de lugar.
+  assert.deepEqual([...LEDGER_ENTRY_TYPES].slice(0, 7), ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT', 'PAYOUT_SETTLED', 'PAYOUT_REVERSAL']);
+  assert.ok(LEDGER_ENTRY_TYPES.includes('RECEIPT_HOLD') && LEDGER_ENTRY_TYPES.includes('VOUCHER_REDEEMED'));
+  assert.ok(LEDGER_ACCOUNT_KINDS.includes('RECIBOS_POR_PAGAR') && LEDGER_ACCOUNT_KINDS.includes('BONOS_POR_REDIMIR'));
   assert.ok(LEDGER_ACCOUNT_KINDS.includes('PAGOS_EN_TRANSITO'));
   assert.ok(LEDGER_ACCOUNT_KINDS.includes('EN_VALIDACION'));
   assert.equal(ZONE_MULTIPLIERS.CANO, 1.55);
@@ -96,4 +99,14 @@ test('la disputa se resuelve con reinspección y los retiros tienen ciclo cerrad
   assert.deepEqual([...PAYOUT_TRANSITIONS.PAID], []);
   assert.ok(PAYOUT_TRANSITIONS.PROCESSING.includes('FAILED'));
   assert.ok(ROLES.includes('PLATFORM_ADMIN'));
+});
+
+test('códigos de recibo y bono: formato corto y sin letras ambiguas', async () => {
+  const { formatReceiptCode, RECEIPT_CODE_REGEX, RECEIPT_TTL_DAYS, ROLES } = await import('../dist/index.js');
+  const r = formatReceiptCode('R', new Uint8Array([0, 1, 2, 3, 250, 251, 252, 253]));
+  assert.match(r, RECEIPT_CODE_REGEX);
+  assert.match(formatReceiptCode('B', new Uint8Array(8).fill(31)), /^B-ZZZZ-ZZZZ$/);
+  assert.equal(RECEIPT_CODE_REGEX.test('R-0O1I-AAAA'), false);
+  assert.equal(RECEIPT_TTL_DAYS, 20);
+  assert.ok(ROLES.includes('REDEMPTION_CASHIER') && ROLES.includes('MERCHANT'));
 });

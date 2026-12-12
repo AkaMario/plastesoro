@@ -252,7 +252,7 @@ export class LotsService {
         rejection_reason: b.reason ?? null,
       });
       const shares = await this.shares(c, lot.id);
-      await this.ledger.reversal(c, { lotId: lot.id, shares });
+      await this.ledger.reversal(c, { lotId: lot.id, shares, receiptHold: await this.receiptHold(c, lot.id) });
       // Penaliza solo a los infractores con evidencia; si no se indican, a todos un poco.
       if (b.offendingDepositIds?.length) {
         const r = await c.query(
@@ -304,7 +304,7 @@ export class LotsService {
       const orgCharge = lot.is_platform ? 0 : Math.round(kg * Number(lot.price_per_kg_cop));
 
       await this.ledger.release(c, {
-        lotId: lot.id, shares, ratio, driverId: payDriver ? lot.collected_by : null, driverFee,
+        lotId: lot.id, shares, receiptHold: await this.receiptHold(c, lot.id), ratio, driverId: payDriver ? lot.collected_by : null, driverFee,
         orgId: lot.organization_id, orgCharge,
       });
       if (!lot.is_platform) {
@@ -339,6 +339,15 @@ export class LotsService {
   }
 
   /** Retenido y adelantado por usuario en el lote. */
+  /** Valor de los depósitos anónimos (con recibo) del lote. */
+  private async receiptHold(c: Queryable, lotId: string): Promise<number> {
+    const r = await c.query(
+      `select coalesce(sum(value_cop), 0)::bigint as v from deposits where lot_id = $1 and accepted and receipt_id is not null`,
+      [lotId],
+    );
+    return Number(r.rows[0].v);
+  }
+
   private async shares(c: Queryable, lotId: string): Promise<UserLotShare[]> {
     const r = await c.query(
       `select user_id, sum(value_cop)::bigint as hold, sum(advance_cop)::bigint as advance

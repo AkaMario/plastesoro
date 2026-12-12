@@ -1,0 +1,119 @@
+/* Papel térmico de 58 mm: monoespaciada, negro sobre blanco, sin colores. */
+.tiquete {
+  width: 300px;
+  max-width: 100%;
+  padding: 20px 18px 24px;
+  background: #fffdf7;
+  color: #111;
+  font-family: var(--f-mono, ui-monospace, monospace);
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.55);
+  /* Borde dentado del corte de la impresora */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+.tiquete header {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.tiquete header strong {
+  font-size: 17px;
+  letter-spacing: 0.18em;
+}
+.tiquete header span {
+  font-size: 12px;
+}
+.tiquete hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px dashed #555;
+}
+.tiquete dl {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+.tiquete dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tiquete dt,
+.tiquete dd {
+  margin: 0;
+}
+.eleccion {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.valor {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+}
+.nota {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 11px;
+}
+.codigo {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+.codigo b {
+  font-size: 20px;
+  letter-spacing: 0.12em;
+}
+.barras {
+  width: 100%;
+  height: 52px;
+  fill: #111;
+}
+.sello {
+  margin: 10px auto 0;
+  width: fit-content;
+  padding: 2px 12px;
+  border: 2px solid #111;
+  font-weight: 700;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+.vence {
+  margin: 10px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+.titulo {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.tiquete ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.tiquete ul small {
+  display: block;
+}
+.tiquete footer {
+  text-align: center;
+  font-size: 11px;
+}
+
+@media print {
+  .tiquete {
+    width: 58mm;
+    box-shadow: none;
+    mask: none;
+    padding: 0;
+  }
+}

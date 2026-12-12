@@ -48,50 +48,217 @@
   align-items: center;
   gap: clamp(28px, 5vw, 72px);
 }
-.qr {
+/* ---------------------------------------------------------------- esperando depósito */
+.esperando {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 14px;
 }
-.qrCaja {
+.boca {
+  position: relative;
   display: grid;
   place-items: center;
-  width: clamp(230px, 26vw, 340px);
+  width: clamp(200px, 22vw, 290px);
   aspect-ratio: 1;
-  padding: 22px;
-  border-radius: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #02150e 55%, color-mix(in srgb, var(--crema) 10%, transparent) 56%);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--acento) 18%, transparent);
+}
+.boca i {
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  border: 3px solid var(--acento);
+  animation: latido 1.8s ease-in-out infinite;
+}
+@keyframes latido {
+  50% {
+    transform: scale(1.35);
+    opacity: 0.35;
+  }
+}
+.esperando small {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--crema) 65%, transparent);
+}
+
+/* ---------------------------------------------------------------- lo que lleva */
+.llevas {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.cuenta {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.cuenta small {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--crema) 65%, transparent);
+}
+.cuenta strong {
+  font-family: var(--f-titular);
+  font-size: clamp(56px, 8vw, 104px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--acento);
+  animation: sube 0.5s var(--curva);
+}
+@keyframes sube {
+  from {
+    transform: translateY(14px) scale(0.96);
+    opacity: 0.3;
+  }
+}
+.cuenta span {
+  font-size: 17px;
+  color: color-mix(in srgb, var(--crema) 80%, transparent);
+}
+.pregunta {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  gap: 18px;
+}
+.opcion {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 18px 22px;
+  border: 2px solid color-mix(in srgb, var(--crema) 22%, transparent);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--crema) 7%, transparent);
+  color: var(--crema);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s var(--curva), background 0.2s;
+}
+.opcion:hover:not(:disabled) {
+  transform: translateY(-3px);
+  background: color-mix(in srgb, var(--crema) 13%, transparent);
+}
+.opcion:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.opcion[data-bono] {
+  border-color: var(--oro);
+  background: color-mix(in srgb, var(--oro) 14%, transparent);
+}
+.opcion svg {
+  color: var(--acento);
+}
+.opcion[data-bono] svg {
+  color: var(--oro);
+}
+.opcion b {
+  font-size: 24px;
+}
+.opcion strong {
+  font-family: var(--f-titular);
+  font-size: 36px;
+  font-weight: 400;
+}
+.opcion small {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--crema) 70%, transparent);
+}
+.opcion em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--acento);
+}
+.extra {
+  position: absolute;
+  top: -14px;
+  right: 18px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--oro);
+  color: var(--marca);
+  font-weight: 800;
+  font-size: 14px;
+}
+.sigue {
+  margin: 0;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--crema) 65%, transparent);
+}
+.errorRecibo {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #e5484d 25%, transparent);
+}
+
+/* ---------------------------------------------------------------- recibo impreso */
+.salida {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-top: 8px;
+}
+.ranura {
+  width: 330px;
+  max-width: 100%;
+  height: 14px;
+  border-radius: 8px;
+  background: #02150e;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7);
+}
+.papel {
+  margin-top: -7px;
+  max-height: 62vh;
+  overflow: hidden;
+  animation: imprime 2.2s steps(22) both;
+}
+@keyframes imprime {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.reimprimir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 18px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
   background: var(--crema);
   color: var(--marca);
-  box-shadow:
-    0 0 0 10px color-mix(in srgb, var(--acento) 22%, transparent),
-    0 30px 80px -20px rgba(0, 0, 0, 0.6);
-  transition: opacity 0.3s;
+  font-weight: 700;
+  cursor: pointer;
 }
-.qrCaja[data-vencido] {
-  opacity: 0.35;
-}
-.qrSvg,
-.qrSvg svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.qrTiempo {
-  width: 70%;
-  height: 6px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--crema) 14%, transparent);
-  overflow: hidden;
-}
-.qrTiempo i {
-  display: block;
-  height: 100%;
-  background: var(--acento);
-  transition: width 0.5s linear;
-}
-.qr small {
-  font-size: 13px;
-  color: color-mix(in srgb, var(--crema) 60%, transparent);
+
+/* Al imprimir solo sale el tiquete. */
+@media print {
+  :global(body *) {
+    visibility: hidden;
+  }
+  .papel,
+  .papel * {
+    visibility: visible;
+  }
+  .papel {
+    position: absolute;
+    inset: 0 auto auto 0;
+    max-height: none;
+    animation: none;
+  }
 }
 
 .instrucciones h1 {
@@ -481,5 +648,8 @@
   }
   .instrucciones ol {
     justify-items: center;
+  }
+  .opciones {
+    grid-template-columns: 1fr;
   }
 }

@@ -95,6 +95,7 @@ export class NodesController {
 
   @Get(':id/events')
   @Roles('B2B_ADMIN', 'FLEET_OPERATOR', 'VALIDATOR_P2')
+  @NodeAccess()
   async events(@Param('id', ParseUUIDPipe) id: string, @Query() q: unknown) {
     if (!this.access.isRole('VALIDATOR_P2')) await this.access.assertNode(id);
     const f = parse(z.object({ type: z.enum(NODE_EVENT_TYPES).optional(), limit: z.coerce.number().int().min(1).max(500).optional() }), q);

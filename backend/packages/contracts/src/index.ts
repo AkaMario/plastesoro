@@ -64,7 +64,24 @@ export const WALLET_STATUS: Readonly<Record<LotState, 'EN VALIDACIÓN' | 'EN TR�
 };
 
 /** Movimientos del ledger inmutable de doble entrada (append-only). */
-export const LEDGER_ENTRY_TYPES = ['HOLD', 'ADVANCE', 'RELEASE', 'REVERSAL', 'PAYOUT', 'PAYOUT_SETTLED', 'PAYOUT_REVERSAL'] as const;
+export const LEDGER_ENTRY_TYPES = [
+  'HOLD',
+  'ADVANCE',
+  'RELEASE',
+  'REVERSAL',
+  'PAYOUT',
+  'PAYOUT_SETTLED',
+  'PAYOUT_REVERSAL',
+  /** Depósito anónimo: su valor queda por pagar en el recibo de la garita. */
+  'RECEIPT_HOLD',
+  /** Recibo cobrado en el punto de canje (efectivo, o pasa a bono). */
+  'RECEIPT_REDEEMED',
+  /** Bono usado en un comercio aliado. */
+  'VOUCHER_REDEEMED',
+  /** Recibo o bono vencido sin cobrar: el valor vuelve a la plataforma. */
+  'RECEIPT_EXPIRED',
+  'VOUCHER_EXPIRED',
+] as const;
 export type LedgerEntryType = (typeof LEDGER_ENTRY_TYPES)[number];
 
 /**
@@ -81,6 +98,10 @@ export const LEDGER_ACCOUNT_KINDS = [
   'PAGOS_SALIENTES',
   /** Retiros solicitados que el proveedor de pagos aún no confirma. */
   'PAGOS_EN_TRANSITO',
+  /** Valor de los recibos impresos que aún no se cobran. */
+  'RECIBOS_POR_PAGAR',
+  /** Valor de los bonos emitidos que aún no se usan en un comercio. */
+  'BONOS_POR_REDIMIR',
 ] as const;
 export type LedgerAccountKind = (typeof LEDGER_ACCOUNT_KINDS)[number];
 
@@ -120,6 +141,10 @@ export const ROLES = [
   'SYSTEM_NODE',
   /** Operación de Plastesoro: pasa todas las reglas de rol y de dueño del recurso. */
   'PLATFORM_ADMIN',
+  /** Cajero de un punto de canje: valida recibos y entrega efectivo o bonos. */
+  'REDEMPTION_CASHIER',
+  /** Comercio aliado (restaurante, café, tienda): valida los bonos. */
+  'MERCHANT',
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -342,3 +367,33 @@ export function displayedStreak(s: StreakState, today: string): { days: number; 
 export function nextStreakMilestone(currentDays: number): StreakMilestone | null {
   return STREAK_MILESTONES.find((m) => m.days > currentDays) ?? null;
 }
+
+// ───────────── Recibos y bonos ─────────────
+
+/** Qué elige la persona en la pantalla de la garita antes de imprimir el recibo. */
+export const RECEIPT_CHOICES = ['CASH', 'VOUCHER'] as const;
+export type ReceiptChoice = (typeof RECEIPT_CHOICES)[number];
+
+export const RECEIPT_STATUSES = ['OPEN', 'ISSUED', 'REDEEMED', 'EXPIRED'] as const;
+export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
+
+/** Días que tiene la persona para cobrar un recibo o usar un bono. */
+export const RECEIPT_TTL_DAYS = 20;
+export const VOUCHER_TTL_DAYS = 20;
+
+/** El bono vale este porcentaje más que el recibo: la diferencia la pone el comercio aliado. */
+export const VOUCHER_BONUS_PCT = 20;
+export function voucherValue(baseCop: number): number {
+  return Math.round((baseCop * (100 + VOUCHER_BONUS_PCT)) / 100);
+}
+
+/** Sin depósitos en este tiempo, la garita imprime sola el recibo abierto (elige efectivo). */
+export const RECEIPT_IDLE_SECONDS = 90;
+
+/** Código corto, sin letras ambiguas, para imprimir y dictar: «R-7KQ4-M2XP». */
+export const RECEIPT_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+export function formatReceiptCode(prefix: 'R' | 'B', random: Uint8Array): string {
+  const chars = Array.from(random.slice(0, 8), (b) => RECEIPT_CODE_ALPHABET[b % RECEIPT_CODE_ALPHABET.length]).join('');
+  return `${prefix}-${chars.slice(0, 4)}-${chars.slice(4, 8)}`;
+}
+export const RECEIPT_CODE_REGEX = /^[RB]-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;

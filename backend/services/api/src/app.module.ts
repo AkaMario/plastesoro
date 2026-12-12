@@ -18,6 +18,7 @@ import { LotsModule } from './lots/lots.module.js';
 import { NodesModule } from './nodes/nodes.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { PayoutsModule } from './payouts/payouts.module.js';
+import { ReceiptsModule } from './receipts/receipts.module.js';
 import { StreaksModule } from './streaks/streaks.module.js';
 
 @Module({
@@ -36,6 +37,7 @@ import { StreaksModule } from './streaks/streaks.module.js';
     KycModule,
     PayoutsModule,
     NotificationsModule,
+    ReceiptsModule,
   ],
   controllers: [HealthController],
   providers: [

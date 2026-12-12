@@ -42,7 +42,7 @@ bash scripts/ci-validar-modulo.sh backend/services/api
   Las pruebas no deben leer `.env`.
 - **Append-only:** nunca `UPDATE`/`DELETE` en `ledger_*`, `lot_events`, `rep_certificates`,
   `trust_events`, `inspections`, `admin_actions`, `node_events`, `payout_webhook_events`,
-  `user_streak_achievements`. Se corrige con un registro nuevo.
+  `user_streak_achievements`, `redemptions`, `receipt_events`. Se corrige con un registro nuevo.
 - **Dinero:** montos COP **enteros**, pesos en gramos. Solo `LedgerService.post()` escribe el ledger.
 - **Lotes:** toda transición vía `transitionLot()` de `@plastesoro/contracts` y con fila en `lot_events`.
 - **Contratos:** cambios en `backend/packages/contracts` solo **aditivos** (no renombrar ni quitar).

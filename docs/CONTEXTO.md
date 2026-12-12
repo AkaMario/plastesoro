@@ -18,8 +18,8 @@
 
 **Plastesoro** (nombre oficial del proyecto y la plataforma) es una infraestructura circular de
 recuperación de plástico en Cartagena. **Garita Circular** es el nombre de la caneca/nodo físico
-(~1.60 m, solar, con QR dinámico, cámara Edge AI, 3–4 bloques en cascada y puerta trasera con
-token).
+(~1.60 m, solar, con pantalla e impresora térmica de recibos, cámara Edge AI, 3–4 bloques en
+cascada y puerta trasera con token).
 
 **Problema:** el plástico de playas, caños y zonas turísticas no llega trazado a la industria
 transformadora (Mamonal) y las empresas obligadas por la **Ley REP** (Res. 1407/2018, Ley
@@ -30,20 +30,28 @@ sin trazabilidad.
 
 | Rol | Quién | Ruta del front |
 | :--- | :--- | :--- |
-| `CITIZEN` | Ciudadano / reciclador que deposita en la garita | `/app` |
+| `CITIZEN` | Ciudadano con cuenta (opcional: hoy todos depositan sin cuenta y reciben recibo) | `/app` (fuera de la navegación) |
 | `DRIVER` | Driver independiente de la red abierta (Nivel 2) | `/driver` |
 | `FLEET_OPERATOR` | Operador de flota propia de una empresa (Nivel 1) | `/driver` |
 | `VALIDATOR_P2` | Operario del Punto 2 (pesa y audita lotes) | `/p2` |
 | `B2B_ADMIN` | Empresa obligada REP que suscribe nodos | `/b2b` |
 | `PLATFORM_ADMIN` | Operación Plastesoro (identidad, retiros, zonas, facturación y bitácora) | `/admin` |
-| `SYSTEM_NODE` | La garita misma (firma HMAC, sin JWT) | — |
+| `REDEMPTION_CASHIER` | Cajero de un punto de canje (cobra recibos, entrega efectivo o bono) | `/canje` |
+| `MERCHANT` | Comercio aliado (restaurante, café, tienda) que recibe bonos | `/aliado` |
+| `SYSTEM_NODE` | La garita misma (firma HMAC, sin JWT) | `/garita/[nodo]` (kiosco) |
 
-**Flujo de punta a punta:** el ciudadano escanea el QR (token de 30 s) y abre una sesión de
-120 s → deposita, la caneca firma el evento con HMAC → la API crea un `HOLD` en escrow → al
+**Flujo de punta a punta (recibo impreso, sin celular ni cuenta):** la persona deposita, la
+caneca firma cada evento con HMAC y la API lo suma al **recibo abierto** de la garita (asiento
+`RECEIPT_HOLD`: escrow → `RECIBOS_POR_PAGAR`) → la pantalla muestra «Llevas $X» y la persona elige
+**efectivo** o **bono (+20 %)** → la garita imprime el recibo `R-XXXX-XXXX` (vence en 20 días; si se
+va sin elegir, a los 90 s sale como efectivo) → lo cobra en un **punto de canje** (efectivo al
+instante o un bono `B-XXXX-XXXX` para comercios aliados) → al
 80 % el bloque se sella en un lote con precinto `PS-…` → se despacha (flota propia o red abierta,
 batching ≤3 km, máx. 4 nodos) → el driver abre la puerta trasera con token de 120 s + geocerca
-100 m → entrega en Punto 2 → auditoría → `RELEASE` (split payment) o `REVERSAL` → el
-ciudadano retira (KYC + payout). Modelo financiero: [PROPUESTA-NEGOCIO.md](./PROPUESTA-NEGOCIO.md)
+100 m → entrega en Punto 2 → auditoría → `RELEASE` (split payment) o `REVERSAL`. El recibo se
+paga completo e inmediato: si el lote se rechaza, el fondo de la plataforma absorbe lo ya pagado.
+El flujo antiguo (QR + sesión + billetera + retiro con KYC) sigue en la API para quien tenga
+cuenta, pero la garita ya no muestra QR. Detalle en la sección 6, «Recibos, canje y bonos». Modelo financiero: [PROPUESTA-NEGOCIO.md](./PROPUESTA-NEGOCIO.md)
 (Modelo C v2.2).
 
 ## 2. Arquitectura acordada y estado real
@@ -133,9 +141,16 @@ ledger (suma cero, append-only, hash).
 `PAGOS_EN_TRANSITO`; trigger que valida el titular de cada cuenta; CHECK de depósito aceptado
 completo.
 
+**0004_recibos_canje_bonos.sql:** roles `REDEMPTION_CASHIER` y `MERCHANT`; `redemption_points`
+y `merchants` (PostGIS); `users.redemption_point_id` y `users.merchant_id`; `receipts` (uno
+`OPEN` por garita), `deposits.receipt_id` (un depósito aceptado tiene usuario **o** recibo),
+`redemptions`, `vouchers`, `receipt_events`; cuentas `RECIBOS_POR_PAGAR` y `BONOS_POR_REDIMIR` y
+los tipos de asiento `RECEIPT_*`/`VOUCHER_*`.
+
 **Append-only** (triggers prohíben UPDATE/DELETE/TRUNCATE): `ledger_transactions`,
 `ledger_postings`, `lot_events`, `rep_certificates`, `user_streak_achievements`, `trust_events`,
-`inspections`, `admin_actions`, `node_events`, `payout_webhook_events`. Los cambios se corrigen con
+`inspections`, `admin_actions`, `node_events`, `payout_webhook_events`, `redemptions`,
+`receipt_events`. Los cambios se corrigen con
 un asiento o evento nuevo, nunca editando.
 
 ## 6. Reglas de negocio que no se negocian
@@ -196,13 +211,41 @@ en `payout_webhook_events`.
 - `WOMPI`: adaptador al **sandbox** de Wompi Pagos a Terceros. Si detecta llaves o URL de
   producción lanza `LivePayoutsBlockedError` y la API no arranca, salvo `PAYOUTS_LIVE_ENABLED=true` (**no se activa**).
 
+### Recibos, canje y bonos (`src/receipts/`)
+
+- **Recibo** (`receipts`): los depósitos aceptados sin usuario van al recibo `OPEN` de la garita
+  (`ReceiptsService.openFor`/`addDeposit`). Cada uno asienta `RECEIPT_HOLD` (escrow →
+  `RECIBOS_POR_PAGAR`), así el `RELEASE`/`REVERSAL` del lote descuenta lo ya comprometido.
+  `POST /nodes/:id/receipt/close {choice: CASH|VOUCHER}` lo emite (`ISSUED`, vence en
+  `RECEIPT_TTL_DAYS`=20). Tras `RECEIPT_IDLE_SECONDS`=90 sin depósitos se emite solo como `CASH`.
+- **Código:** `R-XXXX-XXXX` / `B-XXXX-XXXX` (`formatReceiptCode`, alfabeto sin 0/O/1/I). Se imprime
+  en Code 39 (lo lee cualquier lector de caja); no hay QR.
+- **Canje** (`POST /receipts/redeem {codes[]}`, `REDEMPTION_CASHIER`): todo o nada. Los `CASH` se
+  pagan en caja (`RECEIPT_REDEEMED` → `PAGOS_SALIENTES`); los `VOUCHER` se juntan en **un** bono
+  que vale `voucherValue(base)` = base × 1,2 (`RECEIPT_REDEEMED` → `BONOS_POR_REDIMIR`).
+- **Bono** (`POST /vouchers/:code/redeem`, `MERCHANT`): Plastesoro le debe al comercio el valor
+  base (`VOUCHER_REDEEMED`); el 20 % extra lo pone el comercio como aliado.
+- **Vencimiento:** recibos y bonos sin cobrar a los 20 días vuelven a `INGRESOS`
+  (`RECEIPT_EXPIRED`/`VOUCHER_EXPIRED`), al consultarlos o con `POST /receipts/expire`.
+- Cajero y comercio salen del token (`users.redemption_point_id` / `merchant_id`); con
+  `AUTH_ENABLED=false` se aceptan `cashierId`/`pointId`/`merchantId` en el cuerpo.
+- Públicos: `GET /receipts/:code`, `GET /vouchers/:code`, `GET /redemption-points`, `GET /merchants`.
+
 ### Auth + RBAC
 
 `AUTH_ENABLED=false` (hoy): todo abierto con principal `open`. Con `true`:
 - Personas: `Authorization: Bearer <JWT de Supabase>` verificado con `jose` contra el JWKS
   (`${SUPABASE_URL}/auth/v1/.well-known/jwks.json`, issuer `${SUPABASE_URL}/auth/v1`, audience
   `authenticated`); HS256 opcional con `SUPABASE_JWT_SECRET`. El rol sale de `users`
-  (`auth_user_id = sub`). `POST /auth/link` crea el perfil `CITIZEN`.
+  (`auth_user_id = sub`). `POST /auth/link` crea el perfil `CITIZEN`. El personal (driver, P2,
+  empresa, cajero, comercio, operación) recibe su cuenta con `npm run auth:usuarios`
+  (`scripts/crear-usuarios-auth.mjs`): crea en Supabase Auth una cuenta confirmada por cada perfil
+  con correo y sin login, la vincula y deja las contraseñas en `usuarios-demo.local.txt`
+  (ignorado por git). Necesita `SUPABASE_SERVICE_ROLE_KEY` solo en el entorno del backend.
+- Front: con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `/entrar` pide correo y
+  contraseña (GoTrue REST, sin SDK) y el perfil sale de `GET /auth/me`; sin ellas, modo demo.
+- La pantalla de la garita llama a la API por `/api/garita` (ruta de Next que firma con
+  `NODE_HMAC_MASTER_KEY` del servidor; la llave nunca llega al navegador).
 - Canecas: `x-node-id`, `x-node-timestamp`, `x-node-signature` (HMAC de
   `nodeRequestSigningPayload`), un solo uso, ±300 s. Solo en rutas `@Roles('SYSTEM_NODE')` o
   `@NodeAccess()`.
@@ -213,6 +256,7 @@ en `payout_webhook_events`.
 
 - Proyecto `rhedtnyqcxxiuykiwvvo` (us-east-1), Postgres 17, PostGIS en `extensions`.
 - Migraciones **0001, 0002 y 0003 aplicadas** y registradas en `public.schema_migrations`.
+  **0004 (recibos) pendiente de aplicar** con `npm run migrate` + `npm run seed` (Session pooler).
 - Seed `seeds/cartagena.sql` cargado con IDs fijos:
 
 | Qué | ID |
@@ -225,6 +269,10 @@ en `payout_webhook_events`.
 | Operaria Punto 2 (VALIDATOR_P2) | `0a000000-0000-4000-8000-000000000004` |
 | Admin Bebidas (B2B_ADMIN) | `0a000000-0000-4000-8000-000000000005` |
 | Operación (PLATFORM_ADMIN) | `0a000000-0000-4000-8000-000000000006` |
+| Cajera Punto Centro (REDEMPTION_CASHIER), `canje@demo.plastesoro.co` | `0a000000-0000-4000-8000-000000000007` |
+| Fritos de la Esquina (MERCHANT), `aliado@demo.plastesoro.co` | `0a000000-0000-4000-8000-000000000008` |
+| 6 puntos de canje (Bocagrande, Centro, Getsemaní, Manga, Juan Angola, La Boquilla) | `0d000000-0000-4000-8000-00000000000{1..6}` |
+| 5 comercios aliados de demo (nombres ficticios) | `0e000000-0000-4000-8000-00000000000{1..5}` |
 | Nodos `CTG-BOC-01` … `CTG-BOQ-01` | `0b000000-0000-4000-8000-00000000000{1..6}` |
 
 - **RLS activo sin políticas: solo el backend (dueño de las tablas) accede.** Nunca exponer tablas
@@ -304,8 +352,12 @@ Resumen; detalle con motivos y alternativas en [DECISIONES.md](./DECISIONES.md).
 
 1. **Frontend** `frontend` (Next.js, Vercel): validar el despliegue de las zonas por rol siguiendo
    [FRONTEND.md](./FRONTEND.md).
-2. **Activar auth y login:** proveedores en Supabase, URLs de Vercel, vincular el primer
-   `PLATFORM_ADMIN`, login con supabase-js en el front, luego `AUTH_ENABLED=true` en Render.
+2. **Activar auth y login:** aplicar 0004 + seed, `npm run auth:usuarios` (con
+   `SUPABASE_SERVICE_ROLE_KEY`), poner `NEXT_PUBLIC_SUPABASE_*` y `NODE_HMAC_MASTER_KEY` en el
+   front, URLs de Vercel en Supabase y luego `AUTH_ENABLED=true` en Render. El login del front ya
+   está hecho.
+2b. **Recibos:** liquidación periódica a comercios aliados (hoy queda el saldo en el ledger, sin
+   pago), cuadre de caja del punto de canje contra un fondo asignado y reimpresión controlada.
 3. **Desplegar en Render** con el Blueprint `render.yaml`: cargar secretos (generados nuevos, no
    los de desarrollo), `DATABASE_URL` del Session pooler, `REQUIRE_SIGNED_DEPOSITS=true`.
 4. **Bucket `kyc`** privado y su política de Storage.
