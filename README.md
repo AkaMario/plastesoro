@@ -27,11 +27,11 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **346**
+Total de archivos rastreados en el repositorio: **349**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
-| `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (171 archivos) |
+| `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (174 archivos) |
 | `backend/services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (93 archivos) |
 | `backend/simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `backend/packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **346**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#39](https://github.com/AkaMario/plastesoro/pull/39) | feat(frontend): zonas prioritarias de residuos y puerta del reciclador | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#38](https://github.com/AkaMario/plastesoro/pull/38) | fix(frontend): la lista de garitas usa el endpoint público con auth activa | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#37](https://github.com/AkaMario/plastesoro/pull/37) | fix(frontend): alinear cifras de la landing al Modelo C v2.2 | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#36](https://github.com/AkaMario/plastesoro/pull/36) | ajustes de modelo | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **346**
 | [#32](https://github.com/AkaMario/plastesoro/pull/32) | docs: aclarar las llaves de Supabase y el estado de accesos | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#31](https://github.com/AkaMario/plastesoro/pull/31) | docs: agregar guía de accesos (login, usuarios y creación de cuentas) | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#30](https://github.com/AkaMario/plastesoro/pull/30) | Merge seguridad/recibos-canje-login en develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
-| [#29](https://github.com/AkaMario/plastesoro/pull/29) | feat: recibo impreso, punto de canje, bonos y login real por rol | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
