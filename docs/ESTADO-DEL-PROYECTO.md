@@ -28,7 +28,7 @@ Leyenda: ✅ hecho · 🟡 hecho pero sin probar con la base real · ⬜ falta �
 | Operario del Punto 2 | `/p2` | Computador | ✅ |
 | Empresa (y su operador de flota) | `/b2b` | Computador | ✅ |
 | Operación Plastesoro | `/admin` | Computador | ✅ |
-| Público | `/`, `/recibo/[código]`, `/verificar/[código]` | Web | ✅ |
+| Público | `/`, `/recorrido`, `/recibo/[código]`, `/verificar/[código]` | Web | ✅ |
 
 **Login**: `/entrar` muestra las puertas por rol; cada una lleva a la vista de inicio de sesión `/entrar/sesion`, donde se entra con correo y contraseña de Supabase.
 Si el front no tiene las llaves de Supabase, entra en **modo demo** (elegir un usuario de prueba).
@@ -48,6 +48,7 @@ frontend/ (Next.js, Vercel)  ──HTTP──▶  backend/services/api (NestJS, 
 
 | Parte | Estado |
 | :--- | :--- |
+| Recorrido visual `/recorrido`: tres historias con la garita y el punto de canje en 3D | ✅ |
 | Intro 3D con el modelo de la caneca (pantalla «Llevas», botones Dinero/Bono, impresora con recibo) | ✅ |
 | Garita: suma lo que llevas, elegir dinero o bono, recibo impreso con código de barras, simulador de hardware | ✅ |
 | Canje: escanear varios recibos, total, efectivo, bono impreso, canjes del día, mapa de puntos y aliados | ✅ |

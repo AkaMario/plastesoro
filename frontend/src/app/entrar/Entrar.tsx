@@ -4,7 +4,7 @@
 // ?siguiente=/driver/ruta resalta la puerta que corresponde y se conserva hasta después de entrar.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Banknote, Building2, Lock, Monitor, MonitorSmartphone, ScanLine, ShieldCheck, Smartphone, Store, Truck, type LucideIcon } from "lucide-react";
+import { ArrowRight, Banknote, Route, Building2, Lock, Monitor, MonitorSmartphone, ScanLine, ShieldCheck, Smartphone, Store, Truck, type LucideIcon } from "lucide-react";
 import Logo from "@/components/marca/Logo";
 import { Avatar, CajaError, Insignia } from "@/components/ui";
 import { PUERTAS, destinoPara, puertaDe, type Puerta } from "@/lib/demo";
@@ -45,6 +45,17 @@ export default function Entrar() {
           <li>El driver recoge el saco sellado</li>
           <li>Punto 2 lo audita y se liquida</li>
         </ol>
+        <Link href="/recorrido" className={s.recorrido}>
+          <span className={s.recorridoIcono}>
+            <Route size={24} />
+          </span>
+          <span className={s.recorridoTexto}>
+            <small>Para el jurado · sin iniciar sesión</small>
+            <strong>Ver el recorrido completo en 3D</strong>
+            <span>Del envase al pago: garita, punto de canje, driver, Punto 2 y empresa.</span>
+          </span>
+          <ArrowRight size={22} className={s.recorridoFlecha} />
+        </Link>
       </section>
 
       <section className={s.panel}>

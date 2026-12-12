@@ -52,7 +52,7 @@ function sombraHorneada() {
 // Prepara el modelo una sola vez por escena (useGLTF la comparte entre montajes, y en desarrollo
 // React ejecuta useMemo dos veces): clona los materiales de la carcasa y añade los contornos.
 const preparados = new WeakMap<THREE.Object3D, { vidrios: THREE.MeshStandardMaterial[]; contornos: THREE.LineBasicMaterial }>();
-function prepararModelo(scene: THREE.Object3D) {
+export function prepararModelo(scene: THREE.Object3D) {
   const previo = preparados.get(scene);
   if (previo) return previo;
   const vidrios: THREE.MeshStandardMaterial[] = [];
