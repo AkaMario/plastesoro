@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { NODE_EVENT_TYPES } from '@plastesoro/contracts';
 import { AccessService } from '../common/access.service.js';
 import { NodeAccess, Roles } from '../common/roles.js';
@@ -21,6 +21,17 @@ const createSchema = z.object({
     .max(4)
     .optional(),
 });
+
+const updateSchema = z
+  .object({
+    name: z.string().min(2).max(200).optional(),
+    lat: lat.optional(),
+    lng: lng.optional(),
+    zoneId: uuid.optional(),
+    reason: z.string().min(3).max(500).optional(),
+  })
+  .refine((b) => (b.lat === undefined) === (b.lng === undefined), 'lat y lng van juntas')
+  .refine((b) => b.name !== undefined || b.lat !== undefined || b.zoneId !== undefined, 'Nada que cambiar: envía name, lat/lng o zoneId');
 
 const telemetrySchema = z.object({
   batteryPct: z.number().min(0).max(100).optional(),
@@ -76,6 +87,15 @@ export class NodesController {
   @NodeAccess()
   get(@Param('id', ParseUUIDPipe) id: string) {
     return this.nodes.get(id);
+  }
+
+  /** Renombrar o mover la garita (recalcula la zona). Queda en la bitácora de administración. */
+  @Patch(':id')
+  @Roles('B2B_ADMIN')
+  async update(@Param('id', ParseUUIDPipe) id: string, @Body() body: unknown) {
+    const b = parse(updateSchema, body);
+    await this.access.assertNode(id);
+    return this.nodes.update(id, b);
   }
 
   @Post(':id/activate')

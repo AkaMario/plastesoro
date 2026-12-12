@@ -51,7 +51,7 @@ facturación por mes, certificados Ley REP (emitir, copiar enlace, ver público)
 Falta:
 
 - ✅ Sellar un bloque a mano (`POST /lots/:id/lock`) y abrir disputa desde la empresa (`POST /lots/:id/dispute`).
-- ⬜ Mover una caneca de lugar (la API no tiene `PATCH /nodes/:id` para la ubicación).
+- ✅ Mover o renombrar una caneca: `PATCH /nodes/:id` y botón «Mover o renombrar» en `/b2b/canecas/[id]` (recalcula la zona; bloqueado si hay una recolección pendiente).
 
 ### `/admin` · Operación ✅
 
