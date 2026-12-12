@@ -5,6 +5,7 @@ import type { Rol } from "./tipos";
 export const ORG_DEMO = "0f000000-0000-4000-8000-000000000001";
 
 export const USUARIOS_DEMO: { id: string; nombre: string; rol: Rol; quien: string }[] = [
+  { id: "0a000000-0000-4000-8000-000000000001", nombre: "Ana", rol: "CITIZEN", quien: "Recicla seguido: saldo, racha, mapa de canecas y retiros desde el celular." },
   { id: "0a000000-0000-4000-8000-000000000003", nombre: "Carlos", rol: "DRIVER", quien: "Recoge los bloques llenos y los lleva al Punto 2." },
   { id: "0a000000-0000-4000-8000-000000000004", nombre: "Operaria P2", rol: "VALIDATOR_P2", quien: "Pesa, audita y libera los pagos en el Punto 2." },
   { id: "0a000000-0000-4000-8000-000000000005", nombre: "Admin Bebidas", rol: "B2B_ADMIN", quien: "Bebidas del Caribe: canecas, flota y certificados Ley REP." },
@@ -38,6 +39,15 @@ export type Puerta = {
 };
 
 export const PUERTAS: Puerta[] = [
+  {
+    zona: "/app",
+    titulo: "Reciclador",
+    roles: ["CITIZEN"],
+    dispositivo: "Celular",
+    hace: "Para quien recicla seguido: ve su saldo y su racha, encuentra canecas y retira a Nequi o Daviplata.",
+    pantallas: ["Inicio", "Mapa", "Escanear", "Billetera", "Racha"],
+    lista: true,
+  },
   {
     zona: "/driver",
     titulo: "Driver",

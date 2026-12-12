@@ -149,6 +149,22 @@ a {
   mix-blend-mode: multiply;
 }
 
+/* Zonas prioritarias de residuos: número de la zona sobre el calor. */
+.marcadorRojo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #9b1d2c;
+  color: #fff;
+  font: 800 12px/1 system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: default;
+}
+
 /* Puntos de canje y comercios aliados en el mapa: mismo pin, otro color. */
 .marcadorPlastesoro.marcadorCanje::before {
   background: var(--oro);

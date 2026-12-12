@@ -7,6 +7,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { CARTAGENA } from "@/lib/ubicacion";
 
 export type PuntoMapa = { id: string; lat: number; lng: number; html: string; activo?: boolean; clase?: string };
+/** Punto de un mapa de calor: `peso` entre 0 y 1. */
+export type PuntoCalor = { lat: number; lng: number; peso: number };
 export type ZonaMapa = { id: string; nombre: string; area: GeoJSON.Geometry; color: string };
 
 const ESTILO: maplibregl.StyleSpecification = {
@@ -33,6 +35,7 @@ const ESTILO: maplibregl.StyleSpecification = {
 export default function Mapa({
   puntos,
   zonas = [],
+  calor,
   yo,
   onPunto,
   alClic,
@@ -41,6 +44,8 @@ export default function Mapa({
 }: {
   puntos: PuntoMapa[];
   zonas?: ZonaMapa[];
+  /** Capa de calor continua (verde → amarillo → rojo). */
+  calor?: PuntoCalor[];
   yo?: { lat: number; lng: number } | null;
   onPunto?: (id: string) => void;
   /** Clic en el mapa (no en un marcador): por ejemplo, para ubicar una caneca nueva. */
@@ -98,6 +103,52 @@ export default function Mapa({
     if (m.isStyleLoaded()) pintar();
     else m.once("load", pintar);
   }, [zonas]);
+
+  // Mapa de calor
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m) return;
+    const pintar = () => {
+      const datos: GeoJSON.FeatureCollection = {
+        type: "FeatureCollection",
+        features: (calor ?? []).map((p) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lng, p.lat] }, properties: { peso: p.peso } })),
+      };
+      // encuadra la capa la primera vez que llegan datos
+      if (encuadrar && !encuadrado.current && calor && calor.length > 1) {
+        encuadrado.current = true;
+        const b = new maplibregl.LngLatBounds();
+        calor.forEach((p) => b.extend([p.lng, p.lat]));
+        m.fitBounds(b, { padding: 40, maxZoom: 14, duration: 0 });
+      }
+      const fuente = m.getSource("calor") as maplibregl.GeoJSONSource | undefined;
+      if (fuente) fuente.setData(datos);
+      else {
+        m.addSource("calor", { type: "geojson", data: datos });
+        m.addLayer({
+          id: "calor",
+          type: "heatmap",
+          source: "calor",
+          paint: {
+            "heatmap-weight": ["get", "peso"],
+            "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 11, 1.1, 15, 2],
+            "heatmap-radius": ["interpolate", ["exponential", 2], ["zoom"], 11, 10, 13, 22, 15, 60],
+            "heatmap-opacity": 0.8,
+            "heatmap-color": [
+              "interpolate", ["linear"], ["heatmap-density"],
+              0, "rgba(0,0,0,0)",
+              0.15, "rgba(63,191,90,0.55)",
+              0.4, "#f4d35e",
+              0.65, "#ee964b",
+              0.85, "#d1495b",
+              1, "#9b1d2c",
+            ],
+          },
+        });
+      }
+    };
+    if (m.isStyleLoaded()) pintar();
+    else m.once("load", pintar);
+  }, [calor, encuadrar]);
 
   // Marcadores
   useEffect(() => {
