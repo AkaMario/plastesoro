@@ -101,34 +101,34 @@ export const PASOS = [
   },
 ] as const;
 
-/** Reparto de COP 2.400 por kg validado (supuesto del blueprint). */
+/** Reparto de COP 1.978 por kg bruto recibido (Modelo C v2.2: resina 1.173 + tarifa REP 805). */
 export const REPARTO = [
-  { t: "Usuario o reciclador", v: 900, c: "#6cc93a" },
-  { t: "Driver", v: 350, c: "#0d6b72" },
-  { t: "Punto 2", v: 250, c: "#5a8f7b" },
-  { t: "Comisiones", v: 100, c: "#a9b8a4" },
-  { t: "Reserva", v: 200, c: "#c9d3c0" },
-  { t: "Plataforma", v: 600, c: "#03301f" },
+  { t: "Usuario o reciclador", v: 894, c: "#6cc93a" },
+  { t: "Driver", v: 300, c: "#0d6b72" },
+  { t: "Punto 2 (ECA)", v: 195, c: "#5a8f7b" },
+  { t: "Reserva y dispersión", v: 75, c: "#a9b8a4" },
+  { t: "Provisión racha", v: 20, c: "#c9d3c0" },
+  { t: "Plataforma", v: 494, c: "#03301f" },
 ];
 
 export const GANADORES = [
   {
     t: "Quien recicla",
-    cifra: 900,
-    unidad: "COP por kg",
-    d: "Llevas el recibo a un punto de canje y te pagan en efectivo al instante, o te dan un bono 20 % mayor para restaurantes y tiendas del barrio.",
+    cifra: 894,
+    unidad: "COP por kg promedio",
+    d: "Llevas el recibo a un punto de canje y te pagan en efectivo al instante (hasta COP 953 en playa y 1.024 en caño), o un bono 20 % mayor en comercios aliados.",
   },
   {
     t: "El driver",
-    cifra: 350,
+    cifra: 300,
     unidad: "COP por kg",
     d: "Sin jefe fijo: la app te avisa qué canecas están llenas y a dónde llevar cada lote.",
   },
   {
     t: "La empresa",
-    cifra: 100,
+    cifra: 380,
     unidad: "mil COP por caneca al mes",
-    d: "Pone canecas donde las necesita, recibe plástico trazable y certificados para la Ley REP.",
+    d: "Pone canecas donde las necesita, recibe plástico trazable y evidencia auditable para la Ley REP.",
   },
 ];
 

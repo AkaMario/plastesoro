@@ -409,7 +409,7 @@ export default function Intro() {
     [["ORIGEN", "Playas · caños"], ["HOY", "Recogerlo no paga"]],
     [[...PARTES[parte].dato] as [string, string], ["PARTE", `${String(parte + 1).padStart(2, "0")} / 05`], ["VISTA", parte === 3 ? "Rayos X" : "Exterior"]],
     [["NODO", "CTG-BOC-01 · Bocagrande"], ["LOTE", pasoActual.estado], ["BILLETERA", pasoActual.billetera]],
-    [["POR KG VALIDADO", "COP 2.400"], ["CIFRAS", "Supuestos por validar"]],
+    [["POR KG VALIDADO", "COP 1.978"], ["CIFRAS", "Modelo C v2.2"]],
     [["CIUDAD", "Cartagena"], ["RETO", "Reciclo y gano"]],
   ][capitulo] as [string, string][];
   const R = 2 * Math.PI * 26;
@@ -637,7 +637,7 @@ export default function Intro() {
               </div>
               <div>
                 <dt>Ganas</dt>
-                <dd className={s.ganas}>{paso >= 4 ? "COP 900 / kg" : "pendiente"}</dd>
+                <dd className={s.ganas}>{paso >= 4 ? "COP 894 / kg" : "pendiente"}</dd>
               </div>
             </dl>
           </div>
@@ -676,7 +676,7 @@ export default function Intro() {
           </div>
           <div className={`${s.reparto} ${s.revelar}`} style={{ "--d": 6 } as React.CSSProperties}>
             <div className={s.repartoCab}>
-              <span>Así se reparten COP 2.400 por kg validado</span>
+              <span>Así se reparten COP 1.978 por kg validado</span>
             </div>
             <div className={s.repartoBarra}>
               {REPARTO.map((r, k) => (
