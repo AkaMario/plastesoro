@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **346**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#37](https://github.com/AkaMario/plastesoro/pull/37) | fix(frontend): alinear cifras de la landing al Modelo C v2.2 | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#36](https://github.com/AkaMario/plastesoro/pull/36) | ajustes de modelo | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#35](https://github.com/AkaMario/plastesoro/pull/35) | Merge branch 'develop' of https://github.com/AkaMario/plastesoro into develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#34](https://github.com/AkaMario/plastesoro/pull/34) | Merge pull request #33 from AkaMario/docs/accesos-supabase | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **346**
 | [#30](https://github.com/AkaMario/plastesoro/pull/30) | Merge seguridad/recibos-canje-login en develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#29](https://github.com/AkaMario/plastesoro/pull/29) | feat: recibo impreso, punto de canje, bonos y login real por rol | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-12 |
 | [#28](https://github.com/AkaMario/plastesoro/pull/28) | fix(frontend): pulir consola de operación y actualizar hoja de ruta | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
-| [#27](https://github.com/AkaMario/plastesoro/pull/27) | feat(frontend): completar la consola de Operación y los lotes de empresa | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
