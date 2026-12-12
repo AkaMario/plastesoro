@@ -27,7 +27,7 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **349**
+Total de archivos rastreados en el repositorio: **350**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
@@ -36,12 +36,13 @@ Total de archivos rastreados en el repositorio: **349**
 | `backend/simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `backend/packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
 | `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (15 archivos) |
-| `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (8 archivos) |
+| `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (9 archivos) |
 
 ### Historial automático de Pull Requests
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#41](https://github.com/AkaMario/plastesoro/pull/41) | ci: workflow que mantiene despierta la API de Render para la demo | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#40](https://github.com/AkaMario/plastesoro/pull/40) | fix(recorrido): trayecto visible en el mapa y letrero del local completo | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#39](https://github.com/AkaMario/plastesoro/pull/39) | feat(frontend): zonas prioritarias de residuos y puerta del reciclador | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#38](https://github.com/AkaMario/plastesoro/pull/38) | fix(frontend): la lista de garitas usa el endpoint público con auth activa | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **349**
 | [#34](https://github.com/AkaMario/plastesoro/pull/34) | Merge pull request #33 from AkaMario/docs/accesos-supabase | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#33](https://github.com/AkaMario/plastesoro/pull/33) | docs: actualizar la guía de accesos en develop | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#32](https://github.com/AkaMario/plastesoro/pull/32) | docs: aclarar las llaves de Supabase y el estado de accesos | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
-| [#31](https://github.com/AkaMario/plastesoro/pull/31) | docs: agregar guía de accesos (login, usuarios y creación de cuentas) | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
