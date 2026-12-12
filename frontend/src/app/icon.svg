@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Favicon de Plastesoro: la «P» de reciclaje del logo sobre verde profundo. -->
+  <rect width="64" height="64" rx="14" fill="#03301f"/>
+  <g transform="translate(9 4.5) scale(0.86)">
+    <path d="M11 58 V26 A16 16 0 1 1 29.6 41.8" fill="none" stroke="#6cc93a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M31.6 29.4 L35.6 54.2 L18.6 44.6 Z" fill="#6cc93a"/>
+  </g>
+</svg>
