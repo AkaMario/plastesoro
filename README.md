@@ -42,8 +42,9 @@ Total de archivos rastreados en el repositorio: **332**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [#30](https://github.com/AkaMario/plastesoro/pull/30) | Merge seguridad/recibos-canje-login en develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
+| [#32](https://github.com/AkaMario/plastesoro/pull/32) | docs: aclarar las llaves de Supabase y el estado de accesos | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#31](https://github.com/AkaMario/plastesoro/pull/31) | docs: agregar guía de accesos (login, usuarios y creación de cuentas) | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
+| [#30](https://github.com/AkaMario/plastesoro/pull/30) | Merge seguridad/recibos-canje-login en develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#29](https://github.com/AkaMario/plastesoro/pull/29) | feat: recibo impreso, punto de canje, bonos y login real por rol | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-12 |
 | [#28](https://github.com/AkaMario/plastesoro/pull/28) | fix(frontend): pulir consola de operación y actualizar hoja de ruta | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#27](https://github.com/AkaMario/plastesoro/pull/27) | feat(frontend): completar la consola de Operación y los lotes de empresa | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **332**
 | [#25](https://github.com/AkaMario/plastesoro/pull/25) | feat(agent): agregar dependencias iniciales y lockfile para codex-acp | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#24](https://github.com/AkaMario/plastesoro/pull/24) | fix(frontend): tolerar bloques sin polímero asignado en garita, mapa y B2B | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#23](https://github.com/AkaMario/plastesoro/pull/23) | fix(frontend): generar tipos de rutas antes de tsc en typecheck | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
-| [#22](https://github.com/AkaMario/plastesoro/pull/22) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
