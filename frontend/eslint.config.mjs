@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Binarios/vendor de terceros (decodificador Draco minificado).
+    "public/draco/**",
   ]),
 ]);
 

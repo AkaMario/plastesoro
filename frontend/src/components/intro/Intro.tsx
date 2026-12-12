@@ -329,7 +329,7 @@ export default function Intro() {
       acumulado += dy;
       const k = limitar(acumulado / 1000);
       setEmpuje(k);
-      if (k >= 1) entrar("/app");
+      if (k >= 1) entrar("/entrar");
     };
     const rueda = (e: WheelEvent) => empujar(e.deltaY);
     const tIni = (e: TouchEvent) => {

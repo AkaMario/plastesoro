@@ -54,3 +54,97 @@ a {
   background: var(--verde-hoja);
   color: var(--verde-profundo);
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Interfaz de las zonas (/app, /driver, /p2, /b2b, /admin). Misma paleta que la intro, en versión
+   de producto: fondo crema muy claro, tarjetas blancas, marca verde profundo y acento verde hoja.
+   --------------------------------------------------------------------------------------------- */
+:root {
+  --fondo: #f5f3ec;
+  --superficie: #ffffff;
+  --superficie-2: #efece3;
+  --superficie-3: #e6e2d6;
+  --borde: rgba(16, 35, 26, 0.09);
+  --borde-fuerte: rgba(16, 35, 26, 0.16);
+  --texto: #10231a;
+  --texto-2: rgba(16, 35, 26, 0.66);
+  --texto-3: rgba(16, 35, 26, 0.46);
+  --marca: #03301f;
+  --acento: #6cc93a;
+  --acento-claro: #9be06a;
+  --acento-osc: #2f8a1f;
+  --oro: #e2a93b;
+  --info: #0d6b72;
+  --info-suave: #dff0ef;
+  --exito: #2b7d1c;
+  --exito-suave: #e5f3dc;
+  --aviso: #9a5d07;
+  --aviso-suave: #fbefd6;
+  --peligro: #b3372e;
+  --peligro-suave: #fbe5e1;
+  --radio: 20px;
+  --sombra-1: 0 1px 2px rgba(3, 48, 31, 0.05), 0 4px 14px -6px rgba(3, 48, 31, 0.08);
+  --sombra-2: 0 2px 6px rgba(3, 48, 31, 0.06), 0 18px 40px -16px rgba(3, 48, 31, 0.22);
+}
+
+/* Marcadores del mapa (MapLibre los crea fuera de React; por eso van globales). */
+.marcadorPlastesoro {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 42px;
+  padding: 0 0 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 8px rgba(3, 48, 31, 0.35));
+}
+.marcadorPlastesoro::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 6px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg) scale(0.82);
+  background: var(--marca);
+  border: 3px solid var(--acento);
+}
+.marcadorPlastesoro span {
+  position: relative;
+  font: 800 12px/1 var(--f-texto), sans-serif;
+  color: var(--acento-claro);
+}
+.marcadorPlastesoro[data-activo] {
+  z-index: 2;
+}
+.marcadorPlastesoro[data-activo]::before {
+  transform: rotate(-45deg) scale(1.05);
+  background: var(--acento);
+  border-color: var(--marca);
+}
+.marcadorPlastesoro[data-activo] span {
+  color: var(--marca);
+}
+.marcadorYo {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2f7ff0;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 8px rgba(47, 127, 240, 0.22);
+}
+
+/* Celda del mapa de calor (inteligencia de ubicación). */
+.marcadorCalor {
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+.marcadorCalor i {
+  display: block;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 80%, transparent) 0%, color-mix(in srgb, var(--c) 35%, transparent) 45%, transparent 72%);
+  mix-blend-mode: multiply;
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, JetBrains_Mono, Manrope, Nunito } from "next/font/google";
 import "./globals.css";
+import Proveedores from "@/components/Proveedores";
 
 // Titulares editoriales (serif con itálica), texto de interfaz, cifras tipo instrumento y la marca.
 const fraunces = Fraunces({ variable: "--f-titular", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT"] });
@@ -21,7 +22,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${fraunces.variable} ${manrope.variable} ${mono.variable} ${nunito.variable}`}>
-      <body>{children}</body>
+      <body>
+        <Proveedores>{children}</Proveedores>
+      </body>
     </html>
   );
 }
