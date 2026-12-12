@@ -42,7 +42,7 @@ Total de archivos rastreados en el repositorio: **332**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [#34](https://github.com/AkaMario/plastesoro/pull/34) | Merge pull request #33 from AkaMario/docs/accesos-supabase | @AkaMario | Cambio visible en producto | 🟢 Abierto | 2026-12-12 |
+| [#34](https://github.com/AkaMario/plastesoro/pull/34) | Merge pull request #33 from AkaMario/docs/accesos-supabase | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#33](https://github.com/AkaMario/plastesoro/pull/33) | docs: actualizar la guía de accesos en develop | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#32](https://github.com/AkaMario/plastesoro/pull/32) | docs: aclarar las llaves de Supabase y el estado de accesos | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#31](https://github.com/AkaMario/plastesoro/pull/31) | docs: agregar guía de accesos (login, usuarios y creación de cuentas) | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
