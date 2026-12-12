@@ -20,20 +20,17 @@
 | Punto de canje | `canje@demo.plastesoro.co` | `/canje` |
 | Comercio aliado | `aliado@demo.plastesoro.co` | `/aliado` |
 
-## ¿Ya existen? No, todavía no
+## Estado de la puesta en marcha
 
-Hay que crearlos una vez, y lo hace **quien tiene la base de datos**:
+La migración `0004` y el seed ya se ejecutaron en Supabase. Los perfiles de la tabla `users` ya existen. En esta puesta en marcha queda pendiente crear y vincular sus cuentas de Supabase Auth y después activar `AUTH_ENABLED=true`.
 
-1. En `backend/services/api/.env`, poner:
-   - `DATABASE_URL`: el **Session pooler** de Supabase (puerto 5432) con la contraseña de la base.
-   - `SUPABASE_SERVICE_ROLE_KEY`: la llave `sb_secret_…`.
-2. Ejecutar, en este orden:
+1. En [el panel de Supabase del proyecto](https://supabase.com/dashboard/project/rhedtnyqcxxiuykiwvvo), **Connect → Session pooler** muestra la URL de conexión por el puerto `5432`. `DATABASE_URL` ya está configurada en el `.env` local de la API.
+2. En [Settings → API Keys](https://supabase.com/dashboard/project/rhedtnyqcxxiuykiwvvo/settings/api-keys), copia una llave de **Secret keys** (`sb_secret_…`) a `SUPABASE_SERVICE_ROLE_KEY` en `backend/services/api/.env`. El script la usa para administrar las cuentas en Supabase Auth.
+3. Ejecuta desde la raíz:
    ```bash
-   npm --prefix backend/services/api run migrate        # tablas nuevas (recibos, canje, bonos)
-   npm --prefix backend/services/api run seed           # usuarios, puntos de canje y comercios
-   npm --prefix backend/services/api run auth:usuarios  # crea las cuentas en Supabase Auth
+   npm --prefix backend/services/api run auth:usuarios
    ```
-3. Poner `AUTH_ENABLED=true` en ese mismo `.env` y reiniciar la API.
+4. Pon `AUTH_ENABLED=true` en ese mismo `.env` y reinicia la API.
 
 ## Contraseñas
 
@@ -47,11 +44,14 @@ Hay que crearlos una vez, y lo hace **quien tiene la base de datos**:
   npm --prefix backend/services/api run auth:usuarios -- --reset canje@demo.plastesoro.co
   ```
 
-## Para el front de cada uno
+## Llave pública del frontend
 
-Crear `frontend/.env.local` a partir de `frontend/.env.example` y llenar:
-- `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la llave `sb_publishable_…`).
-- `NODE_HMAC_MASTER_KEY` (la misma de la API).
+El navegador envía `NEXT_PUBLIC_SUPABASE_ANON_KEY` en el encabezado `apikey` al iniciar sesión o renovar la sesión en Supabase Auth. La llave identifica a la aplicación. El correo y la contraseña identifican a la persona, y la API de Plastesoro valida su token y consulta su rol.
+
+1. En [Settings → API Keys](https://supabase.com/dashboard/project/rhedtnyqcxxiuykiwvvo/settings/api-keys), copia **Publishable key** (`sb_publishable_…`).
+2. Guárdala como `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `frontend/.env.local` y reinicia el frontend. El nombre de la variable conserva `ANON_KEY` por compatibilidad con el código actual y acepta la llave pública moderna.
+
+En esta copia local ya se configuraron `NEXT_PUBLIC_SUPABASE_URL` y `NODE_HMAC_MASTER_KEY`. Para preparar otra copia, usa `frontend/.env.example` y asigna al `NODE_HMAC_MASTER_KEY` local el mismo valor que usa la API.
 
 Si el front no tiene esas llaves, la web abre en **modo demo** y se entra eligiendo un usuario de prueba, sin
 contraseña.
