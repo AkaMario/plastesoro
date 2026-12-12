@@ -56,8 +56,8 @@ function neon(c: CanvasRenderingContext2D, pintar: () => void, color = NEON) {
 export const PLACAS: Placa[] = [
   {
     nombre: "Placa_Letrero",
-    pos: [0.005, 0.33, -0.815],
-    tam: [1.17, 0.32],
+    pos: [0.005, 0.33, -0.765],
+    tam: [1.2, 0.34],
     ry: 0,
     ppm: 1800,
     dibujar: (c, w, h, f) => {
@@ -71,22 +71,31 @@ export const PLACAS: Placa[] = [
       c.strokeStyle = "rgba(185,255,176,0.18)";
       c.lineWidth = h * 0.012;
       c.stroke();
-      const alto = h * 0.5;
-      c.font = `900 ${alto * 0.95}px ${f.marca}`;
+      // logo: P + «lastesoro», medido para que quepa completo y centrado (80 % del ancho)
       const palabra = "lastesoro";
-      const anchoP = alto * 0.82;
-      const anchoTexto = c.measureText(palabra).width;
-      const x0 = (w - anchoP - anchoTexto) / 2;
-      const yBase = h * 0.6;
+      let tam = h * 0.42;
+      c.font = `900 ${tam}px ${f.marca}`;
+      const relP = 0.86; // ancho de la P respecto a la altura del texto
+      const hueco = 0.06;
+      const ancho = (t: number) => {
+        c.font = `900 ${t}px ${f.marca}`;
+        return t * (relP + hueco) + c.measureText(palabra).width;
+      };
+      tam = Math.min(tam, (tam * w * 0.8) / ancho(tam));
+      const total = ancho(tam);
+      const x0 = (w - total) / 2;
+      const yBase = h * 0.56;
+      c.textBaseline = "alphabetic";
       neon(c, () => {
-        simboloP(c, x0, yBase - alto * 0.95, alto * 1.06, NEON);
+        simboloP(c, x0, yBase - tam * 0.98, tam * 1.06, NEON);
         c.fillStyle = NEON;
-        c.fillText(palabra, x0 + anchoP, yBase);
+        c.fillText(palabra, x0 + tam * (relP + hueco), yBase);
       });
-      c.font = `800 ${h * 0.15}px ${f.marca}`;
+      c.font = `800 ${h * 0.12}px ${f.marca}`;
       c.textAlign = "center";
       c.fillStyle = "#eaf7ea";
-      c.fillText("P U N T O   D E   C A N J E", w / 2, h * 0.86);
+      c.letterSpacing = `${h * 0.03}px`;
+      c.fillText("PUNTO DE CANJE", w / 2, h * 0.84);
     },
   },
   {
@@ -155,12 +164,14 @@ export const PLACAS: Placa[] = [
   },
   {
     nombre: "Placa_ComoFunciona",
-    pos: [-0.927, 0.3, -0.014],
-    tam: [0.7, 0.24],
+    pos: [-0.926, 0.3, -0.014],
+    tam: [0.78, 0.3],
     ry: Math.PI / 2,
     ppm: 1800,
     dibujar: (c, w, h, f) => {
-      c.clearRect(0, 0, w, h);
+      // fondo del color de la pared: tapa por completo el letrero borroso del modelo
+      c.fillStyle = "#14583a";
+      c.fillRect(0, 0, w, h);
       // tablero blanco con pestaña verde
       c.fillStyle = "#f7f5ee";
       redondeado(c, 0, h * 0.14, w, h * 0.86, h * 0.07);
@@ -304,7 +315,8 @@ export function crearPlacas(anisotropia: number) {
     tex.anisotropy = anisotropia;
     const pintar = () => {
       const c = canvas.getContext("2d")!;
-      c.clearRect(0, 0, canvas.width, canvas.height);
+      // estado limpio en cada repintado (alineación, sombras, espaciado no se arrastran)
+      c.reset();
       p.dibujar(c, canvas.width, canvas.height, fuentes);
       tex.needsUpdate = true;
     };
@@ -312,7 +324,7 @@ export function crearPlacas(anisotropia: number) {
     pendientes.push(pintar);
     const malla = new THREE.Mesh(
       new THREE.PlaneGeometry(p.tam[0], p.tam[1]),
-      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: p.nombre === "Placa_ComoFunciona" }),
+      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, }),
     );
     malla.name = p.nombre;
     malla.position.set(...p.pos);
