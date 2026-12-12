@@ -1,19 +1,22 @@
 "use client";
 // Detalle de una caneca: bloques en vivo, datos, bitácora, mantenimiento y sus lotes.
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { MonitorSmartphone, Power, Wrench } from "lucide-react";
+import { MapPin, MonitorSmartphone, Move, Power, Wrench } from "lucide-react";
 import { api } from "@/lib/api";
 import { mutar, useConsulta } from "@/lib/consulta";
 import { useSesion } from "@/lib/sesion";
 import { cop, fecha, haceCuanto, num } from "@/lib/formato";
 import type { EventoNodo, Lote, Mantenimiento, Nodo } from "@/lib/tipos";
-import { Boton, CajaError, Campo, Encabezado, Esqueleto, Hoja, Selector, Tarjeta, useAccion } from "@/components/ui";
+import { Boton, CajaError, Campo, Encabezado, Entrada, Esqueleto, Hoja, Selector, Tarjeta, useAccion } from "@/components/ui";
 import { TablaLotes } from "@/components/consola/piezas";
 import { Bloques, InsigniaNodo, UltimaSenal } from "@/components/b2b/piezas";
 import c from "@/components/consola/consola.module.css";
 import s from "@/components/b2b/b2b.module.css";
+
+const Mapa = dynamic(() => import("@/components/mapa/Mapa"), { ssr: false, loading: () => <div style={{ height: 300 }} /> });
 
 const EVENTO: Record<EventoNodo["type"], string> = {
   REAR_DOOR_OPENED: "Puerta trasera abierta",
@@ -45,6 +48,7 @@ export default function Caneca() {
   const mant = useConsulta<Mantenimiento[]>(`/nodes/${id}/maintenance`, { cadaMs: 30000 });
   const lotes = useConsulta<Lote[]>(`/lots?nodeId=${id}&limit=50`, { cadaMs: 30000 });
   const [hoja, setHoja] = useState(false);
+  const [mover, setMover] = useState(false);
   const n = nodo.datos;
 
   const refrescar = () => {
@@ -132,6 +136,11 @@ export default function Caneca() {
                     Desactivar
                   </Boton>
                 )}
+                {admin && (
+                  <Boton variante="secundario" icono={<Move size={16} />} onClick={() => setMover(true)}>
+                    Mover o renombrar
+                  </Boton>
+                )}
                 <Boton variante="secundario" icono={<Wrench size={16} />} onClick={() => setHoja(true)}>
                   Abrir mantenimiento
                 </Boton>
@@ -170,6 +179,7 @@ export default function Caneca() {
             </div>
           </div>
           <HojaMantenimiento abierta={hoja} onCerrar={() => setHoja(false)} nodoId={n.id} />
+          {mover && <HojaMover onCerrar={() => setMover(false)} n={n} />}
         </>
       )}
     </div>
@@ -240,6 +250,55 @@ function HojaMantenimiento({ abierta, onCerrar, nodoId }: { abierta: boolean; on
         </label>
         <Boton ancho icono={<Wrench size={17} />} disabled={desc.trim().length < 3} cargando={abrir.enviando} onClick={() => abrir.ejecutar()}>
           Abrir mantenimiento
+        </Boton>
+      </div>
+    </Hoja>
+  );
+}
+
+/** Mover o renombrar la garita. La zona (y su multiplicador) se recalcula sola con el punto nuevo. */
+function HojaMover({ onCerrar, n }: { onCerrar: () => void; n: Nodo }) {
+  const inicial = { lat: Number(n.lat), lng: Number(n.lng) };
+  const [pos, setPos] = useState(inicial);
+  const [nombre, setNombre] = useState(n.name);
+  const [motivo, setMotivo] = useState("");
+  const movida = Math.abs(pos.lat - inicial.lat) > 1e-6 || Math.abs(pos.lng - inicial.lng) > 1e-6;
+  const renombrada = nombre.trim() !== n.name && nombre.trim().length >= 2;
+  const guardar = useAccion(
+    async () => {
+      await api.patch(`/nodes/${n.id}`, {
+        ...(renombrada ? { name: nombre.trim() } : {}),
+        ...(movida ? { lat: pos.lat, lng: pos.lng } : {}),
+        ...(motivo.trim().length >= 3 ? { reason: motivo.trim() } : {}),
+      });
+      mutar(`/nodes/${n.id}`);
+      mutar("/nodes?");
+      onCerrar();
+    },
+    { ok: "Caneca actualizada: la zona se recalculó con la nueva ubicación" },
+  );
+  return (
+    <Hoja abierta onCerrar={onCerrar} titulo="Mover o renombrar">
+      <div className={s.form}>
+        <div style={{ height: 300, borderRadius: 14, overflow: "hidden" }}>
+          <Mapa puntos={[{ id: n.id, lat: pos.lat, lng: pos.lng, html: "<span>●</span>", activo: true }]} alClic={setPos} />
+        </div>
+        <Campo etiqueta="Ubicación" ayuda="Toca el mapa para elegir el punto nuevo.">
+          <span className={c.mono} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <MapPin size={15} /> {pos.lat.toFixed(5)}, {pos.lng.toFixed(5)}
+          </span>
+        </Campo>
+        <Campo etiqueta="Nombre">
+          <Entrada value={nombre} onChange={(e) => setNombre(e.target.value)} />
+        </Campo>
+        <Campo etiqueta="Motivo (queda en la bitácora)">
+          <Entrada value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej. la junta del barrio pidió moverla al parque" />
+        </Campo>
+        <p className={c.tenue} style={{ margin: 0 }}>
+          No se puede mover si tiene una recolección pendiente: el driver la busca en la ubicación actual.
+        </p>
+        <Boton ancho icono={<Move size={17} />} disabled={!movida && !renombrada} cargando={guardar.enviando} onClick={() => guardar.ejecutar()}>
+          Guardar cambios
         </Boton>
       </div>
     </Hoja>

@@ -130,6 +130,56 @@ export class NodesService {
     return this.get(id);
   }
 
+  /**
+   * Cambia el nombre, la ubicación o la zona de una garita. Si se mueve y no se indica zona, la zona
+   * se recalcula con PostGIS (la de mayor multiplicador que cubra el punto nuevo). No se puede mover
+   * con una recolección pendiente: el driver va con la geocerca de la ubicación anterior.
+   */
+  async update(nodeId: string, b: { name?: string; lat?: number; lng?: number; zoneId?: string; reason?: string }) {
+    const moving = b.lat !== undefined && b.lng !== undefined;
+    await this.db.tx(async (c) => {
+      const before = (await c.query(
+        `select n.name, n.zone_id, ST_Y(n.location::geometry) as lat, ST_X(n.location::geometry) as lng
+           from nodes n where n.id = $1 for update`,
+        [nodeId],
+      )).rows[0];
+      if (!before) throw new NotFoundException('Nodo no encontrado');
+      if (moving) {
+        const pendiente = (await c.query(
+          `select 1 from pickup_orders where $1 = any(node_ids) and status in ('PENDING','ASSIGNED','IN_PROGRESS')
+           union all
+           select 1 from lots where node_id = $1 and state = 'BLOCK_LOCKED_AWAITING_PICKUP'
+           limit 1`,
+          [nodeId],
+        )).rowCount;
+        if (pendiente) throw new ConflictException('La garita tiene una recolección pendiente: muévela cuando el driver la recoja');
+      }
+      const after = (await c.query(
+        `update nodes n set
+            name = coalesce($2, n.name),
+            location = case when $5 then ST_SetSRID(ST_MakePoint($4, $3), 4326)::geography else n.location end,
+            zone_id = case
+              when $6::uuid is not null then $6::uuid
+              when $5 then (select z.id from zones z where ST_Covers(z.area, ST_SetSRID(ST_MakePoint($4, $3), 4326)) order by z.multiplier desc limit 1)
+              else n.zone_id end
+          where n.id = $1
+          returning n.name, n.zone_id, ST_Y(n.location::geometry) as lat, ST_X(n.location::geometry) as lng`,
+        [nodeId, b.name ?? null, b.lat ?? null, b.lng ?? null, moving, b.zoneId ?? null],
+      )).rows[0];
+      const movedMeters = moving
+        ? Math.round(Number((await c.query(
+            `select ST_Distance(ST_SetSRID(ST_MakePoint($2, $1), 4326)::geography, ST_SetSRID(ST_MakePoint($4, $3), 4326)::geography) as d`,
+            [before.lat, before.lng, after.lat, after.lng],
+          )).rows[0].d))
+        : 0;
+      await this.audit.record(c, {
+        action: moving ? 'node.relocate' : 'node.update', table: 'nodes', id: nodeId,
+        before, after: { ...after, movedMeters, reason: b.reason ?? null },
+      });
+    });
+    return this.get(nodeId);
+  }
+
   list(f: { organizationId?: string | null; status?: string }) {
     return this.db.query(
       `select ${NODE_COLS} from nodes n left join zones z on z.id = n.zone_id

@@ -174,6 +174,11 @@ const OPS: Record<string, Op> = {
   'get /nodes': { summary: 'Listar nodos', query: { organizationId: { type: 'string' }, status: { type: 'string', example: 'ACTIVE' } } },
   'post /nodes/qr/claim': { summary: 'El usuario escanea el QR: abre sesión de 120 s en el nodo', body: { token: '<token del QR>', userId: ID } },
   'get /nodes/{id}': { summary: 'Detalle del nodo con bloques, zona y multiplicador' },
+  'patch /nodes/{id}': {
+    summary: 'Renombrar o mover la garita (recalcula la zona y su multiplicador)',
+    description: 'lat y lng van juntas. Si no se envía zoneId, la zona se recalcula con PostGIS. 409 si la garita tiene una recolección pendiente. Queda en admin_actions (node.relocate / node.update) con la distancia movida.',
+    body: { lat: 10.4236, lng: -75.5478, reason: 'La junta del barrio pidió moverla junto al parque' },
+  },
   'post /nodes/{id}/activate': { summary: 'Activar nodo (genera cargo SETUP)' },
   'post /nodes/{id}/status': { summary: 'Cambiar estado del nodo', body: { status: 'MAINTENANCE' } },
   'get /nodes/{id}/events': { summary: 'Bitácora de la garita (sellados, vaciados, puerta trasera, rechazos, batería)', query: { type: { type: 'string', example: 'REAR_DOOR_OPENED' }, limit: { type: 'integer' } } },
