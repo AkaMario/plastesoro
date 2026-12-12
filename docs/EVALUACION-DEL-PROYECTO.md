@@ -20,7 +20,7 @@ Leyenda: ✅ hecho · 🟡 parcial o sin probar con la base real · ⬜ falta ·
 | Consola empresa B2B y certificado Ley REP | ✅ | 14 pantallas; verificación pública del certificado. |
 | Login real con roles | 🟡 | Vista de inicio de sesión lista; faltan cuentas en Supabase y `AUTH_ENABLED=true`. |
 | Operación `/admin` | ✅ | Identidad, retiros, zonas, facturación y bitácora. |
-| **Ver el proceso completo de forma visual (simulación)** | ⬜ | Cada zona muestra su parte; no hay una vista que cuente el recorrido entero. Ver §5. |
+| **Ver el proceso completo de forma visual (simulación)** | ✅ | `/recorrido`: tres historias paso a paso con la garita y el punto de canje en 3D. Ver §5. |
 | Despliegue (Render + Vercel) | ⬜ | Documentado, no hecho. |
 
 ## 2. Lo establecido, punto por punto
@@ -114,7 +114,7 @@ Todo el guion se puede hacer, pero **saltando entre 6 pantallas y 5 usuarios**. 
 3. Commits y PR (backend en rama `seguridad/…`).
 
 **Para que la demo se entienda (muy recomendado)**
-4. Vista de **simulación del recorrido completo** con el modelo 3D (§5).
+4. ✅ Vista de **simulación del recorrido completo** (`/recorrido`).
 
 **Después de la demo**
 5. Liquidación a comercios y caja de puntos de canje.
@@ -122,13 +122,13 @@ Todo el guion se puede hacer, pero **saltando entre 6 pantallas y 5 usuarios**. 
 7. Tiempo real, subida de archivos, rutas optimizadas, hardware y MQTT, pagos reales.
 8. Pruebas end-to-end, accesibilidad y rendimiento en celulares.
 
-## 5. Ver el proceso de forma visual: diagnóstico y propuesta
+## 5. Ver el proceso de forma visual (`/recorrido`, hecho)
 
 **Hoy:** el proceso existe y funciona, pero repartido. Se ve un pedazo en cada zona (garita,
 canje, aliado, driver, Punto 2, empresa) y para seguirlo hay que cambiar de usuario. La intro 3D
 explica las partes de la caneca, no el recorrido.
 
-**Propuesta: `/recorrido`**, una vista pública con el modelo 3D que ya existe y tres historias:
+**`/recorrido`** es una vista pública con el modelo 3D que ya existe y tres historias:
 
 1. **Quien recicla:** mete botellas → la pantalla suma «Llevas» → elige dinero o bono → sale el
    recibo → mapa hasta el punto de canje → cobra (o usa el bono en un restaurante).
@@ -138,6 +138,13 @@ explica las partes de la caneca, no el recorrido.
 3. **Comercial:** el comercio recibe el bono → Plastesoro le liquida → la empresa paga la
    suscripción → qué gana cada actor (cifras del modelo de negocio).
 
-Cada paso con botón «siguiente», y dos modos: **narrado** (animación con datos de ejemplo, ideal
-para la presentación) y **en vivo** (dispara las llamadas reales al API y enlaza a la pantalla de
-cada rol donde ese paso aparece).
+Cada paso tiene «Siguiente», reproducción automática (teclas ← → y espacio) y un enlace al **módulo real**
+del rol donde ese paso ocurre de verdad. Usa datos de ejemplo para que la presentación siempre salga bien.
+
+**Modelos:** la garita (`frontend/public/modelos/caneca.glb`) y el punto de canje
+(`frontend/public/modelos/punto_canje.glb`, 1,4 MB). El punto de canje sale de un modelo generado por IA
+(una malla de 1M de triángulos) que `blender/preparar_punto_canje.py` separa por zonas en colecciones
+(Estructura, Muebles, Mostrador, Personas, Animables), reduce a ~120k triángulos y exporta con Draco.
+Se pinta sin luces porque la iluminación ya viene horneada en su textura.
+
+**Pendiente opcional:** modo «en vivo» que haga las llamadas reales al API desde cada paso.

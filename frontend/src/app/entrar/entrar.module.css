@@ -579,3 +579,92 @@
   .sesion { grid-template-columns: 1fr; }
   .sesionArte { display: none; }
 }
+
+/* ---------- acceso destacado al recorrido 3D (panel de marca) ---------- */
+.recorrido {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--acento) 0%, color-mix(in srgb, var(--acento) 70%, #fff) 100%);
+  color: #06281a;
+  text-decoration: none;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 55%, transparent), 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+  animation: latido 2.6s ease-in-out infinite;
+  transition: transform 0.2s;
+}
+.recorrido:hover {
+  transform: translateY(-2px);
+}
+@keyframes latido {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 55%, transparent), 0 18px 40px -16px rgba(0, 0, 0, 0.55); }
+  60% { box-shadow: 0 0 0 12px transparent, 0 18px 40px -16px rgba(0, 0, 0, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recorrido { animation: none; }
+}
+.recorridoIcono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: #06281a;
+  color: var(--acento);
+}
+.recorridoTexto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.recorridoTexto small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.recorridoTexto strong {
+  font-family: var(--f-titular);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.1;
+}
+.recorridoTexto span {
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0.8;
+}
+.recorridoFlecha {
+  flex: none;
+  margin-left: auto;
+}
+
+/* ---------- puertas sin scroll en escritorio: dos columnas compactas ---------- */
+@media (min-width: 900px) {
+  .pantalla { height: 100dvh; overflow: hidden; }
+  .panel {
+    max-width: 680px;
+    gap: 14px;
+    padding-block: clamp(20px, 3vh, 40px);
+    overflow-y: auto;
+  }
+  .panelCabeza h2 { margin: 10px 0 4px; }
+  .puertas {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .puertas .puertaCabeza {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .puertas .puertaTexto small,
+  .puertas .ruta {
+    display: none;
+  }
+  .marca { gap: 22px; }
+  .pasos { gap: 7px; }
+}

@@ -107,3 +107,13 @@ src/components/mapa       MapLibre + OpenStreetMap
   `POST /nodes/:id/rear-door/verify` como lo haría la cerradura.
 - **Huecos del backend que afectan al front:** con el login encendido, CITIZEN no puede leer `GET /lots/:id`
   (el seguimiento del lote funciona hoy porque todo está abierto); la foto del KYC espera el bucket `kyc` y el login.
+
+
+## Recorrido visual (`/recorrido`)
+
+Cuenta el proceso completo en tres historias (quien recicla, logística y empresa, dinero) con la garita y el
+punto de canje en 3D. Para regenerar el modelo del punto de canje desde el GLB original:
+
+```bash
+blender -b -P blender/preparar_punto_canje.py -- ruta/a/recycling_kiosk.glb
+```
