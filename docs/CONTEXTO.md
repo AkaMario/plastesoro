@@ -64,7 +64,7 @@ Diagrama oficial (FigJam): https://www.figma.com/board/1zeNsobnpiIu2xGBdIqnOq
 | API | NestJS 12 (ESM) en **Render**, Web Service `plastesoro-api` | Código completo en `backend/services/api`; `render.yaml` listo; **no desplegado** |
 | Worker | Mismo build, Background Worker `plastesoro-worker` (cola BullMQ + ingesta MQTT) | Código listo; no desplegado |
 | Runtime | **Runtime nativo de Node** en Render (Docker como opción futura) | `render.yaml` con `runtime: node` |
-| Base de datos | **Supabase** Postgres 17 + PostGIS (schema `extensions`) + Storage. Proyecto ref `rhedtnyqcxxiuykiwvvo`, región `us-east-1` | Migraciones 0001–0003 aplicadas, seed cargado |
+| Base de datos | **Supabase** Postgres 17 + PostGIS (schema `extensions`) + Storage. Proyecto ref `rhedtnyqcxxiuykiwvvo`, región `us-east-1` | Migraciones 0001–0004 aplicadas, seed cargado |
 | Cola / caché | Redis = **Render Key Value** `plastesoro-redis` (`noeviction`) | Definido en `render.yaml`. Sin `REDIS_URL` la cola corre en línea |
 | IoT | Canecas Raspberry Pi + SIM IoT **LTE-M** → broker MQTT administrado (**EMQX o HiveMQ**) por **TLS 8883**, certificado por caneca y **firma HMAC** en eventos de dinero | Worker ya suscribe tópicos y exige HMAC; falta broker real y certificados. Hoy se usa `backend/simulator/edge-bin-sim` |
 | Auth | Supabase Auth (JWT) + RBAC en la API; HMAC por petición para canecas | Implementado y probado, **apagado** (`AUTH_ENABLED=false`) |
@@ -255,8 +255,7 @@ en `payout_webhook_events`.
 ## 7. Estado de Supabase hoy
 
 - Proyecto `rhedtnyqcxxiuykiwvvo` (us-east-1), Postgres 17, PostGIS en `extensions`.
-- Migraciones **0001, 0002 y 0003 aplicadas** y registradas en `public.schema_migrations`.
-  **0004 (recibos) pendiente de aplicar** con `npm run migrate` + `npm run seed` (Session pooler).
+- Migraciones **0001 a 0004 aplicadas** y registradas en `public.schema_migrations`.
 - Seed `seeds/cartagena.sql` cargado con IDs fijos:
 
 | Qué | ID |
@@ -352,7 +351,7 @@ Resumen; detalle con motivos y alternativas en [DECISIONES.md](./DECISIONES.md).
 
 1. **Frontend** `frontend` (Next.js, Vercel): validar el despliegue de las zonas por rol siguiendo
    [FRONTEND.md](./FRONTEND.md).
-2. **Activar auth y login:** aplicar 0004 + seed, `npm run auth:usuarios` (con
+2. **Activar auth y login:** ejecutar `npm run auth:usuarios` (con
    `SUPABASE_SERVICE_ROLE_KEY`), poner `NEXT_PUBLIC_SUPABASE_*` y `NODE_HMAC_MASTER_KEY` en el
    front, URLs de Vercel en Supabase y luego `AUTH_ENABLED=true` en Render. El login del front ya
    está hecho.
