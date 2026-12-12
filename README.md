@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **284**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#24](https://github.com/AkaMario/plastesoro/pull/24) | fix(frontend): tolerar bloques sin polímero asignado en garita, mapa y B2B | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#23](https://github.com/AkaMario/plastesoro/pull/23) | fix(frontend): generar tipos de rutas antes de tsc en typecheck | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#22](https://github.com/AkaMario/plastesoro/pull/22) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#21](https://github.com/AkaMario/plastesoro/pull/21) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **284**
 | [#17](https://github.com/AkaMario/plastesoro/pull/17) | Merge pull request #16 from AkaMario/docs/contexto-codex | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#14](https://github.com/AkaMario/plastesoro/pull/14) | docs(negocio): aplicar la revisión de Jose al Modelo C v2.2 | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#13](https://github.com/AkaMario/plastesoro/pull/13) | Merge main en develop: PR #6 a #12, docs y CI | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
-| [#12](https://github.com/AkaMario/plastesoro/pull/12) | docs: PAGOS.md, login con supabase-js en FRONTEND.md y variables de auth y retiros | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
