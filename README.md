@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **298**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#28](https://github.com/AkaMario/plastesoro/pull/28) | fix(frontend): pulir consola de operación y actualizar hoja de ruta | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#27](https://github.com/AkaMario/plastesoro/pull/27) | feat(frontend): completar la consola de Operación y los lotes de empresa | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#26](https://github.com/AkaMario/plastesoro/pull/26) | fix(frontend): adaptar zonas móviles a escritorio, corregir intro y ledger vacío | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#25](https://github.com/AkaMario/plastesoro/pull/25) | feat(agent): agregar dependencias iniciales y lockfile para codex-acp | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **298**
 | [#21](https://github.com/AkaMario/plastesoro/pull/21) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#19](https://github.com/AkaMario/plastesoro/pull/19) | Merge branch 'develop' of https://github.com/AkaMario/plastesoro into develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#16](https://github.com/AkaMario/plastesoro/pull/16) | docs: contexto de traspaso (CONTEXTO, DECISIONES y AGENTS.md) para seguir con Codex | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
-| [#18](https://github.com/AkaMario/plastesoro/pull/18) | ci(verificar-main): reintentar una vez los fallos de infraestructura antes de avisar | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
