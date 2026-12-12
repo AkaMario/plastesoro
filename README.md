@@ -27,21 +27,23 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **189**
+Total de archivos rastreados en el repositorio: **284**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
-| `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (33 archivos) |
+| `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (127 archivos) |
 | `backend/services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (87 archivos) |
 | `backend/simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `backend/packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
-| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (11 archivos) |
+| `docs` | Blueprint técnico, modelo financiero, infografías y artefacto web | 🟢 Activo (12 archivos) |
 | `.github/workflows` | Automatización de PRs, README y vigilancia de `main` | 🟢 Activo (8 archivos) |
 
 ### Historial automático de Pull Requests
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#21](https://github.com/AkaMario/plastesoro/pull/21) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
+| [#22](https://github.com/AkaMario/plastesoro/pull/22) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#19](https://github.com/AkaMario/plastesoro/pull/19) | Merge branch 'develop' of https://github.com/AkaMario/plastesoro into develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#16](https://github.com/AkaMario/plastesoro/pull/16) | docs: contexto de traspaso (CONTEXTO, DECISIONES y AGENTS.md) para seguir con Codex | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#18](https://github.com/AkaMario/plastesoro/pull/18) | ci(verificar-main): reintentar una vez los fallos de infraestructura antes de avisar | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
@@ -50,8 +52,6 @@ Total de archivos rastreados en el repositorio: **189**
 | [#13](https://github.com/AkaMario/plastesoro/pull/13) | Merge main en develop: PR #6 a #12, docs y CI | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#12](https://github.com/AkaMario/plastesoro/pull/12) | docs: PAGOS.md, login con supabase-js en FRONTEND.md y variables de auth y retiros | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
 | [#11](https://github.com/AkaMario/plastesoro/pull/11) | docs(negocio): adoptar el Modelo C v2.2 como modelo financiero oficial | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
-| [#10](https://github.com/AkaMario/plastesoro/pull/10) | ci: unir solos también los cambios de automatización y corregir la falsa alarma de main | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
-| [#9](https://github.com/AkaMario/plastesoro/pull/9) | ci: borrar automáticamente la rama de cada PR unido (excepto main y develop) | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
