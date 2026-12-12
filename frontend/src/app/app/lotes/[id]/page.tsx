@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { MapPin, Scale, Tag } from "lucide-react";
 import { useConsulta } from "@/lib/consulta";
 import { useUsuario } from "@/lib/sesion";
-import { ESTADO_LOTE, POLIMERO, cop, fecha, peso } from "@/lib/formato";
+import { ESTADO_LOTE, cop, fecha, infoPolimero, peso } from "@/lib/formato";
 import type { EventoLote, Lote } from "@/lib/tipos";
 import { CajaError, Encabezado, Esqueleto, Fila, Lista, Tarjeta } from "@/components/ui";
 import { InsigniaLote, LineaLote } from "@/components/reciclador/piezas";
@@ -32,8 +32,8 @@ export default function SeguimientoLote() {
       ) : (
         <>
           <section className={s.loteCabeza}>
-            <span className={s.loteChip} style={{ background: POLIMERO[l.polymer].color }}>
-              {POLIMERO[l.polymer].nombre}
+            <span className={s.loteChip} style={{ background: infoPolimero(l.polymer).color }}>
+              {infoPolimero(l.polymer).nombre}
             </span>
             <p>{info?.detalle}</p>
             <div className={s.resumen3}>

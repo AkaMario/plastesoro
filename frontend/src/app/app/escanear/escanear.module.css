@@ -350,3 +350,133 @@
     margin-inline: auto;
   }
 }
+
+/* ---------------------------------------------------------------- celebración de insignia */
+.celebracion {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2, 31, 20, 0.72);
+  backdrop-filter: blur(10px);
+  animation: aparecerFondo 0.25s ease-out;
+}
+.celebracionCaja {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(400px, 100%);
+  padding: 32px 24px 24px;
+  border-radius: 30px;
+  text-align: center;
+  color: var(--crema);
+  background:
+    radial-gradient(80% 60% at 50% 10%, color-mix(in srgb, var(--acento) 34%, transparent), transparent 70%),
+    var(--marca);
+  border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent);
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  animation: entrarCelebracion 0.4s var(--curva);
+}
+.celebracionMedalla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--acento) 22%, transparent);
+  border: 2px solid var(--acento);
+  color: var(--acento);
+  box-shadow: 0 0 36px -4px color-mix(in srgb, var(--acento) 65%, transparent);
+}
+.celebracionEtiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--acento) 18%, transparent);
+  color: var(--acento);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.celebracionCaja h2 {
+  margin: 2px 0 0;
+  font-family: var(--f-titular);
+  font-weight: 500;
+  font-size: 30px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.celebracionCaja p {
+  margin: 0 0 10px;
+  max-width: 30ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--crema) 78%, transparent);
+}
+.celebracionCaja strong {
+  color: var(--crema);
+}
+.celebracionAcciones {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+.celebracionAcciones a {
+  background: color-mix(in srgb, var(--crema) 10%, transparent);
+  color: var(--crema);
+  border-color: color-mix(in srgb, var(--crema) 26%, transparent);
+}
+.celebracionAcciones a:hover {
+  background: color-mix(in srgb, var(--crema) 18%, transparent);
+}
+.celebracionChispas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.celebracionChispas span {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--acento);
+  opacity: 0;
+  animation: chispa 1.3s ease-out infinite;
+}
+.celebracionChispas span:nth-child(1) { --dx: -78px; --dy: -34px; animation-delay: 0s; }
+.celebracionChispas span:nth-child(2) { --dx: 82px; --dy: -28px; animation-delay: 0.15s; background: #fff; }
+.celebracionChispas span:nth-child(3) { --dx: -64px; --dy: 46px; animation-delay: 0.3s; }
+.celebracionChispas span:nth-child(4) { --dx: 68px; --dy: 50px; animation-delay: 0.45s; background: #f3c969; }
+.celebracionChispas span:nth-child(5) { --dx: -24px; --dy: -54px; animation-delay: 0.2s; background: #fff; }
+.celebracionChispas span:nth-child(6) { --dx: 30px; --dy: -50px; animation-delay: 0.35s; }
+@keyframes aparecerFondo {
+  from { opacity: 0; }
+}
+@keyframes entrarCelebracion {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+}
+@keyframes chispa {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(0.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebracion,
+  .celebracionCaja,
+  .celebracionChispas span {
+    animation: none;
+  }
+}

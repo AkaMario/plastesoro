@@ -19,7 +19,7 @@ Una sola app de Next.js con **una puerta por rol**. Todas usan la misma API y el
 | `/driver` | Driver (`DRIVER`) | Celular | ✅ |
 | `/p2` | Punto 2 (`VALIDATOR_P2`) | Computador o tablet | ✅ |
 | `/b2b` | Empresa (`B2B_ADMIN`) y flota (`FLEET_OPERATOR`) | Computador | ✅ |
-| `/admin` | Operación (`PLATFORM_ADMIN`, entra a todas) | Computador | ⬜ |
+| `/admin` | Operación (`PLATFORM_ADMIN`, entra a todas) | Computador | ✅ |
 | `/garita/[nodo]` | La caneca (`SYSTEM_NODE`) | Pantalla del kiosco | ✅ |
 | `/verificar/[código]` | Público | Web | ✅ |
 
@@ -46,18 +46,18 @@ facturación por mes, certificados Ley REP (emitir, copiar enlace, ver público)
 
 Falta:
 
-- ⬜ Sellar un bloque a mano (`POST /lots/:id/lock`) y abrir disputa desde la empresa (`POST /lots/:id/dispute`).
+- ✅ Sellar un bloque a mano (`POST /lots/:id/lock`) y abrir disputa desde la empresa (`POST /lots/:id/dispute`).
 - ⬜ Mover una caneca de lugar (la API no tiene `PATCH /nodes/:id` para la ubicación).
 
-### `/admin` · Operación (siguiente)
+### `/admin` · Operación ✅
 
-- ⬜ Estado del sistema (`GET /health`).
-- ⬜ Organizaciones, usuarios y roles.
-- ⬜ Confianza (trust) de un usuario: historial y recálculo.
-- ⬜ Cola de KYC: ver documento (URL firmada), aprobar o rechazar.
-- ⬜ Retiros: reintentar y completar en sandbox.
-- ⬜ Zonas con polígono y multiplicador.
-- ⬜ Facturación mensual (`POST /billing/run-monthly`) y bitácora de administración.
+- ✅ Estado del sistema (`GET /health`).
+- ✅ Organizaciones, usuarios y roles.
+- ✅ Confianza (trust) de un usuario: historial y recálculo.
+- ✅ Cola de KYC: ver documento (URL firmada), aprobar o rechazar.
+- ✅ Retiros: reintentar y completar en sandbox.
+- ✅ Zonas con polígono y multiplicador.
+- ✅ Facturación mensual (`POST /billing/run-monthly`) y bitácora de administración.
 
 ### Público
 
@@ -65,8 +65,8 @@ Falta:
 
 ### Pulido de lo que ya está
 
-- ⬜ Celebración al ganar una insignia de racha (capa sobre la sesión de depósito).
-- ⬜ Pantallas 404 y «sin acceso» con la marca.
+- ✅ Celebración al ganar una insignia de racha (capa sobre la sesión de depósito).
+- ✅ Pantallas 404 y «sin acceso» con la marca.
 - ⬜ Fotos de evidencia en la auditoría del Punto 2 y foto del documento en el KYC (esperan Storage y login).
 - ⬜ Nombres de los recicladores en la auditoría (hoy se ve `···abc123`; falta un endpoint o un join).
 - 🟡 Probar **todo** contra la API real con el seed (hasta ahora se verificó con una API simulada).

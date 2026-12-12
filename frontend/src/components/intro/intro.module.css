@@ -1226,6 +1226,8 @@
   }
   .texto.centro {
     background: none;
+    backdrop-filter: none;
+    border: none;
     padding: 0;
   }
   .estados,
@@ -1248,13 +1250,25 @@
     align-items: center;
     padding: 88px 18px 44px;
   }
+  .intro[data-cap="4"] .lecturas,
   .intro[data-cap="5"] .lecturas {
     display: none;
   }
   .lecturas {
     bottom: 18px;
     left: 18px;
-    gap: 16px;
+    right: 18px;
+    gap: 12px;
+  }
+  .lecturas div {
+    min-width: 0;
+  }
+  .lecturas span {
+    display: block;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .lecturas div:nth-child(n + 3) {
     display: none;
