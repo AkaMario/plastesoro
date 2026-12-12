@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **350**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#42](https://github.com/AkaMario/plastesoro/pull/42) | ci: mantener la API despierta solo de 6:00 a. m. a 8:00 p. m. (Bogotá) | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#41](https://github.com/AkaMario/plastesoro/pull/41) | ci: workflow que mantiene despierta la API de Render para la demo | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#40](https://github.com/AkaMario/plastesoro/pull/40) | fix(recorrido): trayecto visible en el mapa y letrero del local completo | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#39](https://github.com/AkaMario/plastesoro/pull/39) | feat(frontend): zonas prioritarias de residuos y puerta del reciclador | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **350**
 | [#35](https://github.com/AkaMario/plastesoro/pull/35) | Merge branch 'develop' of https://github.com/AkaMario/plastesoro into develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#34](https://github.com/AkaMario/plastesoro/pull/34) | Merge pull request #33 from AkaMario/docs/accesos-supabase | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#33](https://github.com/AkaMario/plastesoro/pull/33) | docs: actualizar la guía de accesos en develop | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
-| [#32](https://github.com/AkaMario/plastesoro/pull/32) | docs: aclarar las llaves de Supabase y el estado de accesos | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
