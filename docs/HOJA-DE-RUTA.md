@@ -65,7 +65,7 @@ Falta:
 
 ### Pulido de lo que ya está
 
-- ⬜ Celebración al ganar una insignia de racha (capa sobre la sesión de depósito).
+- ✅ Celebración al ganar una insignia de racha (capa sobre la sesión de depósito).
 - ⬜ Pantallas 404 y «sin acceso» con la marca.
 - ⬜ Fotos de evidencia en la auditoría del Punto 2 y foto del documento en el KYC (esperan Storage y login).
 - ⬜ Nombres de los recicladores en la auditoría (hoy se ve `···abc123`; falta un endpoint o un join).

@@ -6,12 +6,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import jsQR from "jsqr";
-import { Camera, CameraOff, CheckCircle2, Keyboard, MapPin, Sparkles, Timer, XCircle } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, Flame, Gem, Keyboard, MapPin, Shell, Sparkles, Sprout, Timer, Trees, Trophy, Turtle, Waves, XCircle, type LucideIcon } from "lucide-react";
 import { api, mensajeDe } from "@/lib/api";
 import { mutar, useConsulta } from "@/lib/consulta";
 import { useUsuario } from "@/lib/sesion";
-import { POLIMERO, cop, peso } from "@/lib/formato";
-import type { Deposito, Nodo, QrNodo, SesionNodo } from "@/lib/tipos";
+import { cop, infoPolimero, peso } from "@/lib/formato";
+import type { Deposito, Nodo, QrNodo, Racha, SesionNodo } from "@/lib/tipos";
 import { Boton, BotonLink, CajaError, Entrada, Insignia, Selector, Tarjeta } from "@/components/ui";
 import s from "./escanear.module.css";
 
@@ -220,6 +220,10 @@ function Alternativas({ onCodigo, cargando }: { onCodigo: (t: string) => void; c
   );
 }
 
+const INSIGNIA: Record<string, LucideIcon> = { semilla: Sprout, ola: Waves, caracol: Shell, tortuga: Turtle, manglar: Trees, tesoro: Gem };
+
+type Logro = Racha["achievements"][number];
+
 /* ------------------------------------------------------------------ sesión activa */
 function SesionActiva({ sesion, onTerminar }: { sesion: SesionNodo; onTerminar: () => void }) {
   const u = useUsuario();
@@ -236,10 +240,40 @@ function SesionActiva({ sesion, onTerminar }: { sesion: SesionNodo; onTerminar: 
 
   const nodo = useConsulta<Nodo>(`/nodes/${sesion.node_id}`);
   const deps = useConsulta<Deposito[]>(`/deposits?userId=${u.id}&nodeId=${sesion.node_id}&limit=50`, { cadaMs: abierta ? 2500 : undefined });
+  const racha = useConsulta<Racha>(`/users/${u.id}/streak`, { cadaMs: abierta ? 4000 : undefined });
   const enSesion = (deps.datos ?? []).filter((d) => new Date(d.captured_at).getTime() >= inicio - 2000);
   const aceptados = enSesion.filter((d) => d.accepted);
   const valor = aceptados.reduce((a, d) => a + Number(d.value_cop), 0);
   const adelanto = aceptados.reduce((a, d) => a + Number(d.advance_cop), 0);
+
+  // Detecta insignias de racha desbloqueadas durante esta sesión y las muestra en una capa.
+  const logrosIniciales = useRef<Set<number> | null>(null);
+  const logrosCelebrados = useRef<Set<number>>(new Set());
+  const [celebrando, setCelebrando] = useState<Logro | null>(null);
+
+  useEffect(() => {
+    const lista = racha.datos?.achievements;
+    if (!lista) return;
+    if (!logrosIniciales.current) {
+      // Cualquier insignia anterior a la sesión queda como base; si ya llegó una recién ganada
+      // en los últimos segundos de esta sesión, se celebra igual.
+      logrosIniciales.current = new Set(lista.filter((a) => new Date(a.achievedAt).getTime() < inicio - 5000).map((a) => a.days));
+    }
+    const nueva = lista.find((a) => !logrosIniciales.current!.has(a.days) && !logrosCelebrados.current.has(a.days));
+    if (nueva) {
+      logrosCelebrados.current.add(nueva.days);
+      setCelebrando(nueva);
+    }
+  }, [racha.datos, inicio]);
+
+  useEffect(() => {
+    if (!celebrando) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCelebrando(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [celebrando]);
 
   useEffect(() => {
     if (!abierta) {
@@ -253,6 +287,7 @@ function SesionActiva({ sesion, onTerminar }: { sesion: SesionNodo; onTerminar: 
 
   return (
     <div className={s.pila}>
+      {celebrando && <CelebracionInsignia logro={celebrando} dias={racha.datos?.displayedDays ?? celebrando.days} onCerrar={() => setCelebrando(null)} />}
       <section className={s.sesion} data-abierta={abierta || undefined}>
         <div className={s.sesionNodo}>
           <MapPin size={15} />
@@ -308,8 +343,8 @@ function SesionActiva({ sesion, onTerminar }: { sesion: SesionNodo; onTerminar: 
               <li key={d.id} data-rechazado={!d.accepted || undefined}>
                 {d.accepted ? <CheckCircle2 size={20} /> : <XCircle size={20} />}
                 <span>
-                  <strong>{d.accepted ? `${d.polymer ? POLIMERO[d.polymer].nombre : "Plástico"} · ${peso(d.weight_g)}` : "Rechazado"}</strong>
-                  <small>{d.accepted ? (d.polymer ? POLIMERO[d.polymer].ejemplo : "") : (d.rejection_reason ?? "Objeto no apto")}</small>
+                  <strong>{d.accepted ? `${infoPolimero(d.polymer).nombre} · ${peso(d.weight_g)}` : "Rechazado"}</strong>
+                  <small>{d.accepted ? infoPolimero(d.polymer).ejemplo : (d.rejection_reason ?? "Objeto no apto")}</small>
                 </span>
                 {d.accepted && <b>{cop(d.value_cop)}</b>}
               </li>
@@ -333,6 +368,43 @@ function SesionActiva({ sesion, onTerminar }: { sesion: SesionNodo; onTerminar: 
           Salir sin depositar
         </Link>
       )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ celebración de insignia */
+function CelebracionInsignia({ logro, dias, onCerrar }: { logro: Logro; dias: number; onCerrar: () => void }) {
+  const Icono = INSIGNIA[logro.badge] ?? Trophy;
+  return (
+    <div className={s.celebracion} role="dialog" aria-modal="true" aria-labelledby="titulo-insignia" onClick={onCerrar}>
+      <div className={s.celebracionCaja} onClick={(e) => e.stopPropagation()}>
+        <div className={s.celebracionChispas} aria-hidden>
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className={s.celebracionMedalla}>
+          <Icono size={42} strokeWidth={1.8} />
+        </div>
+        <span className={s.celebracionEtiqueta}>
+          <Flame size={14} /> ¡Nueva insignia!
+        </span>
+        <h2 id="titulo-insignia">{logro.name}</h2>
+        <p>
+          Completaste <strong>{dias} días seguidos</strong> reciclando en Cartagena. Tu constancia mantiene las playas limpias.
+        </p>
+        <div className={s.celebracionAcciones}>
+          <Boton variante="acento" ancho tamano="grande" onClick={onCerrar}>
+            Seguir en la sesión
+          </Boton>
+          <BotonLink href="/app/racha" variante="secundario" ancho>
+            Ver mis insignias
+          </BotonLink>
+        </div>
+      </div>
     </div>
   );
 }
