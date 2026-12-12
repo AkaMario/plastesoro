@@ -42,8 +42,9 @@ Total de archivos rastreados en el repositorio: **284**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [#21](https://github.com/AkaMario/plastesoro/pull/21) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
+| [#23](https://github.com/AkaMario/plastesoro/pull/23) | fix(frontend): generar tipos de rutas antes de tsc en typecheck | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#22](https://github.com/AkaMario/plastesoro/pull/22) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
+| [#21](https://github.com/AkaMario/plastesoro/pull/21) | implementacion de la mayoria de vistas | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#19](https://github.com/AkaMario/plastesoro/pull/19) | Merge branch 'develop' of https://github.com/AkaMario/plastesoro into develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#16](https://github.com/AkaMario/plastesoro/pull/16) | docs: contexto de traspaso (CONTEXTO, DECISIONES y AGENTS.md) para seguir con Codex | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#18](https://github.com/AkaMario/plastesoro/pull/18) | ci(verificar-main): reintentar una vez los fallos de infraestructura antes de avisar | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **284**
 | [#14](https://github.com/AkaMario/plastesoro/pull/14) | docs(negocio): aplicar la revisión de Jose al Modelo C v2.2 | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 | [#13](https://github.com/AkaMario/plastesoro/pull/13) | Merge main en develop: PR #6 a #12, docs y CI | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-11 |
 | [#12](https://github.com/AkaMario/plastesoro/pull/12) | docs: PAGOS.md, login con supabase-js en FRONTEND.md y variables de auth y retiros | @AkaMario | Alto riesgo | 🟣 Unido | 2026-12-11 |
-| [#11](https://github.com/AkaMario/plastesoro/pull/11) | docs(negocio): adoptar el Modelo C v2.2 como modelo financiero oficial | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-11 |
 <!-- AUTO-README:END -->
 
 ---
