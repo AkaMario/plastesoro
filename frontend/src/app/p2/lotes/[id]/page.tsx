@@ -7,7 +7,7 @@ import { Camera, CheckCircle2, Coins, History, Scale, ShieldAlert, XCircle } fro
 import { api } from "@/lib/api";
 import { mutar, useConsulta } from "@/lib/consulta";
 import { useUsuario } from "@/lib/sesion";
-import { ESTADO_LOTE, POLIMERO, cop, fecha, haceCuanto, num, peso } from "@/lib/formato";
+import { ESTADO_LOTE, infoPolimero, cop, fecha, haceCuanto, num, peso } from "@/lib/formato";
 import type { EventoLote, Inspeccion, Lote } from "@/lib/tipos";
 import { Boton, CajaError, Campo, Encabezado, Entrada, Esqueleto, Insignia, Segmentos, Tarjeta, useAccion } from "@/components/ui";
 import { LineaLote } from "@/components/reciclador/piezas";
@@ -32,7 +32,7 @@ export default function AuditarLote() {
       <Encabezado
         volver={{ href: "/p2/lotes", texto: "Lotes" }}
         titulo={l ? (l.seal_code ?? `Lote #${l.id.slice(0, 8)}`) : "Lote"}
-        sub={l ? `${l.node_code} · bloque ${l.block_level} · ${POLIMERO[l.polymer]?.nombre}` : undefined}
+        sub={l ? `${l.node_code} · bloque ${l.block_level} · ${infoPolimero(l.polymer).nombre}` : undefined}
         accion={
           l && (
             <Insignia tono={ESTADO_LOTE[l.state]?.tono} punto>
@@ -106,17 +106,20 @@ export default function AuditarLote() {
             </Tarjeta>
 
             <Tarjeta titulo="Recorrido del lote">
+              <CajaError error={historia.error} reintentar={historia.recargar} />
               <LineaLote lote={l} eventos={historia.datos} />
             </Tarjeta>
           </div>
 
           <aside className={s.detalleLado}>
             {auditable ? (
-              <PanelAuditoria lote={l} marcados={[...marcados]} onListo={() => setMarcados(new Set())} />
+              <PanelAuditoria key={`${l.id}:${l.state}`} lote={l} marcados={[...marcados]} onListo={() => setMarcados(new Set())} />
             ) : (
               <PanelEstado lote={l} />
             )}
             <Tarjeta titulo="Inspecciones">
+              <CajaError error={inspecciones.error} reintentar={inspecciones.recargar} />
+              {inspecciones.cargando && <Esqueleto alto={44} />}
               {inspecciones.datos?.length === 0 && <p className={s.tenue}>Aún no se ha inspeccionado.</p>}
               <ul className={s.inspecciones}>
                 {(inspecciones.datos ?? []).map((i) => (
@@ -147,6 +150,7 @@ export default function AuditarLote() {
                       <b>{ESTADO_LOTE[e.to_state]?.etiqueta ?? e.to_state}</b>
                     </span>
                     <small>{haceCuanto(e.created_at)}</small>
+                    {typeof e.payload?.reason === "string" && e.to_state === "DISPUTED" && <small>{e.payload.reason}</small>}
                   </li>
                 ))}
               </ul>
@@ -176,7 +180,7 @@ function PanelAuditoria({ lote, marcados, onListo }: { lote: Lote; marcados: str
   const [motivo, setMotivo] = useState("");
   const gramos = Math.round(Number(kg.replace(",", ".")) * 1000);
   const diferencia = lote.estimated_weight_g ? (gramos - lote.estimated_weight_g) / lote.estimated_weight_g : 0;
-  const valido = decision === "aprobar" ? gramos > 0 : motivo.trim().length >= 3;
+  const valido = decision === "aprobar" ? Number.isSafeInteger(gramos) && gramos > 0 : motivo.trim().length >= 3;
   const reinspeccion = lote.state === "DISPUTED";
 
   const enviar = useAccion(
@@ -241,13 +245,13 @@ function PanelAuditoria({ lote, marcados, onListo }: { lote: Lote; marcados: str
       ) : (
         <>
           <Campo etiqueta="Motivo del rechazo">
-            <textarea className={s.textarea} rows={3} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej. bolsas con líquido, vidrio mezclado…" />
+            <textarea className={s.textarea} rows={3} maxLength={500} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej. bolsas con líquido, vidrio mezclado…" />
           </Campo>
           <p className={s.nota}>
             <ShieldAlert size={15} />
             {marcados.length
               ? `${marcados.length} depósito(s) marcados pierden 10 puntos de confianza.`
-              : "Marca en la tabla los depósitos infractores; si no marcas ninguno, nadie pierde confianza."}
+              : "Si no marcas depósitos infractores, todos los recicladores del lote pierden 5 puntos de confianza."}
           </p>
         </>
       )}

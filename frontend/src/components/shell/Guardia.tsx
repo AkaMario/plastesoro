@@ -7,13 +7,13 @@
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ShieldX } from "lucide-react";
+import { ShieldX } from "lucide-react";
 import { useSesion } from "@/lib/sesion";
 import { ZONA, puertaDe } from "@/lib/demo";
 import { ROL_NOMBRE } from "@/lib/formato";
 import type { Rol } from "@/lib/tipos";
 import { SimboloP } from "@/components/marca/Logo";
-import { Avatar } from "@/components/ui";
+import EstadoPagina from "@/components/marca/EstadoPagina";
 import s from "./shell.module.css";
 
 export default function Guardia({ roles, children }: { roles: Rol[]; children: ReactNode }) {
@@ -32,33 +32,17 @@ export default function Guardia({ roles, children }: { roles: Rol[]; children: R
     const puerta = puertaDe(ruta);
     const suya = ZONA[usuario.role] ?? "/entrar";
     return (
-      <div className={s.ajena}>
-        <div className={s.ajenaCaja}>
-          <span className={s.ajenaIcono}>
-            <ShieldX size={28} />
-          </span>
-          <h1>Esta zona es para {puerta?.titulo ?? roles.map((r) => ROL_NOMBRE[r]).join(" o ")}</h1>
-          <p>
-            Entraste como <b>{usuario.full_name}</b> ({ROL_NOMBRE[usuario.role]}). Cada rol tiene su propia puerta: la tuya es{" "}
-            <code>{suya}</code>.
-          </p>
-          <Link href={suya} className={s.ajenaPrincipal}>
-            <Avatar nombre={usuario.full_name} tamano={30} />
-            Ir a mi zona
-            <ArrowRight size={17} />
-          </Link>
-          <button
-            type="button"
-            className={s.ajenaSecundario}
-            onClick={() => {
-              salir();
-              router.replace(`/entrar?siguiente=${encodeURIComponent(ruta)}`);
-            }}
-          >
-            Entrar con otro usuario
-          </button>
-        </div>
-      </div>
+      <EstadoPagina
+        titulo="Sin acceso"
+        icono={<ShieldX size={38} />}
+        descripcion={<>Entraste como <strong>{usuario.full_name}</strong> ({ROL_NOMBRE[usuario.role]}). Esta sección requiere acceso de {puerta?.titulo ?? roles.map((r) => ROL_NOMBRE[r]).join(" o ")}.</>}
+      >
+        <Link href={suya}>Ir a mi zona</Link>
+        <button type="button" onClick={() => {
+          salir();
+          router.replace(`/entrar?siguiente=${encodeURIComponent(ruta)}`);
+        }}>Entrar con otro usuario</button>
+      </EstadoPagina>
     );
   }
 

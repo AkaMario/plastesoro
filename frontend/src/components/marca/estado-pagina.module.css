@@ -1,0 +1,36 @@
+.pagina {
+  min-height: 100svh;
+  padding: clamp(22px, 6vw, 72px);
+  color: var(--crema);
+  background: var(--verde-profundo);
+}
+
+.contenido { max-width: 980px; margin-inline: auto; }
+.mensaje {
+  max-width: 530px;
+  margin-top: clamp(54px, 14vh, 160px);
+  border-top: 1px solid #ffffff42;
+  padding-top: 26px;
+}
+.icono { color: var(--verde-hoja-claro); }
+.mensaje h1 {
+  margin: 12px 0 14px;
+  font-family: var(--f-titular), Georgia, serif;
+  font-size: clamp(2.5rem, 7vw, 4.6rem);
+  line-height: 1.02;
+}
+.mensaje p { margin: 0; line-height: 1.6; }
+.acciones { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 26px; }
+.acciones a, .acciones button {
+  background: var(--verde-hoja-claro);
+  border: 1px solid var(--verde-hoja-claro);
+  border-radius: 10px;
+  padding: 10px 16px;
+  color: var(--verde-profundo);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.acciones button { background: transparent; color: var(--crema); }
+.acciones :focus-visible { outline: 2px solid var(--crema); outline-offset: 4px; }
