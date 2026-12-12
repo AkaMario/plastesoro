@@ -54,23 +54,32 @@ export default function Identidad() {
           </Tabla>
         ) : <p>No hay usuarios registrados.</p>}</Lectura>
       </Tarjeta>
-      {persona && <GestionUsuario key={`${persona.id}:${persona.role}`} persona={persona} />}
+      {persona && <GestionUsuario key={`${persona.id}:${persona.role}:${persona.organization_id ?? ""}`} persona={persona} organizaciones={organizaciones.datos ?? []} />}
     </div>
   );
 }
 
-function GestionUsuario({ persona }: { persona: Usuario }) {
+function GestionUsuario({ persona, organizaciones }: { persona: Usuario; organizaciones: (Organizacion & { is_platform: boolean })[] }) {
   const { usuario, refrescar } = useSesion();
   const [rol, setRol] = useState(persona.role);
+  const [orgId, setOrgId] = useState(persona.organization_id ?? "");
   const historial = useConsulta<EventoConfianza[]>(`/users/${persona.id}/trust-events`);
+  const cambioRol = rol !== persona.role;
+  const cambioOrg = !!orgId && orgId !== (persona.organization_id ?? "");
   const guardar = useAccion(async () => {
-    await api.patch(`/users/${persona.id}`, { role: rol });
+    const cuerpo: { role?: Rol; organizationId?: string } = {};
+    if (cambioRol) cuerpo.role = rol;
+    if (cambioOrg) cuerpo.organizationId = orgId;
+    await api.patch(`/users/${persona.id}`, cuerpo);
     mutar("/users");
+    mutar("/admin/actions");
     if (persona.id === usuario?.id) await refrescar();
-  }, { ok: "Rol actualizado" });
+  }, { ok: "Usuario actualizado" });
   const recalcular = useAccion(async () => {
     await api.post(`/users/${persona.id}/trust/recompute`);
     mutar("/users");
+    mutar(`/users/${persona.id}/trust-events`);
+    mutar("/admin/actions");
   }, { ok: "Puntaje de confianza recalculado" });
 
   return (
@@ -84,7 +93,15 @@ function GestionUsuario({ persona }: { persona: Usuario }) {
               ))}
             </Selector>
           </Campo>
-          <div><Boton type="submit" disabled={rol === persona.role} cargando={guardar.enviando}>Guardar rol</Boton></div>
+          <Campo etiqueta="Organización">
+            <Selector value={orgId} onChange={(e) => setOrgId(e.target.value)}>
+              <option value="" disabled={!!persona.organization_id}>Sin asignar</option>
+              {organizaciones.map((o) => (
+                <option value={o.id} key={o.id}>{o.name}{o.is_platform ? " · Plataforma" : ""}</option>
+              ))}
+            </Selector>
+          </Campo>
+          <div><Boton type="submit" disabled={!cambioRol && !cambioOrg} cargando={guardar.enviando}>Guardar cambios</Boton></div>
         </form>
         <div className={s.acciones}>
           <strong>Confianza {persona.trust_score}/100</strong>

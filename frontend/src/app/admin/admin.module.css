@@ -23,7 +23,7 @@
 
 .indicadores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 20px;
   border-top: 1px solid #ffffff42;
   margin: 24px 0 0;
@@ -31,7 +31,8 @@
 }
 
 .indicadores dt { color: var(--verde-hoja-claro); margin-bottom: 6px; }
-.indicadores dd { margin: 0; overflow-wrap: anywhere; }
+.indicadores dd { margin: 0; overflow-wrap: break-word; }
+.indicadores dd + dd { margin-top: 4px; font-size: .88rem; color: color-mix(in srgb, var(--crema) 78%, transparent); }
 
 .columnas {
   display: grid;
