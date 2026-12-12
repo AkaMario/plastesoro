@@ -12,7 +12,7 @@ import QRCode from "qrcode";
 import { ArrowLeft, BatteryMedium, CheckCircle2, DoorOpen, Lock, PackageCheck, ScanLine, SlidersHorizontal, Wrench, X, XCircle } from "lucide-react";
 import { api, mensajeDe, nuevaClave } from "@/lib/api";
 import { mutar, useConsulta } from "@/lib/consulta";
-import { POLIMERO, cop, haceCuanto, num, peso } from "@/lib/formato";
+import { POLIMERO, cop, haceCuanto, infoPolimero, num, peso } from "@/lib/formato";
 import type { EventoNodo, Nodo, Polimero, QrNodo, ResultadoDeposito } from "@/lib/tipos";
 import Logo from "@/components/marca/Logo";
 import s from "./garita.module.css";
@@ -88,10 +88,10 @@ export default function Kiosco() {
             return (
               <div key={b.id} className={s.bloque} data-lleno={b.locked || undefined}>
                 <span className={s.tubo}>
-                  <i style={{ height: `${Math.min(100, f * 100)}%`, background: POLIMERO[b.polymer].color }} />
+                  <i style={{ height: `${Math.min(100, f * 100)}%`, background: infoPolimero(b.polymer).color }} />
                   <b style={{ bottom: "80%" }} />
                 </span>
-                <strong>{POLIMERO[b.polymer].nombre}</strong>
+                <strong>{infoPolimero(b.polymer).nombre}</strong>
                 <small>{b.locked ? <><Lock size={12} /> Sellado</> : `${Math.round(f * 100)} %`}</small>
               </div>
             );
@@ -182,7 +182,7 @@ function CodigoQr({ nodoId }: { nodoId: string }) {
 const RECHAZOS = ["Metal: lata de aluminio", "Vidrio", "Envase con líquido", "Icopor no es aceptado", "Objeto no reconocido"];
 
 function Simulador({ nodo, mostrar }: { nodo: Nodo; mostrar: (d: Omit<Destello, "id">) => void }) {
-  const polimeros = [...new Set((nodo.blocks ?? []).map((b) => b.polymer))] as Polimero[];
+  const polimeros = [...new Set((nodo.blocks ?? []).map((b) => b.polymer).filter((p): p is Polimero => p != null))];
   const [polimero, setPolimero] = useState<Polimero>(polimeros[0] ?? "PET");
   const [gramos, setGramos] = useState(32);
   const [rechazo, setRechazo] = useState(RECHAZOS[0]);
@@ -281,7 +281,7 @@ function Simulador({ nodo, mostrar }: { nodo: Nodo; mostrar: (d: Omit<Destello, 
         <div className={s.chips}>
           {(nodo.blocks ?? []).map((b) => (
             <button key={b.id} type="button" onClick={() => llenar(b.level)} disabled={!!ocupado || b.locked} title="Reporta el bloque al 85 %">
-              <PackageCheck size={14} /> Llenar {POLIMERO[b.polymer].nombre}
+              <PackageCheck size={14} /> Llenar {infoPolimero(b.polymer).nombre}
             </button>
           ))}
         </div>
