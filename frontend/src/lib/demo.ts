@@ -77,9 +77,9 @@ export const PUERTAS: Puerta[] = [
     titulo: "Operación",
     roles: ["PLATFORM_ADMIN"],
     dispositivo: "Computador",
-    hace: "KYC, retiros, zonas, alertas y bitácora. Puede entrar a todas las zonas.",
-    pantallas: ["KYC", "Retiros", "Alertas", "Bitácora"],
-    lista: false,
+    hace: "Gestiona verificaciones de identidad, retiros, zonas y facturación.",
+    pantallas: ["Estado del sistema", "KYC", "Retiros", "Zonas", "Facturación", "Bitácora"],
+    lista: true,
   },
 ];
 

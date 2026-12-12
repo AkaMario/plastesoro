@@ -33,9 +33,9 @@ sin trazabilidad.
 | `CITIZEN` | Ciudadano / reciclador que deposita en la garita | `/app` |
 | `DRIVER` | Driver independiente de la red abierta (Nivel 2) | `/driver` |
 | `FLEET_OPERATOR` | Operador de flota propia de una empresa (Nivel 1) | `/driver` |
-| `VALIDATOR_P2` | Operario del Punto 2 (pesa y audita lotes) | `/driver` o `/b2b` |
+| `VALIDATOR_P2` | Operario del Punto 2 (pesa y audita lotes) | `/p2` |
 | `B2B_ADMIN` | Empresa obligada REP que suscribe nodos | `/b2b` |
-| `PLATFORM_ADMIN` | Operación Plastesoro (KYC, alertas, auditoría) | `/b2b` |
+| `PLATFORM_ADMIN` | Operación Plastesoro (identidad, retiros, zonas, facturación y bitácora) | `/admin` |
 | `SYSTEM_NODE` | La garita misma (firma HMAC, sin JWT) | — |
 
 **Flujo de punta a punta:** el ciudadano escanea el QR (token de 30 s) y abre una sesión de
@@ -52,7 +52,7 @@ Diagrama oficial (FigJam): https://www.figma.com/board/1zeNsobnpiIu2xGBdIqnOq
 
 | Pieza | Acordado | Estado real hoy |
 | :--- | :--- | :--- |
-| Front | Una app Next.js en **Vercel** con rutas `/b2b`, `/app`, `/driver` | Intro lista en `frontend/` (Next.js 16); zonas por rol en construcción (ver [FRONTEND.md](./FRONTEND.md)) |
+| Front | Una app Next.js en **Vercel** con rutas por rol | Intro y zonas `/app`, `/driver`, `/b2b`, `/p2` y `/admin` en `frontend/` (Next.js 16) (ver [FRONTEND.md](./FRONTEND.md)) |
 | API | NestJS 12 (ESM) en **Render**, Web Service `plastesoro-api` | Código completo en `backend/services/api`; `render.yaml` listo; **no desplegado** |
 | Worker | Mismo build, Background Worker `plastesoro-worker` (cola BullMQ + ingesta MQTT) | Código listo; no desplegado |
 | Runtime | **Runtime nativo de Node** en Render (Docker como opción futura) | `render.yaml` con `runtime: node` |
@@ -302,7 +302,7 @@ Resumen; detalle con motivos y alternativas en [DECISIONES.md](./DECISIONES.md).
 
 ## 12. Pendientes priorizados
 
-1. **Frontend** `frontend` (Next.js, Vercel, `/b2b` `/app` `/driver`; la intro ya está) siguiendo
+1. **Frontend** `frontend` (Next.js, Vercel): validar el despliegue de las zonas por rol siguiendo
    [FRONTEND.md](./FRONTEND.md).
 2. **Activar auth y login:** proveedores en Supabase, URLs de Vercel, vincular el primer
    `PLATFORM_ADMIN`, login con supabase-js en el front, luego `AUTH_ENABLED=true` en Render.
