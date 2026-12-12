@@ -4,7 +4,7 @@
 // ?siguiente=/driver/ruta resalta la puerta que corresponde y se conserva hasta después de entrar.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Banknote, Route, Building2, Lock, Monitor, MonitorSmartphone, ScanLine, ShieldCheck, Smartphone, Store, Truck, type LucideIcon } from "lucide-react";
+import { ArrowRight, Recycle, Banknote, Route, Building2, Lock, Monitor, MonitorSmartphone, ScanLine, ShieldCheck, Smartphone, Store, Truck, type LucideIcon } from "lucide-react";
 import Logo from "@/components/marca/Logo";
 import { Avatar, CajaError, Insignia } from "@/components/ui";
 import { PUERTAS, destinoPara, puertaDe, type Puerta } from "@/lib/demo";
@@ -13,7 +13,7 @@ import { useSesion } from "@/lib/sesion";
 import type { Rol } from "@/lib/tipos";
 import s from "./entrar.module.css";
 
-export const ICONO: Record<string, LucideIcon> = { "/canje": Banknote, "/aliado": Store, "/driver": Truck, "/p2": ScanLine, "/b2b": Building2, "/admin": ShieldCheck };
+export const ICONO: Record<string, LucideIcon> = { "/app": Recycle, "/canje": Banknote, "/aliado": Store, "/driver": Truck, "/p2": ScanLine, "/b2b": Building2, "/admin": ShieldCheck };
 
 /** Solo rutas internas: evita que ?siguiente= mande a otro sitio. */
 export const rutaSegura = (r: string | null) => (r && r.startsWith("/") && !r.startsWith("//") ? r : null);
