@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { useConsulta } from "@/lib/consulta";
 import { useUsuario } from "@/lib/sesion";
 import { ORG_DEMO } from "@/lib/demo";
-import { POLIMERO, haceCuanto, type Tono } from "@/lib/formato";
+import { haceCuanto, infoPolimero, type Tono } from "@/lib/formato";
 import type { Nodo } from "@/lib/tipos";
 import { Insignia } from "@/components/ui";
 import type { PuntoMapa } from "@/components/mapa/Mapa";
@@ -55,14 +55,14 @@ export function Bloques({ n, grande }: { n: Nodo; grande?: boolean }) {
       {(n.blocks ?? []).map((b) => {
         const f = Math.min(1, Number(b.fill_ratio));
         return (
-          <div key={b.id} className={s.bloque} title={`${POLIMERO[b.polymer]?.nombre}: ${Math.round(f * 100)} %${b.locked ? " · sellado" : ""}`}>
+          <div key={b.id} className={s.bloque} title={`${infoPolimero(b.polymer).nombre}: ${Math.round(f * 100)} %${b.locked ? " · sellado" : ""}`}>
             <span className={s.tubo} data-lleno={b.locked || undefined}>
-              <i style={{ height: `${f * 100}%`, background: POLIMERO[b.polymer]?.color }} />
+              <i style={{ height: `${f * 100}%`, background: infoPolimero(b.polymer).color }} />
               <b />
             </span>
             {grande && (
               <>
-                <strong>{POLIMERO[b.polymer]?.nombre}</strong>
+                <strong>{infoPolimero(b.polymer).nombre}</strong>
                 <small>{b.locked ? "Sellado" : `${Math.round(f * 100)} %`}</small>
               </>
             )}

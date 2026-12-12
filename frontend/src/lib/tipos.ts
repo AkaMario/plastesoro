@@ -102,7 +102,7 @@ export interface EventoLote {
 
 export interface BloqueNodo {
   level: number;
-  polymer: Polimero;
+  polymer: Polimero | null;
   fillRatio: number;
   locked: boolean;
 }
@@ -136,7 +136,7 @@ export interface Nodo {
   lng: number | null;
   last_seen_at: string | null;
   activated_at: string | null;
-  blocks?: { id: string; level: number; polymer: Polimero; fill_ratio: number | string; locked: boolean; capacity_g: number; current_lot_id: string | null }[];
+  blocks?: { id: string; level: number; polymer: Polimero | null; fill_ratio: number | string; locked: boolean; capacity_g: number; current_lot_id: string | null }[];
 }
 
 export interface QrNodo {

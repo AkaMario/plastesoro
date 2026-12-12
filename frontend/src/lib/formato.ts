@@ -46,6 +46,14 @@ export const POLIMERO: Record<Polimero, { nombre: string; ejemplo: string; color
   OTRO: { nombre: "Otro", ejemplo: "Plástico mixto", color: "#8a9a8f" },
 };
 
+/** Bloque sin polímero asignado (p. ej. el nivel 4 de la caneca, de reserva). */
+export const SIN_POLIMERO = { nombre: "Sin asignar", ejemplo: "Bloque de reserva", color: "#8a9a8f" };
+
+/** Datos de presentación de un polímero; tolera bloques con `polymer` nulo. */
+export function infoPolimero(p: Polimero | null | undefined) {
+  return (p && POLIMERO[p]) || SIN_POLIMERO;
+}
+
 export type Tono = "neutro" | "info" | "exito" | "aviso" | "peligro" | "marca";
 
 /** Etiquetas de la billetera (contrato WALLET_STATUS) y paso de la línea de tiempo. */

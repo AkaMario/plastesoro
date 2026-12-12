@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Navigation, ScanLine } from "lucide-react";
 import { useConsulta } from "@/lib/consulta";
 import { clavePos, useUbicacion } from "@/lib/ubicacion";
-import { POLIMERO, distancia, num } from "@/lib/formato";
+import { distancia, infoPolimero, num } from "@/lib/formato";
 import type { NodoCercano, Zona } from "@/lib/tipos";
 import { BotonLink, CajaError, Esqueleto, Insignia } from "@/components/ui";
 import type { PuntoMapa, ZonaMapa } from "@/components/mapa/Mapa";
@@ -77,9 +77,9 @@ export default function MapaCanecas() {
               return (
                 <div key={b.level} data-lleno={lleno || undefined}>
                   <span className={s.bloqueTubo}>
-                    <i style={{ height: `${Math.min(100, b.fillRatio * 100)}%`, background: POLIMERO[b.polymer].color }} />
+                    <i style={{ height: `${Math.min(100, b.fillRatio * 100)}%`, background: infoPolimero(b.polymer).color }} />
                   </span>
-                  <strong>{POLIMERO[b.polymer].nombre}</strong>
+                  <strong>{infoPolimero(b.polymer).nombre}</strong>
                   <small>{lleno ? "Lleno" : `${Math.round(b.fillRatio * 100)} %`}</small>
                 </div>
               );
