@@ -32,7 +32,7 @@ export default function Ledger() {
             {num(d.transactions)} asientos verificados.
             {d.ok ? " Todos cuadran (suman cero) y cada hash coincide con el anterior." : ` Falla en el asiento ${d.brokenAt.seq}: ${d.brokenAt.problem}.`}
           </p>
-          {d.ok && <code>último hash · {d.lastHash.slice(0, 24)}…</code>}
+          {d.ok && <code>{d.lastHash ? `último hash · ${d.lastHash.slice(0, 24)}…` : "sin asientos aún"}</code>}
           <div className={s.eslabones} aria-hidden>
             {Array.from({ length: 9 }, (_, i) => (
               <i key={i} data-roto={(!d.ok && i === 5) || undefined} />

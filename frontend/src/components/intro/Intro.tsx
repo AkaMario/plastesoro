@@ -276,6 +276,38 @@ export default function Intro() {
     return () => ro.disconnect();
   }, [medir, alDesplazar]);
 
+  // Al volver con el botón "atrás", el navegador puede restaurar la página desde su caché
+  // (bfcache): se conserva el estado con la cortina de salida ya abierta, así que la pantalla
+  // queda tapada y parece que no renderiza nada. Al reanudar se limpia la transición, se
+  // recalculan las medidas y se despierta la escena 3D.
+  useEffect(() => {
+    const alVolver = (ev: PageTransitionEvent) => {
+      if (!ev.persisted) return;
+      saliendo.current = false;
+      setCortina(null);
+      setEmpuje(0);
+      medir();
+      alDesplazar();
+      estado.current.despertar?.();
+    };
+    addEventListener("pageshow", alVolver);
+    return () => removeEventListener("pageshow", alVolver);
+  }, [medir, alDesplazar]);
+
+  // Al salir se abre la cortina y se navega a /entrar. Cuando el usuario vuelve con "atrás",
+  // Next reutiliza esta misma instancia (la página no se remonta), así que sin esto la cortina
+  // seguiría cubriendo todo y la intro parecería un fondo vacío. Pasada la transición se
+  // devuelve la página a su estado normal para que el regreso muestre la portada.
+  useEffect(() => {
+    if (!cortina) return;
+    const t = setTimeout(() => {
+      saliendo.current = false;
+      setCortina(null);
+      setEmpuje(0);
+    }, 2400);
+    return () => clearTimeout(t);
+  }, [cortina]);
+
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -383,7 +415,7 @@ export default function Intro() {
   const R = 2 * Math.PI * 26;
 
   return (
-    <div ref={raiz} className={`${s.intro} ${listo ? s.listo : s.cargando} ${cortina ? s.saliendo : ""}`}>
+    <div ref={raiz} data-cap={capitulo} className={`${s.intro} ${listo ? s.listo : s.cargando} ${cortina ? s.saliendo : ""}`}>
       <div className={s.fondo} />
       <div className={s.lienzo}>
         <Escena estado={estado} ui={ui} />

@@ -342,3 +342,11 @@
   font-weight: 600;
   color: var(--texto-3);
 }
+
+/* En escritorio el escáner se centra con un ancho cómodo. */
+@media (min-width: 1080px) {
+  .pila {
+    max-width: 820px;
+    margin-inline: auto;
+  }
+}

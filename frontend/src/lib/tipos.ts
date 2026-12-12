@@ -355,7 +355,7 @@ export interface Alerta {
 }
 
 export type VerificacionLedger =
-  | { ok: true; transactions: number; lastHash: string }
+  | { ok: true; transactions: number; lastHash: string | null }
   | { ok: false; transactions: number; brokenAt: { seq: number; id: string; problem: string } };
 
 export interface Organizacion {

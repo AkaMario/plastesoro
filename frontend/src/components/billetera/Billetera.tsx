@@ -23,27 +23,34 @@ export default function Billetera({ base }: { base: string }) {
     <div className={s.pila}>
       <Encabezado titulo="Billetera" sub="Tu dinero pasa por validación, adelanto y disponible." />
       <CajaError error={billetera.error} reintentar={billetera.recargar} />
-      <TarjetaSaldo billetera={billetera.datos} base={base} />
 
-      <Link href={`${base}/billetera/medios`} className={s.atajo}>
-        <span>
-          <CreditCard size={19} />
-        </span>
-        <strong>Medios de pago</strong>
-        <small>Nequi, Daviplata, banco o Bre-B</small>
-        <ChevronRight size={18} />
-      </Link>
+      <div className={s.columnas}>
+        <div className={s.columna}>
+          <TarjetaSaldo billetera={billetera.datos} base={base} />
 
-      <Segmentos
-        etiqueta="Ver"
-        valor={vista}
-        onCambio={setVista}
-        opciones={[
-          { valor: "movimientos", texto: "Movimientos" },
-          { valor: "retiros", texto: "Retiros" },
-        ]}
-      />
-      {vista === "movimientos" ? <Movimientos /> : <Retiros />}
+          <Link href={`${base}/billetera/medios`} className={s.atajo}>
+            <span>
+              <CreditCard size={19} />
+            </span>
+            <strong>Medios de pago</strong>
+            <small>Nequi, Daviplata, banco o Bre-B</small>
+            <ChevronRight size={18} />
+          </Link>
+        </div>
+
+        <div className={s.columna}>
+          <Segmentos
+            etiqueta="Ver"
+            valor={vista}
+            onCambio={setVista}
+            opciones={[
+              { valor: "movimientos", texto: "Movimientos" },
+              { valor: "retiros", texto: "Retiros" },
+            ]}
+          />
+          {vista === "movimientos" ? <Movimientos /> : <Retiros />}
+        </div>
+      </div>
     </div>
   );
 }

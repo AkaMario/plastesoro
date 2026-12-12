@@ -4,6 +4,27 @@
   gap: 16px;
 }
 
+/* En escritorio el saldo y los medios de pago quedan a la izquierda, y los movimientos a la
+   derecha, aprovechando el lienzo ancho del armazón. */
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.columna {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 1080px) {
+  .columnas {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    align-items: start;
+    column-gap: 22px;
+  }
+}
+
 .atajo {
   display: grid;
   grid-template-columns: auto 1fr auto;

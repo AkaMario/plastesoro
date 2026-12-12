@@ -1094,11 +1094,17 @@
     transform 0.35s var(--curva),
     border-color 0.3s;
 }
-.roles button:hover {
-  transform: translateY(-4px);
-  background: var(--verde-hoja) !important;
-  border-color: var(--verde-hoja) !important;
-  color: var(--verde-profundo);
+@media (hover: hover) {
+  .roles button:hover {
+    transform: translateY(-4px);
+    background: var(--verde-hoja) !important;
+    border-color: var(--verde-hoja) !important;
+    color: var(--verde-profundo);
+  }
+}
+.roles button:focus-visible {
+  outline: 2px solid var(--verde-hoja);
+  outline-offset: 2px;
 }
 .roles b {
   display: block;
@@ -1214,7 +1220,9 @@
     margin: 0;
     padding: 22px;
     border-radius: 22px;
-    background: color-mix(in srgb, var(--bg1) 86%, transparent);
+    background: color-mix(in srgb, var(--bg1) 92%, transparent);
+    backdrop-filter: saturate(1.2) blur(14px);
+    border: 1px solid color-mix(in srgb, var(--tinta) 8%, transparent);
   }
   .texto.centro {
     background: none;
@@ -1235,6 +1243,13 @@
   }
   .roles {
     grid-template-columns: 1fr;
+  }
+  .cap.final {
+    align-items: center;
+    padding: 88px 18px 44px;
+  }
+  .intro[data-cap="5"] .lecturas {
+    display: none;
   }
   .lecturas {
     bottom: 18px;

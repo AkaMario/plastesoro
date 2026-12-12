@@ -197,3 +197,11 @@
 .menu {
   padding: 4px 16px;
 }
+
+/* En escritorio las pantallas de cuenta se centran con un ancho de lectura cómodo. */
+@media (min-width: 1080px) {
+  .pila {
+    max-width: 860px;
+    margin-inline: auto;
+  }
+}
