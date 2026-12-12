@@ -28,7 +28,7 @@ const VISTAS: Record<Vista, Encuadre> = {
   garitaPantalla: { cam: [0.76, 1.53, 2.32], mira: [-0.02, 1.16, 0.2] },
   garitaBoca: { cam: [0.92, 1.25, 2.28], mira: [-0.02, 0.98, 0.2] },
   garitaRayos: { cam: [2.49, 1.4, 2.05], mira: [0.05, 0.8, 0.05] },
-  garitaAtras: { cam: [2.05, 1.32, -2.68], mira: [0.25, 0.8, 0] },
+  garitaAtras: { cam: [2.6, 1.5, -3.5], mira: [0.25, 0.8, 0] },
   canjeLejos: { cam: [2.85, 2.75, 2.95], mira: [0, 0.38, 0] },
   canjeEntrada: { cam: [1.75, 1.45, 2.85], mira: [0.2, 0.38, 0.25] },
   canjeMostrador: { cam: [1.75, 1.45, 2.0], mira: [0.22, 0.3, 0.22] },
@@ -36,7 +36,13 @@ const VISTAS: Record<Vista, Encuadre> = {
 };
 
 const suave = (k: number) => k * k * (3 - 2 * k);
-const avance = (e: EstadoPaso) => suave(Math.min(1, Math.max(0, (performance.now() - e.inicio) / 1000 / e.paso.dur)));
+/** Avance 0→1 del paso. `espera` (s) retrasa el inicio: la animación de la garita arranca cuando la
+ *  cámara ya llegó a su encuadre, si no se pierde mientras la cámara viaja. */
+const avance = (e: EstadoPaso, espera = 0) => {
+  const t = (performance.now() - e.inicio) / 1000 - espera;
+  return suave(Math.min(1, Math.max(0, t / Math.max(0.5, e.paso.dur - espera))));
+};
+const ESPERA_CAMARA = 1.3;
 
 // ------------------------------------------------------------------------------------- cámara
 // Al empezar cada paso la cámara viaja sola a su encuadre; al llegar (o si la persona arrastra) la
@@ -126,7 +132,7 @@ function Garita({ estado }: { estado: RefObject<EstadoPaso> }) {
     g.visible = e.paso.lugar === "garita";
     if (!g.visible || !e.paso.garita) return;
     const [fa, fb] = e.paso.garita.f;
-    const t = (fa + (fb - fa) * avance(e)) / FPS;
+    const t = (fa + (fb - fa) * avance(e, fa === fb ? 0 : ESPERA_CAMARA)) / FPS;
     if (Math.abs(t - ultimo.current) > 1e-4) {
       for (const a of acciones) a.time = Math.min(t, a.getClip().duration);
       mezclador.update(0);

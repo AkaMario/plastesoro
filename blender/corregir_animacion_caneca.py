@@ -12,6 +12,15 @@ bot.location = (0.0, -0.17, 1.045)
 bot.rotation_euler = (-1.5708, 0.0, 0.0)
 bot.keyframe_insert("location", frame=14)
 bot.keyframe_insert("rotation_euler", frame=14)
+# al girar de lado (fotogramas 20-34) queda dentro del tambor (eje en x, centro x=-0,022, y=-0,23);
+# antes quedaba corrida a x=-0,12 y una punta atravesaba la carcasa
+for f in (20, 34):
+    bpy.context.scene.frame_set(f)
+    bot.location.x = -0.022
+    bot.keyframe_insert("location", index=0, frame=f)
+bpy.context.scene.frame_set(20)
+bot.location.y = -0.23
+bot.keyframe_insert("location", index=1, frame=20)
 
 canasta = bpy.data.objects["Locker_1_PET"]
 ANCHO_OBJETIVO = 0.42
