@@ -232,6 +232,11 @@
   padding: 8px 18px calc(110px + env(safe-area-inset-bottom));
 }
 
+/* En el celular la barra lateral no existe: la navegación va abajo. */
+.movilLateral {
+  display: none;
+}
+
 .movilNav {
   position: fixed;
   z-index: 40;
@@ -301,6 +306,64 @@
 }
 .navCentral[aria-current="page"] {
   color: var(--marca);
+}
+
+/* Escritorio: la zona deja de ser una columna de teléfono. La navegación inferior pasa a una
+   barra lateral fija (verde de marca) y el contenido ocupa un lienzo ancho con márgenes. */
+@media (min-width: 1080px) {
+  .movil {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    align-items: start;
+    min-height: 100dvh;
+    background: var(--fondo);
+  }
+  .movilCuerpo {
+    min-width: 0;
+  }
+  .movilLateral {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100dvh;
+    padding: 18px 14px 14px;
+    background: var(--marca);
+    color: var(--crema);
+  }
+  .movilLateral .lateralMarca {
+    padding: 4px 10px 18px;
+  }
+  .movilLateral .lateralUsuario {
+    margin-top: auto;
+  }
+  .movil > * {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .movilLogo {
+    display: none;
+  }
+  .movilBarra {
+    height: 64px;
+    padding: 0 32px;
+    justify-content: flex-end;
+    border-bottom: 1px solid var(--borde);
+  }
+  .movilContenido {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    min-height: auto;
+    padding: 28px 32px 72px;
+    background: var(--fondo);
+    box-shadow: none;
+  }
+  .movilNav {
+    display: none;
+  }
 }
 
 /* ================================================================ consola */

@@ -569,3 +569,21 @@
   justify-content: space-between;
   gap: 8px;
 }
+
+/* ---------------------------------------------------------------- escritorio */
+/* En PC el inicio del driver se reparte en dos columnas: turno y ruta a la izquierda, órdenes a
+   la derecha, aprovechando el lienzo ancho del armazón. */
+@media (min-width: 1080px) {
+  .pila:has(> .saludo) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 22px;
+  }
+  .pila:has(> .saludo) > .saludo,
+  .pila:has(> .saludo) > .banner {
+    grid-column: 1 / -1;
+  }
+  .pila:has(> .saludo) > .saludo h1 {
+    font-size: 40px;
+  }
+}

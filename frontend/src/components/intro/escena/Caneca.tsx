@@ -102,7 +102,7 @@ function prepararModelo(scene: THREE.Object3D) {
 export default function Caneca({ estado, ui }: { estado: RefObject<EstadoIntro>; ui: RefObject<Interfaz> }) {
   const { scene, animations } = useGLTF(MODELO, DRACO);
   const grupo = useRef<THREE.Group>(null);
-  const camara = useThree((s) => s.camera);
+  const camara = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const actual = useRef<Pose>(structuredClone(POSE_INICIAL));
   const mira = useMemo(() => new THREE.Vector3(...POSE_INICIAL.mira), []);
   const punto = useMemo(() => new THREE.Vector3(), []);
@@ -154,8 +154,25 @@ export default function Caneca({ estado, ui }: { estado: RefObject<EstadoIntro>;
     g.position.set(c.m[0], c.m[1] + Math.sin(tiempo * 0.9) * 0.01 * libre, c.m[2]);
     g.rotation.y = c.ry + (Math.sin(tiempo * 0.25) * 0.06 + e.px * 0.1) * libre;
 
-    camara.position.set(c.cam[0] + e.px * 0.07, c.cam[1] - e.py * 0.045, c.cam[2]);
-    mira.set(c.mira[0], c.mira[1], c.mira[2]);
+    // Encuadre responsivo: con poco ancho (móvil en vertical) la cámara se aleja, centra la
+    // caneca y baja el punto de mira para que el modelo quede por encima de la ficha de texto.
+    // En escritorio el factor es 0 y se usan las poses tal cual.
+    const aspecto = st.size.width / Math.max(1, st.size.height);
+    const estrecho = limitar((1.15 - aspecto) / 0.65);
+    const escala = 1 + estrecho * 0.6;
+    const distBase = Math.hypot(c.cam[0] - c.mira[0], c.cam[1] - c.mira[1], c.cam[2] - c.mira[2]);
+    const altoVisible = 2 * distBase * Math.tan((camara.fov * Math.PI) / 360);
+    const enFinal = e.cap > 4.9;
+    const centrar = !enFinal && (e.cap < 1.05 || e.cap > 1.6) ? estrecho * 0.85 : 0;
+    const tx = c.mira[0] * (1 - centrar);
+    const ty = c.mira[1] - (enFinal ? 0 : altoVisible * 0.22 * estrecho);
+
+    camara.position.set(
+      tx + (c.cam[0] - c.mira[0]) * escala + e.px * 0.07,
+      ty + (c.cam[1] - c.mira[1]) * escala - e.py * 0.045,
+      c.mira[2] + (c.cam[2] - c.mira[2]) * escala,
+    );
+    mira.set(tx, ty, c.mira[2]);
     camara.lookAt(mira);
 
     // rayos X

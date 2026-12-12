@@ -166,3 +166,22 @@
   font-size: 12px;
   font-weight: 800;
 }
+
+/* ---------------------------------------------------------------- escritorio */
+/* Con la barra lateral del armazón, el inicio del reciclador pasa a un tablero de dos columnas:
+   saldo y accesos a la izquierda, actividad a la derecha. */
+@media (min-width: 1080px) {
+  .pila:has(> .saludo) {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 22px;
+  }
+  .pila:has(> .saludo) > .saludo,
+  .pila:has(> .saludo) > .banner {
+    grid-column: 1 / -1;
+  }
+  .pila:has(> .saludo) > .saludo h1 {
+    font-size: 40px;
+  }
+}
+

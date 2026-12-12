@@ -242,3 +242,11 @@
   font-weight: 700;
   color: #c7811a;
 }
+
+/* En escritorio la pantalla se centra con un ancho de lectura cómodo. */
+@media (min-width: 1080px) {
+  .pila {
+    max-width: 940px;
+    margin-inline: auto;
+  }
+}

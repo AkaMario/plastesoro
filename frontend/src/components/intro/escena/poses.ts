@@ -28,7 +28,7 @@ const P_RECORRIDO_LADO: Pose = { m: [0, 0, 0], ry: 0, cam: [2.6, 1.32, 1.95], mi
 const P_RECORRIDO_ATRAS: Pose = { m: [0, 0, 0], ry: 0, cam: [2.3, 1.3, -2.7], mira: [0.45, 0.76, 0.02], rayos: 1, t: 0 };
 const P_GANAN: Pose = { m: [-0.8, 0, 0], ry: 0.55, cam: [0, 0.95, 3.5], mira: [-0.3, 0.78, 0], rayos: 0, t: 0 };
 // al final la caneca baja y sale de cuadro: el cierre es solo la marca
-const P_FINAL: Pose = { m: [0, -2.7, -1.2], ry: 0.9, cam: [0, 1.05, 4.2], mira: [0, 0.8, 0], rayos: 0, t: 0 };
+const P_FINAL: Pose = { m: [0, -6.2, -1.5], ry: 0.9, cam: [0, 1.05, 4.2], mira: [0, 0.8, 0], rayos: 0, t: 0 };
 
 export function mezclarPose(a: Pose, b: Pose, k: number): Pose {
   const v = (x: V3, y: V3): V3 => [mezclar(x[0], y[0], k), mezclar(x[1], y[1], k), mezclar(x[2], y[2], k)];
