@@ -13,12 +13,15 @@ import { NotificationsService } from '../common/notifications.service.js';
 import { safeEqualHex, TokensService } from '../common/tokens.service.js';
 import { LedgerService } from '../ledger/ledger.service.js';
 import { LotsService } from '../lots/lots.service.js';
+import { ReceiptsService } from '../receipts/receipts.service.js';
 import { StreaksService } from '../streaks/streaks.service.js';
 
 export interface IngestResult {
   replay: boolean;
   deposit: any;
   lotSealed: boolean;
+  /** Código del recibo abierto al que se sumó (depósitos sin usuario). */
+  receiptCode?: string;
   /** Racha del usuario tras el depósito y logros nuevos (p. ej. [3] al cumplir 3 días seguidos). */
   streak?: { currentDays: number; longestDays: number; freezesAvailable: number; newAchievements: number[] };
 }
@@ -33,6 +36,7 @@ export class DepositsService {
     private readonly config: AppConfig,
     private readonly streaks: StreaksService,
     private readonly notifications: NotificationsService,
+    private readonly receipts: ReceiptsService,
   ) {}
 
   /** Verifica la firma HMAC de la caneca. Devuelve true si venía firmada y es válida. */
@@ -48,8 +52,10 @@ export class DepositsService {
 
   /**
    * Registra un depósito de forma idempotente (idempotencyKey). Si fue aceptado: lo asigna al
-   * lote abierto del primer bloque disponible en cascada, retiene su valor (HOLD), adelanta
-   * parte si el usuario es de confianza (ADVANCE) y al 80 % sella el lote y encola el despacho.
+   * lote abierto del primer bloque disponible en cascada y al 80 % sella el lote y encola el
+   * despacho. Con usuario (app): retiene su valor (HOLD) y adelanta parte si es de confianza.
+   * Sin usuario (lo normal): el valor se suma al recibo abierto de la garita (RECEIPT_HOLD), que
+   * la persona imprime al terminar y cobra en un punto de canje.
    */
   async ingest(e: DepositEvent, opts: { requireSignature?: boolean } = {}): Promise<IngestResult> {
     const signed = this.verifySignature(e, opts.requireSignature ?? this.config.requireSignedDeposits);
@@ -110,7 +116,6 @@ export class DepositsService {
         }
         return { deposit: d, sealedLotId: null as string | null, raced: !d };
       }
-      if (!userId) throw new UnprocessableEntityException('Depósito aceptado sin usuario: escanee el QR para abrir sesión');
       if (!e.polymer || !e.weightGrams || e.weightGrams <= 0) throw new UnprocessableEntityException('Depósito aceptado sin polímero o peso');
 
       // Bloques del nodo bloqueados en orden: evita carreras al elegir bloque y sumar llenado.
@@ -126,19 +131,27 @@ export class DepositsService {
         if (!block) throw new ConflictException('La garita está llena: todos los bloques están sellados');
       }
 
-      const user = (await c.query(`select id, verified, trust_score from users where id = $1`, [userId])).rows[0];
-      if (!user) throw new NotFoundException('Usuario no encontrado');
+      const user = userId ? (await c.query(`select id, verified, trust_score from users where id = $1`, [userId])).rows[0] : null;
+      if (userId && !user) throw new NotFoundException('Usuario no encontrado');
       const tariff = (await c.query(`select cop_per_kg from tariffs where beneficiary = 'USER' and polymer = $1`, [e.polymer])).rows[0];
       const copPerKg = Number(tariff?.cop_per_kg ?? 0);
       const value = Math.round((e.weightGrams / 1000) * copPerKg * Number(node.multiplier));
-      const advance = user.verified && user.trust_score >= ADVANCE_MIN_TRUST_SCORE ? Math.round(value * ADVANCE_RATIO) : 0;
+      const advance = user && user.verified && user.trust_score >= ADVANCE_MIN_TRUST_SCORE ? Math.round(value * ADVANCE_RATIO) : 0;
 
       const lot = await this.lots.openLotFor(c, block, e.polymer);
-      const d = await insert({ ...base, block_id: block.id, lot_id: lot.id, tariff_cop_per_kg: copPerKg, value_cop: value, advance_cop: advance });
+      const receipt = userId ? null : await this.receipts.openFor(c, e.nodeId);
+      const d = await insert({
+        ...base, block_id: block.id, lot_id: lot.id, tariff_cop_per_kg: copPerKg, value_cop: value, advance_cop: advance,
+        receipt_id: receipt?.id ?? null,
+      });
       if (!d) return { deposit: null, sealedLotId: null, raced: true };
 
-      await this.ledger.hold(c, { id: d.id, userId, lotId: lot.id, value });
-      if (advance > 0) await this.ledger.advance(c, { id: d.id, userId, lotId: lot.id, amount: advance });
+      if (userId) {
+        await this.ledger.hold(c, { id: d.id, userId, lotId: lot.id, value });
+        if (advance > 0) await this.ledger.advance(c, { id: d.id, userId, lotId: lot.id, amount: advance });
+      } else {
+        await this.receipts.addDeposit(c, { receiptId: receipt!.id, depositId: d.id, lotId: lot.id, weightG: e.weightGrams, value });
+      }
 
       await c.query(
         `update lots set estimated_weight_g = estimated_weight_g + $2, polymer = coalesce(polymer, $3) where id = $1`,
@@ -152,6 +165,7 @@ export class DepositsService {
         await this.lots.seal(c, lot.id, null, null, 'FILL_80');
         sealedLotId = lot.id;
       }
+      if (!userId) return { deposit: d, sealedLotId, raced: false, receiptCode: receipt!.code };
       // La racha se actualiza en la misma transacción del depósito aceptado.
       const st = await this.streaks.recompute(c, userId);
       for (const days of st.newAchievements) {
@@ -171,7 +185,7 @@ export class DepositsService {
       return { replay: true, deposit: d, lotSealed: false };
     }
     if (out.sealedLotId) await this.lots.afterSeal(out.sealedLotId);
-    return { replay: false, deposit: out.deposit, lotSealed: !!out.sealedLotId, streak: (out as any).streak };
+    return { replay: false, deposit: out.deposit, lotSealed: !!out.sealedLotId, streak: (out as any).streak, receiptCode: (out as any).receiptCode };
   }
 
   async get(id: string) {

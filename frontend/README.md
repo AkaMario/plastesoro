@@ -61,6 +61,9 @@ El GLB sale de `blender/plastesoro_caneca.blend` con el script de horneado (AO d
 blender -b blender/plastesoro_caneca.blend -P blender/bake_web.py -- frontend/public/modelos/caneca.glb
 ```
 
+La pantalla con «Llevas», los botones Dinero/Bono y la impresora con el recibo se agregan al `.blend`
+con `blender -b blender/plastesoro_caneca.blend -P blender/actualizar_pantalla_recibo.py` (idempotente).
+
 ## Zonas por rol
 
 Una sola app de Next.js con una zona por rol. Todas hablan con la misma API (`NEXT_PUBLIC_API_URL`,
@@ -68,9 +71,12 @@ por defecto `http://localhost:3000`); el lote es el hilo que conecta lo que hace
 
 | Ruta | Rol | Estado |
 | :--- | :--- | :--- |
-| `/entrar` | Todos | Una puerta por rol con usuarios del seed (modo demo, `AUTH_ENABLED=false`). `?siguiente=` vuelve a la ruta pedida; `?rol=` abre la puerta de ese rol |
-| `/app` | CITIZEN | Hecho: inicio, escanear + sesión en vivo, billetera, retiros, medios, depósitos, seguimiento del lote, racha, mapa, KYC, notificaciones, perfil |
-| `/garita`, `/garita/[nodo]` | SYSTEM_NODE (kiosco) | Hecho: QR que rota cada 30 s, bloques, bitácora y simulador de hardware (depósito aceptado/rechazado, llenar bloque, batería, puerta trasera) |
+| `/entrar` | Personal | Con `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`: correo y contraseña (el perfil sale de `GET /auth/me`). Sin ellas: una puerta por rol con usuarios del seed (modo demo, `AUTH_ENABLED=false`). `?siguiente=` vuelve a la ruta pedida; `?rol=` abre la puerta de ese rol |
+| `/app` | CITIZEN | Fuera de la navegación (la garita ya no usa QR). Hecho: inicio, escanear + sesión en vivo, billetera, retiros, medios, depósitos, seguimiento del lote, racha, mapa, KYC, notificaciones, perfil |
+| `/garita`, `/garita/[nodo]` | SYSTEM_NODE (kiosco) | Hecho: «Llevas $X», elegir dinero o bono +20 %, recibo impreso con código de barras (impresión a los 90 s si nadie elige), bloques, bitácora y simulador de hardware. Habla con la API por `/api/garita`, que firma con HMAC en el servidor (`NODE_HMAC_MASTER_KEY`) |
+| `/canje` | REDEMPTION_CASHIER | Hecho: cobrar recibos (lector USB, cámara con BarcodeDetector o a mano), total en efectivo y bono, bono impreso, canjes de hoy y mapa de puntos y aliados |
+| `/aliado` | MERCHANT | Hecho: recibir bono, bonos recibidos, mapa |
+| `/recibo`, `/recibo/[código]` | Público | Hecho: consulta de recibo o bono y mapa de dónde cobrar |
 | `/driver` | DRIVER, FLEET_OPERATOR | Hecho: turno (disponibilidad), órdenes disponibles/mías/historial, ruta con mapa, llave de la puerta trasera, recolección por precinto, entrega en el Punto 2, ganancias, retiros, KYC y perfil. Reporta el GPS cada 30 s |
 | `/p2` | VALIDATOR_P2 | Hecho: bandeja con indicadores, lotes por estado, auditoría (aprobar con peso y pureza o rechazar marcando infractores), liquidar, alertas e integridad del ledger |
 | `/b2b` | B2B_ADMIN, FLEET_OPERATOR | Hecho: resumen, canecas en mapa y detalle (bloques, bitácora, mantenimiento, activar), nueva caneca, inteligencia de ubicación, lotes con despacho, recolecciones, flota, equipo, facturación, certificados Ley REP, alertas y ajustes. El operador de flota ve un menú reducido |

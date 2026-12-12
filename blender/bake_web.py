@@ -18,7 +18,7 @@ GRUPOS = {
     "Interior": ["05_Interior_Tolva_Sensores", "06_Lockers", "07_Canecas_Internas"],
 }
 # piezas que no vale la pena hornear: diminutas, emisivas, vidrio o texto
-SIN_AO = re.compile(r"(QR_Modulos|Texto|LED|Vidrio|Punto_|Esquina|Botella|Icono|Celdas|Lente)", re.I)
+SIN_AO = re.compile(r"(QR_Modulos|Texto|LED|Vidrio|Punto_|Esquina|Botella|Icono|Celdas|Lente|Pantalla_UI_|Impresora_T_|Impresora_Barras|Impresora_Linea|Impresora_Etiqueta)", re.I)
 
 # ---------------------------------------------------------------- 1. malla final
 exportables = [o for o in (raiz.all_objects if raiz else scn.objects) if o.visible_get() or o.type == 'EMPTY']

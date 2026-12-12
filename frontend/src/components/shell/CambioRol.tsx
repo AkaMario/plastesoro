@@ -13,7 +13,7 @@ import s from "./shell.module.css";
 
 export default function CambioRol() {
   const actual = useUsuario();
-  const { entrar } = useSesion();
+  const { entrar, loginReal } = useSesion();
   const router = useRouter();
   const avisar = useAviso();
   const [abierta, setAbierta] = useState(false);
@@ -31,6 +31,9 @@ export default function CambioRol() {
       setCambiando(null);
     }
   }
+
+  // Con login real cada quien entra con su cuenta: no hay cambio rápido de usuario.
+  if (loginReal) return null;
 
   const lista = PUERTAS.flatMap((p) => USUARIOS_DEMO.filter((u) => p.roles.includes(u.rol)).map((u) => ({ ...u, puerta: p })));
 

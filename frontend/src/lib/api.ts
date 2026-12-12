@@ -18,8 +18,8 @@ export class ApiError extends Error {
 
 type Query = Record<string, string | number | boolean | null | undefined>;
 
-function url(ruta: string, query?: Query) {
-  const u = new URL(API_URL + ruta);
+function url(ruta: string, query?: Query, base = API_URL) {
+  const u = new URL(base + ruta, typeof window === "undefined" ? "http://localhost" : window.location.origin);
   for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== null && v !== "") u.searchParams.set(k, String(v));
   return u.toString();
 }
@@ -34,15 +34,15 @@ export function nuevaClave() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-async function pedir<T>(metodo: string, ruta: string, opts: { query?: Query; cuerpo?: unknown; clave?: string } = {}): Promise<T> {
+async function pedir<T>(metodo: string, ruta: string, opts: { query?: Query; cuerpo?: unknown; clave?: string; base?: string } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (opts.cuerpo !== undefined) headers["Content-Type"] = "application/json";
   if (metodo === "POST") headers["Idempotency-Key"] = opts.clave ?? nuevaClave();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token && !opts.base) headers.Authorization = `Bearer ${token}`;
 
   let res: Response;
   try {
-    res = await fetch(url(ruta, opts.query), {
+    res = await fetch(url(ruta, opts.query, opts.base), {
       method: metodo,
       headers,
       body: opts.cuerpo === undefined ? undefined : JSON.stringify(opts.cuerpo),
@@ -90,6 +90,16 @@ export const api = {
   post: <T>(ruta: string, cuerpo?: unknown, clave?: string) => pedir<T>("POST", ruta, { cuerpo: cuerpo ?? {}, clave }),
   patch: <T>(ruta: string, cuerpo: unknown) => pedir<T>("PATCH", ruta, { cuerpo }),
   delete: <T>(ruta: string) => pedir<T>("DELETE", ruta),
+};
+
+/**
+ * Cliente de la caneca: va por el proxy /api/garita del servidor de Next, que firma con HMAC como
+ * lo haría la caneca física. Lo usan la pantalla del kiosco y su simulador de hardware.
+ */
+const GARITA = "/api/garita";
+export const apiGarita = {
+  get: <T>(ruta: string, query?: Query) => pedir<T>("GET", ruta, { query, base: GARITA }),
+  post: <T>(ruta: string, cuerpo?: unknown, clave?: string) => pedir<T>("POST", ruta, { cuerpo: cuerpo ?? {}, clave, base: GARITA }),
 };
 
 export function mensajeDe(e: unknown) {
