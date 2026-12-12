@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **349**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#40](https://github.com/AkaMario/plastesoro/pull/40) | fix(recorrido): trayecto visible en el mapa y letrero del local completo | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#39](https://github.com/AkaMario/plastesoro/pull/39) | feat(frontend): zonas prioritarias de residuos y puerta del reciclador | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#38](https://github.com/AkaMario/plastesoro/pull/38) | fix(frontend): la lista de garitas usa el endpoint público con auth activa | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#37](https://github.com/AkaMario/plastesoro/pull/37) | fix(frontend): alinear cifras de la landing al Modelo C v2.2 | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **349**
 | [#33](https://github.com/AkaMario/plastesoro/pull/33) | docs: actualizar la guía de accesos en develop | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#32](https://github.com/AkaMario/plastesoro/pull/32) | docs: aclarar las llaves de Supabase y el estado de accesos | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#31](https://github.com/AkaMario/plastesoro/pull/31) | docs: agregar guía de accesos (login, usuarios y creación de cuentas) | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
-| [#30](https://github.com/AkaMario/plastesoro/pull/30) | Merge seguridad/recibos-canje-login en develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
