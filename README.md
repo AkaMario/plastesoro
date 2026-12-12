@@ -27,11 +27,11 @@
 
 ### Estado de módulos del monorepo
 
-Total de archivos rastreados en el repositorio: **332**
+Total de archivos rastreados en el repositorio: **346**
 
 | Módulo | Rol | Estado |
 | :--- | :--- | :--- |
-| `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (162 archivos) |
+| `frontend` | Frontend Next.js: intro, Consola B2B, App Usuario y Driver | 🟢 Activo (171 archivos) |
 | `backend/services/api` | Backend Modular: FSM, Ledger Escrow y Batching (NestJS + PostgreSQL) | 🟢 Activo (93 archivos) |
 | `backend/simulator/edge-bin-sim` | Simulador Edge IoT de Garita Circular (1.60 m) | 🟢 Activo (5 archivos) |
 | `backend/packages/contracts` | Contratos TypeScript, eventos y tipos compartidos | 🟢 Activo (5 archivos) |
@@ -42,6 +42,7 @@ Total de archivos rastreados en el repositorio: **332**
 
 | PR | Título | Autor | Tipo de cambio | Estado | Fecha |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| [#35](https://github.com/AkaMario/plastesoro/pull/35) | Merge branch 'develop' of https://github.com/AkaMario/plastesoro into develop | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#34](https://github.com/AkaMario/plastesoro/pull/34) | Merge pull request #33 from AkaMario/docs/accesos-supabase | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#33](https://github.com/AkaMario/plastesoro/pull/33) | docs: actualizar la guía de accesos en develop | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 | [#32](https://github.com/AkaMario/plastesoro/pull/32) | docs: aclarar las llaves de Supabase y el estado de accesos | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
@@ -51,7 +52,6 @@ Total de archivos rastreados en el repositorio: **332**
 | [#28](https://github.com/AkaMario/plastesoro/pull/28) | fix(frontend): pulir consola de operación y actualizar hoja de ruta | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#27](https://github.com/AkaMario/plastesoro/pull/27) | feat(frontend): completar la consola de Operación y los lotes de empresa | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
 | [#26](https://github.com/AkaMario/plastesoro/pull/26) | fix(frontend): adaptar zonas móviles a escritorio, corregir intro y ledger vacío | @AkaMario | Cambio visible en producto | 🟣 Unido | 2026-12-12 |
-| [#25](https://github.com/AkaMario/plastesoro/pull/25) | feat(agent): agregar dependencias iniciales y lockfile para codex-acp | @AkaMario | Mantenimiento verificable | 🟣 Unido | 2026-12-12 |
 <!-- AUTO-README:END -->
 
 ---
