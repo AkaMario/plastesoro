@@ -1,0 +1,35 @@
+name: Mantener API despierta (demo)
+
+# El plan gratis de Render duerme la API tras 15 min sin tráfico, y la primera petición tarda
+# 30-60 s en despertarla. Para la demo y las pruebas, este workflow hace ping a /health cada
+# 10 minutos entre las 6:00 a. m. y las 11:59 p. m. de Bogotá (UTC-5 → 11:00-04:59 UTC).
+#
+# - GitHub puede retrasar unos minutos las ejecuciones programadas; por eso el intervalo es de
+#   10 min y no de 14.
+# - Render da 750 h gratis al mes por cuenta; ~18 h diarias (~560 h al mes) caben de sobra.
+# - Para apagarlo: Actions → «Mantener API despierta (demo)» → «…» → Disable workflow,
+#   o borra este archivo.
+# - También se puede lanzar a mano (Run workflow) unos minutos antes de presentar.
+on:
+  schedule:
+    - cron: "*/10 11-23,0-4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mantener-api-despierta
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    name: Ping a la API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Despertar la API (/health)
+        run: |
+          # Si estaba dormida, el primer intento puede tardar ~60 s o fallar: se reintenta.
+          curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 90 \
+            https://plastesoro-api.onrender.com/health
+          echo
